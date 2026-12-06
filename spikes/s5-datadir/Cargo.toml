@@ -1,0 +1,10 @@
+[package]
+name = "s5-datadir"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+tauri = "=2.11.6"
+
+[build-dependencies]
+tauri-build = { version = "2" }

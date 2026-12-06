@@ -1,0 +1,23 @@
+{
+  "productName": "s2-close-guard",
+  "identifier": "spike.s2-close-guard",
+  "build": {
+    "frontendDist": "./static"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "S2 close guard",
+        "width": 420,
+        "height": 300,
+        "visible": true,
+        "center": true
+      }
+    ]
+  },
+  "bundle": {
+    "active": false,
+    "icon": []
+  }
+}

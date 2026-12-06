@@ -1,0 +1,75 @@
+/* Phase 0 placeholder styles. The full theme (custom properties, light/dark
+   via prefers-color-scheme, WCAG AA contrast) arrives in Phase 9.1. */
+
+:root {
+  color-scheme: light dark;
+  --jf-bg: #ffffff;
+  --jf-fg: #1a1a1a;
+  --jf-muted: #6b6b6b;
+  --jf-accent: #2563eb;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --jf-bg: #16181d;
+    --jf-fg: #e8e8e8;
+    --jf-muted: #9a9a9a;
+    --jf-accent: #6d9eff;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--jf-bg);
+  color: var(--jf-fg);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Noto Sans',
+    Ubuntu,
+    Cantarell,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+}
+
+h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.75rem;
+}
+
+.subtitle {
+  margin: 0 0 1.5rem;
+  color: var(--jf-muted);
+}
+
+.meta {
+  font-size: 0.85rem;
+  color: var(--jf-muted);
+}
+
+.placeholder {
+  margin-top: 2rem;
+  padding: 1rem;
+  border: 1px dashed var(--jf-muted);
+  border-radius: 8px;
+  color: var(--jf-muted);
+}
+
+.error {
+  color: #b91c1c;
+}

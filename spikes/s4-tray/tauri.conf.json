@@ -1,0 +1,23 @@
+{
+  "productName": "s4-tray",
+  "identifier": "spike.s4-tray",
+  "build": {
+    "frontendDist": "./static"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "S4 tray",
+        "width": 380,
+        "height": 260,
+        "visible": true,
+        "center": true
+      }
+    ]
+  },
+  "bundle": {
+    "active": false,
+    "icon": []
+  }
+}

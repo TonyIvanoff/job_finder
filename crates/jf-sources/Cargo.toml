@@ -1,0 +1,11 @@
+[package]
+name = "jf-sources"
+description = "Built-in sources (HTML/JSON/RSS), detail-page parsing, custom portals + job-link detection."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]

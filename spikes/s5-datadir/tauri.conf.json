@@ -1,0 +1,23 @@
+{
+  "productName": "s5-datadir",
+  "identifier": "spike.s5-datadir",
+  "build": {
+    "frontendDist": "./static"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "S5 data dir",
+        "width": 380,
+        "height": 260,
+        "visible": true,
+        "center": true
+      }
+    ]
+  },
+  "bundle": {
+    "active": false,
+    "icon": []
+  }
+}

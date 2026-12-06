@@ -1,0 +1,28 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "src-tauri"]
+exclude = ["spikes"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+authors = ["JobFinder contributors"]
+publish = false
+
+# Lints inherited by every crate via `[lints] workspace = true`. Cargo does
+# not support per-member overrides alongside inheritance, so the
+# unwrap/expect policy from CLAUDE.md "Rules" lives here and applies to all
+# crates; `src-tauri` avoids `.expect()` in `run()` for the same reason.
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+missing_docs_in_private_items = "warn"
+unwrap_used = "deny"
+expect_used = "deny"
+
+[profile.release]
+lto = true
+strip = true
+codegen-units = 1

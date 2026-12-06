@@ -1,0 +1,11 @@
+[package]
+name = "jf-platform"
+description = "Data dir, OS scheduler (launchd / schtasks / systemd+cron), open path/URL, reset leftovers."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]

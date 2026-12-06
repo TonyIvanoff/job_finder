@@ -1,0 +1,11 @@
+[package]
+name = "jf-core"
+description = "Pure domain logic: config model + deep-merge, text normalisation/matching, query parser, salary parse/convert, fit analysis, location/eligibility, AHP, TOPSIS. No I/O."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]

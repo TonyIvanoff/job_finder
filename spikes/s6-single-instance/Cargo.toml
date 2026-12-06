@@ -1,0 +1,11 @@
+[package]
+name = "s6-single-instance"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+tauri = "=2.11.6"
+tauri-plugin-single-instance = "2"
+
+[build-dependencies]
+tauri-build = { version = "2" }

@@ -1,0 +1,14 @@
+# Changelog
+
+All notable user-visible changes to this project are documented here.
+The format follows [Keep a Changelog](https://keepachangelog.com/); the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- Project skeleton (Phase 0): Cargo workspace with `jf-core`, `jf-cv`, `jf-net`, `jf-sources`, `jf-store`,
+  `jf-engine`, `jf-platform` and the `src-tauri` app shell (binary `jobfinder`); Svelte 5 + TypeScript
+  frontend under `ui/`; shared `i18n/` tables (en/lt/ru) with loaders for Rust and the UI; app constants
+  module; CI workflow for macOS (arm64 + x64), Windows and Linux.

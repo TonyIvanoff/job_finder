@@ -1,0 +1,12 @@
+[package]
+name = "jf-engine"
+description = "Scan pipeline, rescore, progress events, reports (CSV/HTML), notification text."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde_json = "1"

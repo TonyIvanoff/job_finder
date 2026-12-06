@@ -1,0 +1,4 @@
+# rustfmt configuration. Stylistic options that need nightly are left out on
+# purpose so `cargo fmt --all` works with stable only.
+edition = "2024"
+max_width = 120

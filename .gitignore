@@ -1,0 +1,20 @@
+# Rust
+/target
+**/*.rs.bk
+/spikes/target
+
+# Frontend
+node_modules/
+ui/dist/
+ui/.svelte-kit/
+
+# Logs and OS leftovers
+*.log
+.DS_Store
+
+# Editors and tooling
+.vscode/
+.idea/
+coverage/
+
+# Generated TS bindings are committed (src-tauri ts-rs output), not ignored.

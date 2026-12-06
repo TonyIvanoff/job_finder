@@ -1,0 +1,38 @@
+[package]
+name = "jobfinder"
+description = "JobFinder — local, private job scanner for Lithuania and remote-EU job boards."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "jobfinder"
+path = "src/main.rs"
+
+[lib]
+# Needed so `tauri::generate_context!` and mobile entry points work.
+name = "jobfinder_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[lints]
+workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+jf-core = { path = "../crates/jf-core" }
+jf-cv = { path = "../crates/jf-cv" }
+jf-net = { path = "../crates/jf-net" }
+jf-sources = { path = "../crates/jf-sources" }
+jf-store = { path = "../crates/jf-store" }
+jf-engine = { path = "../crates/jf-engine" }
+jf-platform = { path = "../crates/jf-platform" }

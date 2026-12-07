@@ -28,7 +28,13 @@ pub fn job_text(job: &JobText<'_>) -> String {
 /// character (an old-app quirk), so one stray empty list entry would
 /// otherwise hit every job.
 pub(crate) fn any_term(terms: &[String], text: &str) -> bool {
-    terms.iter().any(|t| !t.trim().is_empty() && has_term(t, text))
+    terms.iter().any(|t| term_hits(t, text))
+}
+
+/// [`has_term`] for one profile term, with blank terms never matching (see
+/// [`any_term`]).
+fn term_hits(term: &str, text: &str) -> bool {
+    !term.trim().is_empty() && has_term(term, text)
 }
 
 /// Role component (spec §6.2, task 1.6.1), on the [`title_text`]: 1.0 if any
@@ -78,7 +84,7 @@ pub fn skill_score(text: &str, profile: &ProfileConfig) -> SkillMatch {
     for (group, terms) in &profile.skill_groups {
         let hits: Vec<String> = terms
             .iter()
-            .filter(|t| any_term(std::slice::from_ref(t), text))
+            .filter(|t| term_hits(t, text))
             .take(MAX_TERMS_PER_GROUP)
             .cloned()
             .collect();
@@ -93,7 +99,7 @@ pub fn skill_score(text: &str, profile: &ProfileConfig) -> SkillMatch {
     let custom: Vec<&String> = profile.custom_skills.iter().filter(|c| !c.trim().is_empty()).collect();
     let custom_hits: Vec<String> = custom
         .iter()
-        .filter(|c| has_term(c, text))
+        .filter(|c| term_hits(c, text))
         .map(|c| (*c).clone())
         .collect();
     let score = if custom.is_empty() {

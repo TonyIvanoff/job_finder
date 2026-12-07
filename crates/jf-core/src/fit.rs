@@ -6,6 +6,7 @@
 use crate::config::ProfileConfig;
 use crate::job::JobText;
 use crate::text::{has_term, norm, slug_words};
+use regex::Regex;
 use std::collections::BTreeMap;
 
 /// The text the title-based rules read: the title plus the URL slug words,
@@ -126,6 +127,129 @@ pub fn skill_score(text: &str, profile: &ProfileConfig) -> SkillMatch {
 #[allow(clippy::cast_precision_loss)] // counts are tiny
 fn coverage(hits: usize, need: usize) -> f64 {
     (hits as f64 / need.max(1) as f64).min(1.0)
+}
+
+// ---- language, seniority, red flags, flags (task 1.6.3) ---------------------
+
+/// A flag explaining a fit result (spec §6.2). Stored as its English
+/// [`text`](FitFlag::text) and translated at display time.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FitFlag {
+    /// The job requires a penalty language (normalised name, e.g. "german").
+    LanguageRequired(String),
+    /// The title has a "low" seniority word.
+    BelowLevel,
+    /// A `title_red_flags` category matched (its configured name).
+    RedFlag(String),
+    /// The job has no description; only title-level fields were analysed.
+    TitleOnly,
+}
+
+impl FitFlag {
+    /// The stored flag text (the old app's flag strings).
+    pub fn text(&self) -> String {
+        match self {
+            Self::LanguageRequired(lang) => format!("language required: {lang}"),
+            Self::BelowLevel => "below your level".to_string(),
+            Self::RedFlag(name) => name.clone(),
+            Self::TitleOnly => "title-only analysis".to_string(),
+        }
+    }
+}
+
+/// Level words before a penalty language ("fluent German", "good command of
+/// French"); the language follows within 25 word/space/`,`/`/`/`-` chars.
+const LEVEL_BEFORE_LANG: &str =
+    r"\b(fluent|native|advanced|proficient|excellent|good|business|working)\b[\w\s,/-]{0,25}\b";
+
+/// Requirement words after a penalty language ("German speaking", "vokiečių
+/// kalba", "French required").
+const REQUIREMENT_AFTER_LANG: &str = r"\w*[\s-]+(speaking|language|kalb|speaker|required)";
+
+/// The penalty-language patterns, compiled once per profile and reused for
+/// every job (the old `lang_penalty_hit`).
+#[derive(Debug, Clone)]
+pub struct LanguageRules {
+    /// Normalised language → its two requirement patterns, in list order.
+    penalty: Vec<(String, Regex, Regex)>,
+}
+
+impl LanguageRules {
+    /// Compile the patterns for `profile.language_penalty`. Blank entries are
+    /// skipped; the language text is regex-escaped (the old app inserted it
+    /// raw), and an entry whose pattern still fails to compile is skipped
+    /// rather than aborting the scan.
+    pub fn new(profile: &ProfileConfig) -> Self {
+        let penalty = profile
+            .language_penalty
+            .iter()
+            .map(|l| norm(l.trim()))
+            .filter(|l| !l.is_empty())
+            .filter_map(|lang| {
+                let esc = regex::escape(&lang);
+                let before = Regex::new(&format!("{LEVEL_BEFORE_LANG}{esc}")).ok()?;
+                let after = Regex::new(&format!(r"\b{esc}{REQUIREMENT_AFTER_LANG}")).ok()?;
+                Some((lang, before, after))
+            })
+            .collect();
+        Self { penalty }
+    }
+
+    /// The first penalty language (in list order) the normalised job text
+    /// requires, if any.
+    pub fn penalty_hit(&self, text: &str) -> Option<&str> {
+        self.penalty
+            .iter()
+            .find(|(_, before, after)| before.is_match(text) || after.is_match(text))
+            .map(|(lang, _, _)| lang.as_str())
+    }
+}
+
+/// Language component (spec §6.2, task 1.6.3), on the [`job_text`]: 0.0 plus
+/// a [`FitFlag::LanguageRequired`] if a penalty language is required; else
+/// 1.0 if any `language_bonus` entry appears; else 0.5.
+pub fn language_score(text: &str, profile: &ProfileConfig, rules: &LanguageRules) -> (f64, Option<FitFlag>) {
+    if let Some(lang) = rules.penalty_hit(text) {
+        (0.0, Some(FitFlag::LanguageRequired(lang.to_string())))
+    } else if any_term(&profile.language_bonus, text) {
+        (1.0, None)
+    } else {
+        (0.5, None)
+    }
+}
+
+/// Seniority component (spec §6.2, task 1.6.3), on the [`title_text`]: 1.0
+/// for a `seniority_good` word; else 0.4 plus [`FitFlag::BelowLevel`] for a
+/// `seniority_low` word; else 0.6.
+pub fn seniority_score(title: &str, profile: &ProfileConfig) -> (f64, Option<FitFlag>) {
+    if any_term(&profile.seniority_good, title) {
+        (1.0, None)
+    } else if any_term(&profile.seniority_low, title) {
+        (0.4, Some(FitFlag::BelowLevel))
+    } else {
+        (0.6, None)
+    }
+}
+
+/// Red-flag categories hit by the [`title_text`] (spec §6.2, task 1.6.3), in
+/// category order. Each costs `red_flag_penalty`; none apply when the role
+/// matched a target role (`role >= 1.0`).
+pub fn red_flags(title: &str, profile: &ProfileConfig, role: f64) -> Vec<FitFlag> {
+    if role >= 1.0 {
+        return Vec::new();
+    }
+    profile
+        .title_red_flags
+        .iter()
+        .filter(|(_, terms)| any_term(terms, title))
+        .map(|(name, _)| FitFlag::RedFlag(name.clone()))
+        .collect()
+}
+
+/// Whether only title-level fields can be analysed: the job has no
+/// description (the old `not job.get("description")`).
+pub fn is_title_only(job: &JobText<'_>) -> bool {
+    job.description.is_empty()
 }
 
 #[cfg(test)]
@@ -288,5 +412,92 @@ mod tests {
         // groups 1/2 = 0.5; custom 3 / min(6, 5) = 0.6 → 0.55
         assert!((m.score - 0.55).abs() < 1e-9);
         assert_eq!(m.custom_hits, strings(&["jira", "sql", "excel"]));
+    }
+
+    /// Penalty-language patterns: level word before, requirement word after,
+    /// LT forms, list order; plain mentions don't count.
+    #[test]
+    fn language_penalty_patterns() {
+        let p = ProfileConfig {
+            language_penalty: strings(&["German", "vokieciu", "French", " ", ""]),
+            ..Default::default()
+        };
+        let rules = LanguageRules::new(&p);
+        let hit = |t: &str| rules.penalty_hit(&norm(t)).map(str::to_string);
+        assert_eq!(hit("Fluent German is a must"), Some("german".into()));
+        assert_eq!(hit("Good written and spoken French"), Some("french".into()));
+        assert_eq!(hit("German-speaking market"), Some("german".into()));
+        assert_eq!(hit("Vokiečių kalbos žinios"), Some("vokieciu".into()));
+        assert_eq!(hit("French required"), Some("french".into()));
+        // List order wins over text order.
+        assert_eq!(hit("native French, fluent German"), Some("german".into()));
+        // Mentions without a level/requirement word don't count; the level
+        // word must be within 25 chars of the language.
+        assert_eq!(hit("Our German office is in Berlin"), None);
+        assert_eq!(hit("Excellent communication skills and a team of peers, German"), None);
+        // 31 chars between "good" and the language: past the 25-char window.
+        assert_eq!(hit("Good command of written and spoken French"), None);
+    }
+
+    /// Language score: penalty 0 + flag, bonus 1.0, else 0.5.
+    #[test]
+    fn language_score_levels() {
+        let p = ProfileConfig {
+            language_penalty: strings(&["german"]),
+            language_bonus: strings(&["english", "russian"]),
+            ..Default::default()
+        };
+        let rules = LanguageRules::new(&p);
+        let ls = |t: &str| language_score(&norm(t), &p, &rules);
+        assert_eq!(
+            ls("Fluent German and English"),
+            (0.0, Some(FitFlag::LanguageRequired("german".into())))
+        );
+        assert_eq!(ls("Russian is a plus"), (1.0, None));
+        assert_eq!(ls("Lithuanian team"), (0.5, None));
+        assert_eq!(
+            FitFlag::LanguageRequired("german".into()).text(),
+            "language required: german"
+        );
+    }
+
+    /// Seniority ladder on the default word lists.
+    #[test]
+    fn seniority_score_levels() {
+        let p = ProfileConfig::default();
+        let ss = |t: &str| seniority_score(&norm(t), &p);
+        assert_eq!(ss("Senior Analyst"), (1.0, None));
+        assert_eq!(ss("Customer Support Agent"), (0.4, Some(FitFlag::BelowLevel)));
+        assert_eq!(ss("Analyst"), (0.6, None));
+        // A good word wins over a low word.
+        assert_eq!(ss("Lead Specialist"), (1.0, None));
+        assert_eq!(FitFlag::BelowLevel.text(), "below your level");
+    }
+
+    /// Red flags on the default categories; suppressed when role = 1.0.
+    #[test]
+    fn red_flags_categories() {
+        let p = ProfileConfig::default();
+        let title = norm("Senior Backend Developer");
+        let flags = red_flags(&title, &p, 0.3);
+        assert_eq!(flags, vec![FitFlag::RedFlag("developer role (coding)".into())]);
+        assert!(red_flags(&title, &p, 1.0).is_empty());
+
+        let both = red_flags(&norm("Sales engineer & frontend developer"), &p, 0.0);
+        assert_eq!(both.len(), 2);
+        assert!(red_flags(&norm("Project manager"), &p, 0.3).is_empty());
+    }
+
+    /// Title-only: no description at all.
+    #[test]
+    fn title_only_flag() {
+        let mut job = JobText {
+            title: "PM",
+            ..Default::default()
+        };
+        assert!(is_title_only(&job));
+        job.description = "Jira";
+        assert!(!is_title_only(&job));
+        assert_eq!(FitFlag::TitleOnly.text(), "title-only analysis");
     }
 }

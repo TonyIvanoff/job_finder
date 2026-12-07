@@ -451,8 +451,16 @@ Verified: run 47776605977 — all 8 jobs green, incl. the ubuntu AppImage/DEB bu
       custom_for_full)) capped, averaged with group coverage (custom alone if no groups). `matched`/`missing` follow
       the `BTreeMap` key order (config already stores groups that way). Blank terms never hit (shared
       `term_hits`). 4 tests incl. the spec §15 / old-suite custom-skills case (score rises, 4 hits). jf-core now 101.
-- [ ] **1.6.3** Language (penalty patterns → 0 + flag, bonus → 1.0, else 0.5), seniority (1.0/0.4/0.6), red-flag
+- [x] **1.6.3** Language (penalty patterns → 0 + flag, bonus → 1.0, else 0.5), seniority (1.0/0.4/0.6), red-flag
       penalties unless role = 1.0, "title-only analysis" flag + tests (red flag; language penalty)
+      → **Done:** in `fit.rs`: `pub enum FitFlag{LanguageRequired(lang), BelowLevel, RedFlag(name), TitleOnly}` with
+      `text()` = the old stored strings; `pub struct LanguageRules` (penalty patterns compiled **once per profile**,
+      reused per job — compiling the Unicode `[\w\s,/-]{0,25}` pattern costs ms) with `penalty_hit(text)` = old
+      `lang_penalty_hit` (first language in **list** order; level word ≤25 chars before, or `<lang>\w*[\s-]+
+      (speaking|language|kalb|speaker|required)`); `language_score` (0 + flag / bonus 1.0 / 0.5), `seniority_score`
+      (1.0 / 0.4 + BelowLevel / 0.6), `red_flags(title, profile, role)` (category names, none when role ≥ 1.0),
+      `is_title_only(job)` (empty description). Deviations: language text is `regex::escape`d (old inserted it raw),
+      and an uncompilable entry is skipped, not a panic. 5 tests. jf-core now 106.
 - [ ] **1.6.4** `analyze(job, cfg) -> Analysis{fit, role, skills, lang, sen, matched, missing, custom_hits, flags}`
       assembled from 1.6.1–1.6.3, weights from `profile.fit_weights`, clamp 0–1 + test
 - [ ] **1.6.5** Quick title score for detail-page selection (spec §5 step 6) + test

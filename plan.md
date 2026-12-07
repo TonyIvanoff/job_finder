@@ -293,8 +293,19 @@ Verified: run 47776605977 — all 8 jobs green, incl. the ubuntu AppImage/DEB bu
       diacritics + the `vadovė`↔`vadov` prefix relation + decomposed-input equivalence + idempotence;
       Cyrillic ё/й decompose while Ukrainian і survives; non-marks survive, empty input, `İ` edge).
       jf-core now has 38.
-- [ ] **1.2.2** `has_term(term, text)`: match at word start. Terms ≤3 chars must match a whole word + tests
+- [x] **1.2.2** `has_term(term, text)`: match at word start. Terms ≤3 chars must match a whole word + tests
       (`sla`≠`slack`)
+      → **Done:** `pub fn has_term(&str, &str) -> bool` + private `is_word_char` in
+      `crates/jf-core/src/text.rs`. Explicit char checks, no regex (CLAUDE.md: the `regex` crate has no
+      look-behind; the same infrastructure serves 1.2.3). Both sides normalised with `norm()` **inside**
+      the function — the old app normalised at call sites (`has(norm(t), text)`, jobscan.py `has`);
+      `norm` is idempotent, so hot loops may pre-normalise the text once and still pass it in.
+      Word-start = position 0 or a non-word char before; whole-word (≤3 **chars**, `chars().count()`) =
+      end of text or a non-word char after; word char = alphanumeric or `_` (the practical LT/EN/RU
+      subset of Python/regex `\w`). Empty term matches only when the text has a word character (the old
+      `\b`+`\b` pattern quirk). 4 tests (word-start incl. multi-word/hyphenated terms, `sla`≠`slack`
+      with punctuation/digit neighbours, LT/Cyrillic normalisation on both sides, empty term).
+      jf-core now has 42.
 - [ ] **1.2.3** `has_term_cv(term, text)`: also not preceded by a letter, `+`, `#` or `.` (no look-behind; explicit
       char checks) + tests (`c#`, `.net`, `c++` edge cases)
 - [ ] **1.2.4** `slug_words(url)` + test

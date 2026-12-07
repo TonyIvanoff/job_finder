@@ -373,8 +373,21 @@ Verified: run 47776605977 — all 8 jobs green, incl. the ubuntu AppImage/DEB bu
       round trip). jf-core now 63. **Sub-phase 1.3 complete.**
 
 **1.4 Salary** (spec §6.3)
-- [ ] **1.4.1** `parse_salary(text) -> Option<RawSalary{lo,hi,net,period,currency}>`: ranges, `Nuo`, thousands
+- [x] **1.4.1** `parse_salary(text) -> Option<RawSalary{lo,hi,net,period,currency}>`: ranges, `Nuo`, thousands
       separators `. , space`, decimals dropped, ±80-char context for net (and not "neatskaičius") and period + tests
+      → **Done:** `pub fn parse_salary(&str) -> Option<RawSalary>` + `pub enum SalaryPeriod{Month,Year,Hour}` in the
+      new `crates/jf-core/src/salary.rs` (registered in `lib.rs`). Faithful port of the old `jobscan.py`
+      `parse_salary`: preprocess with `THOUSANDS` `(\d)[.,](\d{3})`→`$1$2` then `DECIMALS` `(\d)[.,]\d{2}\b`→`$1`;
+      search `SAL_PRE` (`€`-prefix, `[\d\s]{2,7}`) then `SAL_SUF` (suffix, `[\d\s]{2,6}`, `(?i)` for `eur`);
+      `lo`/`hi` from the captured groups (whitespace stripped, `hi` defaults to `lo`); ±80-**char** context window
+      (byte↔char conversion, since the regex crate gives byte offsets but the old code sliced by char); net =
+      `"neatskaic"` not in context **and** a net keyword (`atskaicius|i rankas|\bneto\b|\bnet\b|after tax`) matches;
+      period = year → hour → month precedence. `currency` is always `None` (text-parsed matches are `€`/`eur` tokens;
+      `to_monthly_gross` defaults to EUR). Regexes compiled once into `LazyLock` statics (mirroring the old
+      module-level `re.compile`). 11 tests (the §6.3/old-suite format cases, net + "neatskaic" block, year/hour/month
+      period, `,`/`.`/space thousands, dropped decimals incl. the "4,00"→None degenerate case, en dash, case-
+      insensitive `eur`, empty input, currency=None, and the "4,000,000"→"4000,000"→SAL_SUF-matches-"000"→lo=0 quirk).
+      jf-core now 74.
 - [ ] **1.4.2** `from_api(min,max,period,currency)`: default USD, year if >15 000 + test
 - [ ] **1.4.3** `to_monthly_gross(raw, cfg) -> Option<(lo,hi,net)>`: FX table (unknown → None), year ÷12, hour ×168,
       "monthly" >15 000 treated as yearly, net × net_to_gross, accept 300–60 000 + tests

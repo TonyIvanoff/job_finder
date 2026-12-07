@@ -14,5 +14,6 @@
 pub mod config;
 pub mod overrides;
 pub mod query;
+pub mod salary;
 pub mod settings;
 pub mod text;

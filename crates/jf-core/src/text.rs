@@ -1,4 +1,5 @@
-//! Text normalisation and term matching (spec §6.1, plan tasks 1.2.1–1.2.4).
+//! Text normalisation, term matching and job-URL slug words
+//! (spec §6.1–§6.2, plan tasks 1.2.1–1.2.4).
 //!
 //! Pure functions only — no I/O, no clock — so matching behaves identically on
 //! every OS (CLAUDE.md "Code").
@@ -92,6 +93,58 @@ fn match_term(term: &str, text: &str, cv: bool) -> bool {
 /// task 1.2.3).
 fn cv_glue(c: char) -> bool {
     matches!(c, '+' | '#' | '.')
+}
+
+/// Words from a job URL's path (plan task 1.2.4): the URL's **path** with
+/// every run of `-`, `/` and digits replaced by a single space, stripped —
+/// the old app's `slug_words`. Feeds the title fallback ("words from the URL
+/// slug", spec §4) and the match text `title + " " + slug_words(url)`
+/// (spec §6.2 role), so the case is preserved here and [`norm`] folds it
+/// later. Dots survive: `joboffers.php` stays one word.
+pub fn slug_words(url: &str) -> String {
+    let mut out = String::new();
+    let mut in_separator = false;
+    for c in url_path(url).chars() {
+        if is_slug_separator(c) {
+            in_separator = true;
+            continue;
+        }
+        if in_separator && !out.is_empty() {
+            out.push(' ');
+        }
+        in_separator = false;
+        out.push(c);
+    }
+    out
+}
+
+/// A slug separator: `-`, `/` or a digit — the old `[-/\d]+` character class.
+/// Python's `\d` is Unicode `Nd`; `char::is_numeric` (the std Numeric property,
+/// `Nd` ∪ `No` ∪ `Nl`) is the closest std predicate and splits at least
+/// everywhere the old class did — job-site URLs are ASCII, so the extra
+/// categories never occur in practice.
+fn is_slug_separator(c: char) -> bool {
+    matches!(c, '-' | '/') || c.is_numeric()
+}
+
+/// The path component of `url`, mirroring `urllib.parse.urlparse(url).path`
+/// for the absolute http(s) URLs job sites produce: the part after the
+/// authority, cut at the first `?` or `#`. A URL without `://` is taken whole
+/// up to `?`/`#` — what urlparse does for scheme-less strings (its `scheme:`
+/// form never occurs in job links).
+fn url_path(url: &str) -> &str {
+    let path_src = match url.split_once("://") {
+        // Absolute URL: the path starts at the first '/' after the authority;
+        // without one there is no path at all.
+        Some((_, after)) => match after.find('/') {
+            Some(i) => &after[i..],
+            None => return "",
+        },
+        // Scheme-less string: urlparse treats the whole string as the path.
+        None => url,
+    };
+    let cut = path_src.find(['?', '#']).unwrap_or(path_src.len());
+    &path_src[..cut]
 }
 
 #[cfg(test)]
@@ -227,5 +280,38 @@ mod tests {
         assert!(has_term_cv("vadov", "Vadovė"));
         assert!(has_term_cv("Vadov", "VADOVĖS"));
         assert!(has_term_cv("елка", "ЁЛКА"));
+    }
+
+    /// Slug words feed the title fallback and the match text `title + slug`
+    /// (the old callers): path separators and digit runs become spaces, dots
+    /// and letters survive, case is preserved for [`norm`] later.
+    #[test]
+    fn slug_words_splits_path_separators_and_digits() {
+        assert_eq!(
+            slug_words("https://www.cvbankas.lt/it-specialistas/123456/"),
+            "it specialistas"
+        );
+        assert_eq!(
+            slug_words("https://www.cvmarket.lt/vilnius-vadovas-2024-123456"),
+            "vilnius vadovas"
+        );
+        assert_eq!(
+            slug_words("https://www.cvonline.lt/lt/vacancy/123/company-slug/"),
+            "lt vacancy company slug"
+        );
+        assert_eq!(slug_words("https://cv.lt/jobs?keyword=rust"), "jobs"); // query cut
+        assert_eq!(slug_words("https://cv.lt/jobs#top"), "jobs"); // fragment cut
+        assert_eq!(slug_words("https://x.lt/joboffers.php?keyword=x"), "joboffers.php"); // dots survive
+    }
+
+    /// Empty or absent paths yield ""; a scheme-less string is taken whole
+    /// (what urlparse does); Unicode digit runs split like ASCII ones.
+    #[test]
+    fn slug_words_edge_cases() {
+        assert_eq!(slug_words("https://cv.lt/"), "");
+        assert_eq!(slug_words("https://cv.lt"), "");
+        assert_eq!(slug_words(""), "");
+        assert_eq!(slug_words("www.cvbankas.lt/vadovas/"), "www.cvbankas.lt vadovas");
+        assert_eq!(slug_words("https://x.lt/a\u{0661}\u{0662}\u{0663}b"), "a b");
     }
 }

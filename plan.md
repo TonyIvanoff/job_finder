@@ -318,7 +318,17 @@ Verified: run 47776605977 — all 8 jobs green, incl. the ubuntu AppImage/DEB bu
       job-rule contrast, C-family taxonomy edge cases `c#`/`.net`/`c++` from the old TAXONOMY, both-sides
       normalisation). jf-core now has 45. Gotcha: clippy `nonminimal_bool` fires on `!a && !(b && c)` —
       write `!(a || b && c)`.
-- [ ] **1.2.4** `slug_words(url)` + test
+- [x] **1.2.4** `slug_words(url)` + test
+      → **Done:** `pub fn slug_words(&str) -> String` in `crates/jf-core/src/text.rs` + private `url_path`
+      and `is_slug_separator`. Port of the old one-liner `re.sub(r"[-/\d]+", " ", urlparse(url).path).strip()`:
+      path only (cut at `?`/`#`), runs of `-`/`/`/digits → one space, stripped; dots and case survive (the old
+      callers do `.title()` or `norm` later). No `url` crate dep — `url_path` mirrors `urlparse().path` for the
+      absolute http(s) job URLs (path after the authority; scheme-less strings taken whole, as urlparse does;
+      `scheme:` forms never occur in job links). Python `\d` was Unicode Nd; the std proxy is `char::is_numeric`
+      (Numeric property Nd∪No∪Nl) — splits at least everywhere the old class did. 2 tests (real site slugs,
+      query/fragment cut, dot survival; empty/absent path, scheme-less input, Unicode digits). jf-core now
+      has 47. **Sub-phase 1.2 complete.** Gotcha: the first `url_path` draft skipped to the first `/` even
+      without `://`, dropping the host-ish prefix urlparse keeps — scheme-less inputs need the whole string.
 
 **1.3 Query/skill parser** (spec §8.1)
 - [ ] **1.3.1** Separator split: whitespace, `,`, `;` + quote pairs `"…"`, `“…”`, `„…“`, `«…»`, `‟…”` + tests for

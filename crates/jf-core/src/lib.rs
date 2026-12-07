@@ -1,8 +1,8 @@
 //! # jf-core
 //!
 //! Pure domain logic for JobFinder: the config model and deep-merge, the
-//! overrides store (`config.json`), text normalisation and term matching, the
-//! query/skill parser, salary parse/convert, fit analysis, location/eligibility
+//! overrides store (`config.json`), text normalisation, term matching and
+//! job-URL slug words, the query/skill parser, salary parse/convert, fit analysis, location/eligibility
 //! scoring, AHP weights and TOPSIS evaluation.
 //!
 //! Invariant (CLAUDE.md "Code"): **no I/O, no clock, no globals** — time comes

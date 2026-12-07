@@ -1,0 +1,15 @@
+{
+  "captured_at": "2026-12-07T22:07:38.583099+00:00",
+  "files": [
+    {
+      "bytes": 31190,
+      "content_type": "text/html; charset=utf-8",
+      "file": "listing.html",
+      "kind": "listing",
+      "status": 200,
+      "url": "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=manager&location=European%20Union&f_WT=2&f_TPR=r604800&start=0"
+    }
+  ],
+  "keyword": "manager",
+  "site": "linkedin_eu"
+}

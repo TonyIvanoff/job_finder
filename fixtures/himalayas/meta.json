@@ -1,0 +1,15 @@
+{
+  "captured_at": "2026-12-07T22:07:56.064621+00:00",
+  "files": [
+    {
+      "bytes": 133543,
+      "content_type": "application/json",
+      "file": "listing.json",
+      "kind": "listing",
+      "status": 200,
+      "url": "https://himalayas.app/jobs/api/search?q=manager"
+    }
+  ],
+  "keyword": "manager",
+  "site": "himalayas"
+}

@@ -1,0 +1,23 @@
+{
+  "captured_at": "2026-12-07T22:10:10.115325+00:00",
+  "files": [
+    {
+      "bytes": 330730,
+      "content_type": "text/html; charset=UTF-8",
+      "file": "listing.html",
+      "kind": "listing",
+      "status": 200,
+      "url": "https://www.cv.lt/jobs?keyword=manager&start=0"
+    },
+    {
+      "bytes": 80198,
+      "content_type": "text/html; charset=UTF-8",
+      "file": "detail.html",
+      "kind": "detail",
+      "status": 200,
+      "url": "https://www.cv.lt/mesininkas-e-margirio-g-2a-ringaudai-kaunas-iki-428808960"
+    }
+  ],
+  "keyword": "manager",
+  "site": "cvlt"
+}

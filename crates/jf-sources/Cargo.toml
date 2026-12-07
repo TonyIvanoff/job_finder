@@ -22,3 +22,8 @@ url = "2"
 [[example]]
 name = "capture"
 test = true
+
+# Dev-only fixture anonymiser (plan 4.0); not shipped.
+[[example]]
+name = "anonymise"
+test = true

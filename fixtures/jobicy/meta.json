@@ -1,0 +1,23 @@
+{
+  "captured_at": "2026-12-07T22:07:46.574078+00:00",
+  "files": [
+    {
+      "bytes": 451238,
+      "content_type": "application/json; charset=utf-8",
+      "file": "listing.json",
+      "kind": "listing",
+      "status": 200,
+      "url": "https://jobicy.com/api/v2/remote-jobs?count=50&geo=europe&tag=manager"
+    },
+    {
+      "bytes": 463364,
+      "content_type": "text/html; charset=UTF-8",
+      "file": "detail.html",
+      "kind": "detail",
+      "status": 200,
+      "url": "https://jobicy.com/jobs/167949-trust-global-partnership-manager-uk"
+    }
+  ],
+  "keyword": "manager",
+  "site": "jobicy"
+}

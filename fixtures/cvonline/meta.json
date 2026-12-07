@@ -1,0 +1,23 @@
+{
+  "captured_at": "2026-12-07T22:10:04.800185+00:00",
+  "files": [
+    {
+      "bytes": 1150803,
+      "content_type": "text/html; charset=utf-8",
+      "file": "listing.html",
+      "kind": "listing",
+      "status": 200,
+      "url": "https://www.cvonline.lt/lt/search?keywords%5B0%5D=manager&offset=0"
+    },
+    {
+      "bytes": 843647,
+      "content_type": "text/html; charset=utf-8",
+      "file": "detail.html",
+      "kind": "detail",
+      "status": 200,
+      "url": "https://www.cvonline.lt/lt/vacancy/1685784"
+    }
+  ],
+  "keyword": "manager",
+  "site": "cvonline"
+}

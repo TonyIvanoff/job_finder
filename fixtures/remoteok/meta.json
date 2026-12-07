@@ -1,0 +1,23 @@
+{
+  "captured_at": "2026-12-07T22:08:14.784076+00:00",
+  "files": [
+    {
+      "bytes": 881997,
+      "content_type": "application/json",
+      "file": "listing.json",
+      "kind": "listing",
+      "status": 200,
+      "url": "https://remoteok.com/api"
+    },
+    {
+      "bytes": 90193,
+      "content_type": "text/html; charset=UTF-8",
+      "file": "detail.html",
+      "kind": "detail",
+      "status": 200,
+      "url": "https://remoteok.com/remote-jobs/remote-senior-security-engineer-ai-and-cloud-simspace-corporation-1138681"
+    }
+  ],
+  "keyword": "manager",
+  "site": "remoteok"
+}

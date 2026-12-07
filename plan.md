@@ -30,6 +30,8 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
 - D32 i18n strings are added with each UI piece; the key-parity test exists from M4 on.
 - D33 Captures (2026-12-08) showed cvonline is now a Next.js page (jobs in `__NEXT_DATA__`, detail
   `/lt/vacancy/{id}`) and Himalayas job pages are bot-protected (API has the description); §3.1 updated.
+- D34 Lithuanian CVs: title queries get an English twin via an LT→EN role map (§7a), since EU boards search
+  in English. Spec §7.2 to note it in 5.0.
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -70,11 +72,14 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   jitter, one in flight per host), `retry` (PoliteClient: back-off 30/90 s or Retry-After → cooldown),
   `cooldown` (cooldown.json), `events` (log lines), `clamp` (rate settings ≥ defaults), `robots` (RFC 9309, `*`),
   `ssrf` (public-only check, PublicOnlyDns, redirect hops).
+- 4.0 done: `capture` + `anonymise` examples (jf-sources, dev-only); fixtures for all 10 sources captured
+  2026-12-08 (keyword "manager"), cleaned to `fixtures/<site>/` (~1.6 MB). cvbankas details use microdata,
+  cv.lt has no structured data (4.3 must handle both).
 
 ## Open tasks
 
 ### M Thin Mac slice (D30) — after P3, before P4–P9 breadth
-- M1 Do 4.0 first (real pages). `Job` type + `Source` trait (part of 4.1) and two sources: cvbankas (HTML) + remoteok (JSON API), each
+- M1 `Job` type + `Source` trait (part of 4.1) and two sources: cvbankas (HTML) + remoteok (JSON API), each
   with a fixture + snapshot test.
 - M2 Minimal pipeline in jf-engine: lock → run → collect (no detail pages) → evaluate → save in one transaction.
   Offline test with fake fetcher + fake clock.
@@ -85,10 +90,6 @@ Acceptance: `cargo tauri dev` on macOS runs a real polite scan and lists ranked 
 pieces instead of rebuilding them.
 
 ### P4 jf-sources (§3)
-- 4.0 Dev-only capture tool (`cargo run -p jf-sources --example capture -- <site>`, not shipped): through the
-  real limiter + fetcher, one listing page (+ one detail page) per source → `fixtures/raw/` (gitignored). The
-  user runs it once; we anonymise names/emails/phones and copy to `fixtures/<site>/`. No other traffic.
-  **Captured 2026-12-08** (all 10 sources, keyword "manager"); remaining: anonymise → `fixtures/<site>/`.
 - 4.1 `Job` type (id `<site>:<num>`, else first 12 hex of MD5 of key/URL), `Source` trait, URL canonicalisation,
   title from slug words, per-source status (found, requests, status, queued, last error ≤120 chars). Tests.
 - 4.2 Built-in sources per §3.1, each with a hand-written fixture + snapshot test: linkedin/linkedin_eu (step 10,
@@ -107,8 +108,10 @@ Acceptance: every fixture parses (snapshots); §15 portal tests pass; one manual
   in every format as fixtures. Tests.
 - 5.0 Write `spec/07a-cv-data.md` (data only): 15-group taxonomy with EN + LT stem terms, 16 languages (EN, LT,
   native names), 11 cities + LT case stems, role nouns EN+LT, C-level map, group→query map (senior/non-senior),
-  penalty pool, Nordic set, basic-level markers. The user reviews it before 5.2.
-- 5.2 Encode §7a as constants. Parse: titles (≤12), skills, languages + basic level (30 chars), years from ranges, seniority, city, queries (≤7). §15 test.
+  penalty pool, Nordic set, basic-level markers, LT→EN role map (vadovas → manager, analitikas → analyst, …).
+  The user reviews it before 5.2.
+- 5.2 Encode §7a as constants. Parse: titles (≤12), skills, languages + basic level (30 chars), years from ranges, seniority, city, queries (≤7). A Lithuanian title query also yields its English form via the
+  LT→EN role map (LT for LT sites, EN for EU boards + LinkedIn; D34). §15 test + an all-Lithuanian CV test.
 - 5.3 `build_profile_patch` (§7.3); `cv_profile.json`; apply with edits + backup `config.backup.json`; restore.
   Tests (no junior roles for a senior CV).
 Acceptance: §15 CV test passes; every format extracts with no OS tools.

@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html
+    xmlns="http://www.w3.org/1999/xhtml"
+    xml:lang="lt"
+    lang="lt"
+    class="relative h-full"
+>
+<head>
+<title>IKI Mėsininkas (-ė), Margirio g. 2A, Ringaudai, 2026-12-07</title>
+<meta charset="utf-8"/>
+</head>
+<body class="text-base text-stone-950 font-body md:overflow-y-auto relative h-full bg-violet-50 flex flex-col min-h-screen">
+<header class="h-24 bg-white">
+<div
+    class="lg:container flex items-center h-20 lg:h-24 py-3 px-5 lg:py-6 text-sm font-medium justify-between"
+    :class="open ? 'bg-white' : ''"
+    x-data="menu"
+    x-cloak
+>
+    <a href="/" class="h-6 lg:h-7 shrink-0  mr-12">
+                    <img src="/inc/cvlt/logo.svg" alt="">
+            </a>
+<div class="flex w-full items-center justify-end">
+                <nav class="hidden lg:flex w-full">
+                        <ul class="flex gap-8 items-center justify-end w-full">
+                <li>
+                    <a href="/darbdaviams" class="hover:text-violet-700">
+                        Darbdaviams                    </a>
+                </li>
+<li>
+<a
+id="button_6b172ec2002ee"
+class="w-full lg:w-fit  border-2 border-violet-700 bg-transparent text-stone-950 hover:border-violet-600 hover:border-violet-600 enabled:active:border-violet-500 py-2 px-5 text-sm font-medium leading-6  h-12   rounded-md flex items-center justify-center relative whitespace-nowrap transition-all nohover border-2 gap-2"
+href="/create-cv"                         data-component="button"
+data-component-id="button_6b172ec2002ee"
+data-props="{&quot;isSubmit&quot;:0}"
+>
+<div class="flex items-center space-x-2 justify-center">
+<span class="text-center ">Sukurti CV</span>
+</div>
+</a></li>
+<div
+    class="hidden relative"
+    id="heart_6b172ec20031d_Container"
+    data-component="heart"
+    data-component-id="heart_6b172ec20031d"
+    data-props="{&quot;counter&quot;:0,&quot;display_on_mobile&quot;:true}"
+>
+    <a href="/jobs/saved">
+        <div class="absolute text-white text-xs font-bold top-1/2 translate-x-1/2  right-1/2 -translate-y-1/2" id="heart_6b172ec20031d_Counter">
+            0
+        </div>
+</a>
+</div>
+<li>
+                    <a href="/login" class="flex gap-1 hover:text-violet-700">
+                        <span>
+</span>
+                        <span class="whitespace-nowrap">Prisijungti</span>
+                    </a>
+                </li>
+<li class="hidden lg:block hover:text-violet-700">
+<div data-component="lang_switcher" data-component-id="lang-switcher_6b172ec2004f7">
+                <div class="relative">
+        <div class="flex items-center cursor-pointer" aria-haspopup="true" id="lang-switcher">
+            <img
+                src="/inc/v2/flags/lt.svg"
+                alt="Language - LT"
+                class="w-5 h-5 rounded-full"
+            >
+            <span class="ml-2 mr-1">LT</span>
+            <span class="block">
+</span>
+        </div>
+<div
+    class=" p-5 fixed rounded-lg md:w-fit md:h-fit hidden h-auto origin-top-left shadow bg-white focus:outline-none ring-1 ring-stone-50 !ml-0 !mr-0 overflow-auto z-20
+    "
+    role="menu"
+    aria-orientation="vertical"
+    aria-labelledby="lang-switcher"
+    tabindex="-1"
+data-popup-position="bottom-right"
+    data-static=0
+        data-props="{&quot;fit_viewport&quot;:true}"
+>
+    <div class="min-w-fit">
+        <div class="flex flex-col gap-2 text-stone-950 text-sm font-medium">
+<span class="text-violet-600">Lietuvių</span>
+<a href="javascript:void(0)" data-lang="en" rel="nofollow" class="hover:text-violet-700">
+                Anglų
+            </a>
+            </div>
+    </div>
+</div>
+</div>
+</div>
+                </li>
+            </ul>
+            </nav>
+<div class="ml-5 flex lg:hidden text-stone-950 justify-end items-center" @click.outside="close">
+            <div class="mr-3">
+<div
+    class="hidden relative"
+    id="heart_6b172ec2005f0_Container"
+    data-component="heart"
+    data-component-id="heart_6b172ec2005f0"
+    data-props="{&quot;counter&quot;:0,&quot;display_on_mobile&quot;:true}"
+>
+    <a href="/jobs/saved">
+        <div class="absolute text-white text-xs font-bold top-1/2 translate-x-1/2  right-1/2 -translate-y-1/2" id="heart_6b172ec2005f0_Counter">
+            0
+        </div>
+</a>
+</div>
+</div>
+<div class="flex gap-3 items-center">
+        <div
+            class="flex items-center justify-center rounded-md border-2 w-12 h-12 border-violet-700"
+                        @click="toggle"
+        >
+            <div x-show="!open">
+</div>
+<div x-show="open" x-cloak>
+</div>
+        </div>
+    </div>
+<div x-show="open" x-cloak>
+        <div class="absolute top-20 left-0 bg-white w-full z-20 divide-y divide-stone-100 border-t border-stone-100" @click.outside="close">
+                            <div class="py-3">
+                    <ul>
+                        <li class="px-5 py-3"><a href="/darbdaviams">Darbdaviams</a></li>
+                    </ul>
+                </div>
+<div class="space-y-4 p-5">
+<a
+id="button_6b172ec200666"
+class="w-full lg:w-fit  border-transparent bg-stone-100 text-stone-950 disabled:bg-slate-300 hover:bg-stone-200 enabled:active:bg-stone-300 py-3.5 px-8 text-base font-medium   h-14   rounded-md flex items-center justify-center relative whitespace-nowrap transition-all nohover border-2 gap-2"
+href="/login"                         data-component="button"
+data-component-id="button_6b172ec200666"
+data-props="{&quot;isSubmit&quot;:0}"
+>
+<div class="flex items-center space-x-2 justify-center">
+            <div>
+</div>
+<span class="text-center ">Prisijungti</span>
+</div>
+</a>
+<a
+id="button_6b172ec2006ac"
+class="w-full lg:w-fit  border-transparent bg-rose-700 text-white disabled:bg-stone-200 hover:bg-rose-600 enabled:active:bg-rose-500 py-3.5 px-8 text-base font-medium   h-14   rounded-md flex items-center justify-center relative whitespace-nowrap transition-all nohover border-2 gap-2"
+href="/create-cv"                         data-component="button"
+data-component-id="button_6b172ec2006ac"
+data-props="{&quot;isSubmit&quot;:0}"
+>
+<div class="flex items-center space-x-2 justify-center">
+<span class="text-center ">Sukurti CV</span>
+</div>
+</a>
+                </div>
+<div class="px-5 py-4 flex justify-center">
+<div data-component="lang_switcher" data-component-id="lang-switcher_6b172ec2006bc">
+                <div class="flex gap-6">
+<a href="javascript:void(0)" data-lang="lt" rel="nofollow" class="flex items-center gap-2 text-sm font-medium">
+                <img
+                    src="/inc/v2/flags/lt.svg"
+                    alt="Language - LT"
+                    class="w-5 h-5 rounded-full"
+                >
+<span>Lietuvių</span>
+            </a>
+<a href="javascript:void(0)" data-lang="en" rel="nofollow" class="flex items-center gap-2 text-sm font-medium">
+                <img
+                    src="/inc/v2/flags/en.svg"
+                    alt="Language - LT"
+                    class="w-5 h-5 rounded-full"
+                >
+<span>Anglų</span>
+            </a>
+            </div>
+</div>
+            </div>
+        </div>
+<div class="bg-black fixed top-20 left-0 z-10 opacity-50 w-full h-full"></div>
+    </div>
+</div>
+    </div>
+</div>
+</header>
+<div class="lg:container pt-6 lg:pt-12 pb-10 lg:pb-20">
+<a href="/jobs" class="flex gap-1 items-center font-medium w-fit px-5 lg:px-0">
+        <span>
+</span>
+        <span>Grįžti į skelbimus</span>
+    </a>
+<div class="mt-5 flex flex-col lg:flex-row lg:gap-8 xl:gap-12">
+        <div class="shrink grow min-w-0 break-words">
+            <main class="bg-white lg:rounded-lg shadow w-full">
+                <header class="flex flex-col lg:block pt-6 lg:pt-7 px-5 lg:px-8 relative gap-4 lg:gap-0">
+                                        <div class="flex flex-col lg:flex-row lg:justify-between gap-4 lg:gap-2 lg:mb-2">
+                                                    <div class="lg:hidden max-h-35 max-w-25">
+                                <img src="/job_logos/2026/50/2312234-7d9db0e815ca080baee633eb0a4a1645.png" alt="IKI">
+                            </div>
+<h1 class="text-xl lg:text-2xl  font-semibold">
+                            Mėsininkas (-ė), Margirio g. 2A, Ringaudai
+                        </h1>
+<div class="absolute lg:static flex gap-2 text-stone-400 font-medium right-3 top-3">
+                                <span>
+</span>
+                                <span>25</span>
+                            </div>
+                                            </div>
+<div class="flex items-center gap-3">
+<span
+data-component="badge"
+data-component-id="badge_6b172ec20082a"
+class="bg-violet-50 text-sm lg:text-sm ring-violet-50 text-stone-950  px-3 py-1 ring-2 rounded-md h-fit items-center whitespace-nowrap flex gap-1 font-normal disabled-inline:bg-stone-200 disabled-inline:cursor-default disabled-inline:ring-stone-200 print:text-[10px] print:bg-stone-50 print:py-[2.5px] print:px-[8px] print:leading-[13px] print:rounded-[2.5px] min-w-0"
+>
+<div class="truncate text-ellipsis">1440 - 1640 €/mėn.</div>
+</span>
+<span class="text-sm text-stone-500">
+                                                                    Prieš mokesčius                                                            </span>
+                        </div>
+<div class="lg:hidden flex">
+                                <a href="/uab-iki-lietuva-imones-darbo-skelbimai-5" class="flex gap-1 items-center font-medium">
+        <span>Peržiūrėti visus įmonės skelbimus (133)</span>
+</a>
+</div>
+                                    </header>
+<hr class="border-t-1 border-stone-100 mt-6">
+<div class="px-5 lg:px-8 py-6">
+<div class="flex flex-col gap-6">
+</div>
+<div class="lg:hidden">
+                        <hr class="border-t-1 border-stone-100 mt-6 mb-6">
+                            <div class="space-y-5">
+        <div class="space-y-3">
+            <div class="text-lg font-semibold">IKI</div>
+                                <a href="/uab-iki-lietuva-imones-darbo-skelbimai-5" class="flex gap-1 items-center font-medium">
+        <span>Peržiūrėti visus įmonės skelbimus (133)</span>
+</a>
+<div class="pt-2"><hr class="border-t-1 border-stone-100"></div>
+                    </div>
+<div class="space-y-3">
+                            <div class="flex gap-2 justify-between flex-wrap">
+                    <div>Miestas:</div>
+<div class="font-semibold">
+Kaunas</div>
+                </div>
+<div class="flex gap-2 justify-between flex-wrap">
+                <div>Nuotolinis darbas:</div>
+<div class="font-semibold">
+                                            Ne                                    </div>
+            </div>
+<div class="flex gap-2">
+                    <div class="grow">Laikas:</div>
+                    <div class="font-semibold text-end">Visa darbo diena</div>
+                </div>
+<div class="flex gap-2 justify-between flex-wrap">
+                    <div>Galioja iki:</div>
+                    <div class="font-semibold">2027.01.06</div>
+                </div>
+</div>
+<hr class="border-t-1 border-stone-100">
+<div class="space-y-2">
+                <a href="/uab-iki-lietuva-imones-darbo-skelbimai-5?tab=profile" class="flex gap-1 items-center font-medium">
+                    <span>Apie įmonę</span>
+</a>
+<a href="/member-agents/unlogged?agent%5Bfollow_companies%5D=IKI" class="flex gap-1 items-center font-medium">
+                    <span>Sekite įmonės skelbimus</span>
+</a>
+            </div>
+            </div>
+</div>
+                </div>
+<div class="bg-rose-500 bg-job-apply bg-cover bg-no-repeat py-10 lg:py-12 px-5 lg:px-8 text-white text-lg text-center" id="applyArea">
+<div class="mb-6">
+                                Kandidatavimas vyks <span class="font-semibold">IKI</span> įmonės puslapyje                            </div>
+<div class="flex justify-center" id="applyButtons">
+                                <div class="hidden xl:block">
+<a
+id="button_6b172ec200c58"
+class="w-full lg:w-fit  border-stone-200 bg-transparent disabled:border-stone-200 disabled:text-stone-200 hover:border-stone-300 enabled:active:border-stone-400 py-3.5 px-8 text-base font-medium   h-14   rounded-md flex items-center justify-center relative whitespace-nowrap transition-all nohover border-2 gap-2"
+data-track-instant=apply_button_on_click,ATS,5
+href="/jobs/428808960/apply-2-ats?redirect=aHR0cHM6Ly9kYXJiYXMuaWtpLmx0L2pvYnMvODg0NjI5NS1tZXNpbmlua2FzLWUtbWFyZ2lyaW8tZy0yYS1yaW5nYXVkYWkvYXBwbGljYXRpb25zL25ldz9wcm9tb3Rpb249MjMyOTQwMi1jdm1hcmtldC1sdA=="                                         data-event="[{&quot;form_step&quot;:1,&quot;form_state&quot;:&quot;progressed&quot;,&quot;method&quot;:&quot;outbound click&quot;,&quot;app_type&quot;:&quot;external&quot;,&quot;event&quot;:&quot;generate_lead&quot;,&quot;item_id&quot;:428808960,&quot;user_type&quot;:&quot;guest&quot;,&quot;button_type&quot;:&quot;unknown&quot;,&quot;job_id&quot;:428808960},{&quot;event&quot;:&quot;add_to_cart&quot;,&quot;ecommerce&quot;:{&quot;currency&quot;:&quot;eur&quot;,&quot;value&quot;:null,&quot;cart_items&quot;:[{&quot;item_list_id&quot;:1,&quot;item_list_name&quot;:&quot;classified listing&quot;,&quot;item_id&quot;:428808960,&quot;item_name&quot;:&quot;M\u0117sininkas (-\u0117), Margirio g. 2A, Ringaudai&quot;,&quot;item_brand&quot;:&quot;classified listing&quot;,&quot;item_category&quot;:&quot;Catering, Manufacturing \/ Production&quot;,&quot;item_category3&quot;:&quot;Employee&quot;,&quot;item_category4&quot;:&quot;Service &amp; Sales Representative&quot;,&quot;item_category5&quot;:&quot;Full-time&quot;,&quot;location_id&quot;:&quot;Kaunas&quot;,&quot;item_variant&quot;:&quot;salary public&quot;,&quot;quantity&quot;:1,&quot;index&quot;:1,&quot;price&quot;:null,&quot;affiliation&quot;:&quot;IKI&quot;}]}}]"
+                                data-event-click
+                data-component="button"
+data-component-id="button_6b172ec200c58"
+data-props="{&quot;isSubmit&quot;:0}"
+>
+<div class="flex items-center space-x-2 justify-center">
+<span class="text-center ">Tęsti kandidatavimą</span>
+</div>
+</a>
+                                </div>
+<div class="xl:hidden">
+<a
+id="button_6b172ec200c90"
+class="w-full lg:w-fit  border-stone-200 bg-transparent disabled:border-stone-200 disabled:text-stone-200 hover:border-stone-300 enabled:active:border-stone-400 py-2 px-5 text-sm font-medium leading-6  h-12   rounded-md flex items-center justify-center relative whitespace-nowrap transition-all nohover border-2 gap-2"
+data-track-instant=apply_button_on_click,ATS,5
+href="/jobs/428808960/apply-2-ats?redirect=aHR0cHM6Ly9kYXJiYXMuaWtpLmx0L2pvYnMvODg0NjI5NS1tZXNpbmlua2FzLWUtbWFyZ2lyaW8tZy0yYS1yaW5nYXVkYWkvYXBwbGljYXRpb25zL25ldz9wcm9tb3Rpb249MjMyOTQwMi1jdm1hcmtldC1sdA=="                                         data-event="[{&quot;form_step&quot;:1,&quot;form_state&quot;:&quot;progressed&quot;,&quot;method&quot;:&quot;outbound click&quot;,&quot;app_type&quot;:&quot;external&quot;,&quot;event&quot;:&quot;generate_lead&quot;,&quot;item_id&quot;:428808960,&quot;user_type&quot;:&quot;guest&quot;,&quot;button_type&quot;:&quot;unknown&quot;,&quot;job_id&quot;:428808960},{&quot;event&quot;:&quot;add_to_cart&quot;,&quot;ecommerce&quot;:{&quot;currency&quot;:&quot;eur&quot;,&quot;value&quot;:null,&quot;cart_items&quot;:[{&quot;item_list_id&quot;:1,&quot;item_list_name&quot;:&quot;classified listing&quot;,&quot;item_id&quot;:428808960,&quot;item_name&quot;:&quot;M\u0117sininkas (-\u0117), Margirio g. 2A, Ringaudai&quot;,&quot;item_brand&quot;:&quot;classified listing&quot;,&quot;item_category&quot;:&quot;Catering, Manufacturing \/ Production&quot;,&quot;item_category3&quot;:&quot;Employee&quot;,&quot;item_category4&quot;:&quot;Service &amp; Sales Representative&quot;,&quot;item_category5&quot;:&quot;Full-time&quot;,&quot;location_id&quot;:&quot;Kaunas&quot;,&quot;item_variant&quot;:&quot;salary public&quot;,&quot;quantity&quot;:1,&quot;index&quot;:1,&quot;price&quot;:null,&quot;affiliation&quot;:&quot;IKI&quot;}]}}]"
+                                data-event-click
+                data-component="button"
+data-component-id="button_6b172ec200c90"
+data-props="{&quot;isSubmit&quot;:0}"
+>
+<div class="flex items-center space-x-2 justify-center">
+<span class="text-center ">Tęsti kandidatavimą</span>
+</div>
+</a>
+                                </div>
+                            </div>
+                                            </div>
+<div class="flex py-6 xl:py-7 px-5 lg:px-8 justify-between bottom-0 bg-white w-full sticky z-10">
+                        <div class="flex gap-4 justify-between md:justify-start w-full">
+                            <div id="saveJobad">
+                                <div class="hidden xl:block">
+<button
+id="button_6b172ec200ccd"
+class="w-full lg:w-fit  border-stone-200 bg-transparent disabled:border-stone-200 disabled:text-stone-200 enabled:hover:border-stone-300 enabled:active:border-stone-400 py-3.5 px-8 text-base font-medium   h-14   rounded-md flex items-center justify-center relative whitespace-nowrap transition-all nohover border-2 gap-2"
+type="button"             data-component="button"
+data-component-id="button_6b172ec200ccd"
+data-props="{&quot;isSubmit&quot;:0}"
+>
+<div class="flex items-center space-x-2 justify-center">
+            <div>
+</div>
+<span class="text-center ">Išsaugoti</span>
+</div>
+</button>
+                                </div>
+<div class="xl:hidden">
+<button
+id="button_6b172ec200d0c"
+class="w-full lg:w-fit  border-stone-200 bg-transparent disabled:border-stone-200 disabled:text-stone-200 enabled:hover:border-stone-300 enabled:active:border-stone-400 py-2 px-5 text-sm font-medium leading-6  h-12   rounded-md flex items-center justify-center relative whitespace-nowrap transition-all nohover border-2 gap-2"
+type="button"             data-component="button"
+data-component-id="button_6b172ec200d0c"
+data-props="{&quot;isSubmit&quot;:0}"
+>
+<div class="flex items-center space-x-2 justify-center">
+            <div>
+</div>
+<span class="text-center ">Išsaugoti</span>
+</div>
+</button>
+                                </div>
+                            </div>
+<div class="hidden" id="sendCvBtn">
+<div class="hidden xl:block">
+<button
+id="button_6b172ec200d35"
+class="w-full lg:w-fit  border-transparent bg-rose-700 text-white disabled:bg-stone-200 enabled:hover:bg-rose-600 enabled:active:bg-rose-500 py-3.5 px-8 text-base font-medium   h-14   rounded-md flex items-center justify-center relative whitespace-nowrap transition-all nohover border-2 gap-2"
+type="button"             data-component="button"
+data-component-id="button_6b172ec200d35"
+data-props="{&quot;isSubmit&quot;:0}"
+>
+<div class="flex items-center space-x-2 justify-center">
+<span class="text-center ">Siųsti CV</span>
+</div>
+</button>
+                                    </div>
+<div class="xl:hidden">
+<button
+id="button_6b172ec200d45"
+class="w-full lg:w-fit  border-transparent bg-rose-700 text-white disabled:bg-stone-200 enabled:hover:bg-rose-600 enabled:active:bg-rose-500 py-2 px-5 text-sm font-medium leading-6  h-12   rounded-md flex items-center justify-center relative whitespace-nowrap transition-all nohover border-2 gap-2"
+type="button"             data-component="button"
+data-component-id="button_6b172ec200d45"
+data-props="{&quot;isSubmit&quot;:0}"
+>
+<div class="flex items-center space-x-2 justify-center">
+<span class="text-center ">Siųsti CV</span>
+</div>
+</button>
+                                    </div>
+                                                            </div>
+                        </div>
+<div id="share" class="hidden" aria-haspopup="true">
+                            <div class="hidden xl:block">
+<button
+id="button_6b172ec200d6a"
+class="w-full lg:w-fit  border-stone-200 bg-transparent disabled:border-stone-200 disabled:text-stone-200 enabled:hover:border-stone-300 enabled:active:border-stone-400 py-3.5 px-8 text-base font-medium   h-14   rounded-md flex items-center justify-center relative whitespace-nowrap transition-all nohover border-2 gap-2"
+type="button"             data-component="button"
+data-component-id="button_6b172ec200d6a"
+data-props="{&quot;isSubmit&quot;:0}"
+>
+<div class="flex items-center space-x-2 justify-center">
+            <div>
+</div>
+<span class="text-center ">Pasidalinti</span>
+</div>
+</button>
+                            </div>
+<div class="xl:hidden">
+<button
+id="button_6b172ec200d9a"
+class="w-full lg:w-fit  border-stone-200 bg-transparent disabled:border-stone-200 disabled:text-stone-200 enabled:hover:border-stone-300 enabled:active:border-stone-400 py-2 px-5 text-sm font-medium leading-6  h-12   rounded-md flex items-center justify-center relative whitespace-nowrap transition-all nohover border-2 gap-2"
+type="button"             data-component="button"
+data-component-id="button_6b172ec200d9a"
+data-props="{&quot;isSubmit&quot;:0}"
+>
+<div class="flex items-center space-x-2 justify-center">
+            <div>
+</div>
+<span class="text-center ">Pasidalinti</span>
+</div>
+</button>
+                            </div>
+                        </div>
+<div
+    class=" p-5 fixed rounded-lg md:w-fit md:h-fit hidden h-auto origin-top-left shadow bg-white focus:outline-none ring-1 ring-stone-50 !ml-0 !mr-0 overflow-auto z-20
+    "
+    role="menu"
+    aria-orientation="vertical"
+    aria-labelledby="share"
+    tabindex="-1"
+data-popup-position="bottom-left"
+    data-static=0
+        data-props="{&quot;fit_viewport&quot;:false}"
+>
+    <div class="min-w-fit">
+<div class="flex gap-3 flex-col text-sm nohover">
+    <a href="javascript:void(0)" class="flex gap-2.5 items-center hover:text-violet-700" data-modal="send-to-friend">
+        <div class="bg-indigo-700 rounded-full w-6 aspect-square flex justify-center items-center">
+</div>
+<div class="whitespace-nowrap">Persiųsti</div>
+    </a>
+<a
+        href="javascript:void(0)"
+        class="flex gap-2.5 items-center hover:text-violet-700"
+        id="copy"
+        data-event-click
+        data-event="{&quot;event&quot;:&quot;share&quot;,&quot;link_url&quot;:&quot;https:\/\/www.cv.lt\/mesininkas-e-margirio-g-2a-ringaudai-kaunas-iki-428808960&quot;,&quot;method&quot;:&quot;copy link&quot;}"
+    >
+        <div class="bg-indigo-700 rounded-full w-6 aspect-square flex justify-center items-center">
+</div>
+<div class="whitespace-nowrap">Kopijuoti nuorodą</div>
+    </a>
+<a
+        href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwww.cv.lt%2F428808960%3Futm_source%3Dfacebook%26utm_medium%3Dsocial%26utm_campaign%3Dshare-button%26fbl%3Dlt"
+        target="_blank"
+        class="flex gap-2.5 items-center hover:text-violet-700"
+        data-event-click
+        data-event="{&quot;event&quot;:&quot;share&quot;,&quot;link_url&quot;:&quot;https:\/\/www.cv.lt\/mesininkas-e-margirio-g-2a-ringaudai-kaunas-iki-428808960&quot;,&quot;method&quot;:&quot;facebook&quot;}"
+    >
+        <div>
+</div>
+        <div class="whitespace-nowrap">Facebook</div>
+    </a>
+<a
+        href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fwww.cv.lt%2F428808960%3Futm_source%3Dlinkedin%26utm_medium%3Dsocial%26utm_campaign%3Dshare-button"
+        target="_blank"
+        class="flex gap-2.5 items-center hover:text-violet-700"
+        data-event-click
+        data-event="{&quot;event&quot;:&quot;share&quot;,&quot;link_url&quot;:&quot;https:\/\/www.cv.lt\/mesininkas-e-margirio-g-2a-ringaudai-kaunas-iki-428808960&quot;,&quot;method&quot;:&quot;linkedin&quot;}"
+    >
+        <div>
+</div>
+        <div class="whitespace-nowrap">LinkedIn</div>
+    </a>
+<a
+        href="https://twitter.com/intent/tweet?text=https%3A%2F%2Fwww.cv.lt%2F428808960%3Futm_source%3Dtwitter%26utm_medium%3Dsocial%26utm_campaign%3Dshare-button"
+        target="_blank"
+        class="flex gap-2.5 items-center hover:text-violet-700"
+        data-event-click
+        data-event="{&quot;event&quot;:&quot;share&quot;,&quot;link_url&quot;:&quot;https:\/\/www.cv.lt\/mesininkas-e-margirio-g-2a-ringaudai-kaunas-iki-428808960&quot;,&quot;method&quot;:&quot;twitter&quot;}"
+    >
+        <div class="bg-indigo-700 rounded-full w-6 aspect-square flex justify-center items-center">
+            <div>
+</div>
+        </div>
+<div class="whitespace-nowrap">The X</div>
+    </a>
+</div>
+</div>
+</div>
+</div>
+<div
+    id="send-to-friend"
+    class="relative z-50 invisible opacity-0 ease-out duration-300 state-active:opacity-100 state-active:visible text-stone-950"
+    aria-labelledby="Persiųsti"
+    role="dialog"
+    aria-modal="true"
+    data-component="modal"
+    data-component-id="send-to-friend"
+    data-props="{&quot;open&quot;:0,&quot;api_call&quot;:null,&quot;iframe&quot;:0,&quot;persistent&quot;:0,&quot;overflowed&quot;:0,&quot;disabled&quot;:0,&quot;close_all_but_me&quot;:1}"
+>
+    <div class="fixed inset-0 bg-stone-500 bg-opacity-75"></div>
+<div class="fixed inset-0 z-10 overflow-y-auto md:py-10">
+        <div class="flex min-h-full items-end justify-center p-4 text-center md:items-center md:p-0">
+            <div
+                class="md:max-w-160 md:rounded-lg bg-white absolute top-0 right-0 left-0 bottom-0 h-fit min-h-screen bg-white text-left shadow transition-all w-full mx-auto md:min-h-fit md:relative"
+                id="send-to-friend_Dialog"
+            >
+                                    <div>
+                        <div id="send-to-friend_Header" class="p-5 border-b border-stone-100">
+                            <div class="flex gap-5 items-center">
+<div class="text-lg lg:text-lg font-semibold empty:hidden" id="send-to-friend_Title">Persiųsti</div>
+<div class="absolute top-3 right-3 cursor-pointer" data-close="modal">
+</div>
+                                                            </div>
+                        </div>
+<div id="send-to-friend_Content" class="px-5 py-6 ">
+<div id="sendToFriendMsg" class="hidden mb-4"></div>
+<div class="g-recaptcha" data-sitekey="6LdloWwrAAAAAFQMhvuK8mrJV6d_CIqmtnQuVPb9" data-callback="onRecaptchaSuccess" data-size="invisible"></div>
+</div>
+<div id="send-to-friend_Footer" class="border-t border-t-stone-100 py-6 px-5 hidden"></div>
+</div>
+                            </div>
+        </div>
+    </div>
+</div>
+</main>
+</div>
+<aside class="hidden lg:block lg:max-w-80 2xl:max-w-96 w-full shrink-0 bg-white rounded-lg shadow h-fit p-6">
+                            <img src="/job_logos/2026/50/2312234-7d9db0e815ca080baee633eb0a4a1645.png" alt="IKI" class="max-h-35 mb-3">
+<div class="space-y-5">
+        <div class="space-y-3">
+            <div class="text-lg font-semibold">IKI</div>
+                                <a href="/uab-iki-lietuva-imones-darbo-skelbimai-5" class="flex gap-1 items-center font-medium">
+        <span>Peržiūrėti visus įmonės skelbimus (133)</span>
+</a>
+<div class="pt-2"><hr class="border-t-1 border-stone-100"></div>
+                    </div>
+<div class="space-y-3">
+                            <div class="flex gap-2 justify-between flex-wrap">
+                    <div>Miestas:</div>
+<div class="font-semibold">
+Kaunas</div>
+                </div>
+<div class="flex gap-2 justify-between flex-wrap">
+                <div>Nuotolinis darbas:</div>
+<div class="font-semibold">
+                                            Ne                                    </div>
+            </div>
+<div class="flex gap-2">
+                    <div class="grow">Laikas:</div>
+                    <div class="font-semibold text-end">Visa darbo diena</div>
+                </div>
+<div class="flex gap-2 justify-between flex-wrap">
+                    <div>Galioja iki:</div>
+                    <div class="font-semibold">2027.01.06</div>
+                </div>
+</div>
+<hr class="border-t-1 border-stone-100">
+<div class="space-y-2">
+                <a href="/uab-iki-lietuva-imones-darbo-skelbimai-5?tab=profile" class="flex gap-1 items-center font-medium">
+                    <span>Apie įmonę</span>
+</a>
+<a href="/member-agents/unlogged?agent%5Bfollow_companies%5D=IKI" class="flex gap-1 items-center font-medium">
+                    <span>Sekite įmonės skelbimus</span>
+</a>
+            </div>
+            </div>
+</aside>
+    </div>
+</div>
+<footer class="pt-10 lg:pt-20 pb-16 bg-stone-950 text-stone-400 nohover print:hidden mt-auto">
+    <div class="lg:container px-5 w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-10 lg:gap-12 xl:gap-16 link-with-arrow">
+            <div>
+                <img src="/inc/cvlt/logo-white.svg" alt="CV.lt" class="w-21">
+            </div>
+            <div>
+                <ul class="space-y-4">
+                    <li class="list-title text-white font-semibold">Ieškantiems darbo</li>
+                    <li>
+                        <a href="/jobs">
+                            <span>Visi darbo skelbimai</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/create-cv">
+                            <span>Sukurti savo CV</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/member-agents/unlogged">
+                            <span>Prenumeruoti skelbimus</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/terms-of-use" target="_blank">
+                            <span>Naudojimosi sąlygos</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div>
+                <ul class="space-y-4">
+                    <li class="list-title text-white font-semibold">Skelbimų kategorijos</li>
+                    <li>
+                        <a href="/employers">
+                            <span>Pagal įmones</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/locations">
+                            <span>Pagal miestus</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/categories">
+                            <span>Pagal verslo sritis</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/positions">
+                            <span>Pagal pareigas</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div>
+                <ul class="space-y-4">
+                    <li class="list-title text-white font-semibold">Darbdaviams</li>
+                    <li>
+                        <a href="/darbdaviams#post-job">
+                            <span>Įdėti darbo skelbimą</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/darbdaviams#why-us">
+                            <span>Kodėl cv.lt</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/employer/terms-of-use" target="_blank">
+                            <span>Naudojimosi sąlygos</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div>
+                <ul class="space-y-4">
+                    <li class="list-title text-white font-semibold">Apie cv.lt</li>
+                    <li>
+                        <a href="/about-us">
+                            <span>Apie mus</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="grid lg:grid-cols-2 pt-16 lg:pt-24">
+            <div class="flex gap-4 lg:gap-7 flex-col lg:flex-row lg:items-center">
+                <div class="flex gap-7">
+                    <a href="/privacy-policy" target="_blank" class="hover:text-white">Privatumo politika</a>
+                                            <a href="javascript:void(0)" class="optanon-show-settings">Slapukų nustatymai</a>
+                                    </div>
+                                    <div class="flex gap-3">
+                        <span><img alt="2024-10-03 08:06:00" border="0" src="/gfx/transl/en/gfx662.svg" /></span>
+                        <span><img alt="2024-10-03 08:05:51" border="0" src="/gfx/transl/en/gfx661.svg" /></span>
+                    </div>
+                            </div>
+            <div class="lg:text-right pt-8 lg:pt-0">
+                &copy; 1999 - 2026 CV.lt Visos teisės saugomos            </div>
+        </div>
+    </div>
+</footer>    
+</body>
+</html>

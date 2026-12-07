@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html
+    xmlns="http://www.w3.org/1999/xhtml"
+    xml:lang="lt"
+    lang="lt"
+    class="relative h-full"
+>
+<head>
+<title>CV.lt</title>
+<meta charset="utf-8"/>
+</head>
+<body class="text-base text-stone-950 font-body bg-violet-50 md:overflow-y-auto relative h-full flex flex-col min-h-screen">
+<header class="bg-white">
+<div
+    class="lg:container flex items-center h-20 lg:h-24 py-3 px-5 lg:py-6 text-sm font-medium justify-between"
+    :class="open ? 'bg-white' : ''"
+    x-data="menu"
+    x-cloak
+>
+    <a href="/" class="h-6 lg:h-7 shrink-0  mr-12">
+                    <img src="/inc/cvlt/logo.svg" alt="">
+            </a>
+<div class="flex w-full items-center justify-end">
+                <nav class="hidden lg:flex w-full">
+                        <ul class="flex gap-8 items-center justify-end w-full">
+                <li>
+                    <a href="/darbdaviams" class="hover:text-violet-700">
+                        Darbdaviams                    </a>
+                </li>
+<li>
+<a
+id="button_6b172ebd535e4"
+class="w-full lg:w-fit  border-2 border-violet-700 bg-transparent text-stone-950 hover:border-violet-600 hover:border-violet-600 enabled:active:border-violet-500 py-2 px-5 text-sm font-medium leading-6  h-12   rounded-md flex items-center justify-center relative whitespace-nowrap transition-all nohover border-2 gap-2"
+href="/create-cv"                         data-component="button"
+data-component-id="button_6b172ebd535e4"
+data-props="{&quot;isSubmit&quot;:0}"
+>
+<div class="flex items-center space-x-2 justify-center">
+<span class="text-center ">Sukurti CV</span>
+</div>
+</a></li>
+<div
+    class="hidden relative"
+    id="heart_6b172ebd53615_Container"
+    data-component="heart"
+    data-component-id="heart_6b172ebd53615"
+    data-props="{&quot;counter&quot;:0,&quot;display_on_mobile&quot;:true}"
+>
+    <a href="/jobs/saved">
+        <div class="absolute text-white text-xs font-bold top-1/2 translate-x-1/2  right-1/2 -translate-y-1/2" id="heart_6b172ebd53615_Counter">
+            0
+        </div>
+</a>
+</div>
+<li>
+                    <a href="/login" class="flex gap-1 hover:text-violet-700">
+                        <span>
+</span>
+                        <span class="whitespace-nowrap">Prisijungti</span>
+                    </a>
+                </li>
+<li class="hidden lg:block hover:text-violet-700">
+<div data-component="lang_switcher" data-component-id="lang-switcher_6b172ebd53840">
+                <div class="relative">
+        <div class="flex items-center cursor-pointer" aria-haspopup="true" id="lang-switcher">
+            <img
+                src="/inc/v2/flags/lt.svg"
+                alt="Language - LT"
+                class="w-5 h-5 rounded-full"
+            >
+            <span class="ml-2 mr-1">LT</span>
+            <span class="block">
+</span>
+        </div>
+<div
+    class=" p-5 fixed rounded-lg md:w-fit md:h-fit hidden h-auto origin-top-left shadow bg-white focus:outline-none ring-1 ring-stone-50 !ml-0 !mr-0 overflow-auto z-20
+    "
+    role="menu"
+    aria-orientation="vertical"
+    aria-labelledby="lang-switcher"
+    tabindex="-1"
+data-popup-position="bottom-right"
+    data-static=0
+        data-props="{&quot;fit_viewport&quot;:true}"
+>
+    <div class="min-w-fit">
+        <div class="flex flex-col gap-2 text-stone-950 text-sm font-medium">
+<span class="text-violet-600">Lietuvių</span>
+<a href="javascript:void(0)" data-lang="en" rel="nofollow" class="hover:text-violet-700">
+                Anglų
+            </a>
+            </div>
+    </div>
+</div>
+</div>
+</div>
+                </li>
+            </ul>
+            </nav>
+<div class="ml-5 flex lg:hidden text-stone-950 justify-end items-center" @click.outside="close">
+            <div class="mr-3">
+<div
+    class="hidden relative"
+    id="heart_6b172ebd5396a_Container"
+    data-component="heart"
+    data-component-id="heart_6b172ebd5396a"
+    data-props="{&quot;counter&quot;:0,&quot;display_on_mobile&quot;:true}"
+>
+    <a href="/jobs/saved">
+        <div class="absolute text-white text-xs font-bold top-1/2 translate-x-1/2  right-1/2 -translate-y-1/2" id="heart_6b172ebd5396a_Counter">
+            0
+        </div>
+</a>
+</div>
+</div>
+<div class="flex gap-3 items-center">
+        <div
+            class="flex items-center justify-center rounded-md border-2 w-12 h-12 border-violet-700"
+                        @click="toggle"
+        >
+            <div x-show="!open">
+</div>
+<div x-show="open" x-cloak>
+</div>
+        </div>
+    </div>
+<div x-show="open" x-cloak>
+        <div class="absolute top-20 left-0 bg-white w-full z-20 divide-y divide-stone-100 border-t border-stone-100" @click.outside="close">
+                            <div class="py-3">
+                    <ul>
+                        <li class="px-5 py-3"><a href="/darbdaviams">Darbdaviams</a></li>
+                    </ul>
+                </div>
+<div class="space-y-4 p-5">
+<a
+id="button_6b172ebd539ca"
+class="w-full lg:w-fit  border-transparent bg-stone-100 text-stone-950 disabled:bg-slate-300 hover:bg-stone-200 enabled:active:bg-stone-300 py-3.5 px-8 text-base font-medium   h-14   rounded-md flex items-center justify-center relative whitespace-nowrap transition-all nohover border-2 gap-2"
+href="/login"                         data-component="button"
+data-component-id="button_6b172ebd539ca"
+data-props="{&quot;isSubmit&quot;:0}"
+>
+<div class="flex items-center space-x-2 justify-center">
+            <div>
+</div>
+<span class="text-center ">Prisijungti</span>
+</div>
+</a>
+<a
+id="button_6b172ebd53a00"
+class="w-full lg:w-fit  border-transparent bg-rose-700 text-white disabled:bg-stone-200 hover:bg-rose-600 enabled:active:bg-rose-500 py-3.5 px-8 text-base font-medium   h-14   rounded-md flex items-center justify-center relative whitespace-nowrap transition-all nohover border-2 gap-2"
+href="/create-cv"                         data-component="button"
+data-component-id="button_6b172ebd53a00"
+data-props="{&quot;isSubmit&quot;:0}"
+>
+<div class="flex items-center space-x-2 justify-center">
+<span class="text-center ">Sukurti CV</span>
+</div>
+</a>
+                </div>
+<div class="px-5 py-4 flex justify-center">
+<div data-component="lang_switcher" data-component-id="lang-switcher_6b172ebd53a0f">
+                <div class="flex gap-6">
+<a href="javascript:void(0)" data-lang="lt" rel="nofollow" class="flex items-center gap-2 text-sm font-medium">
+                <img
+                    src="/inc/v2/flags/lt.svg"
+                    alt="Language - LT"
+                    class="w-5 h-5 rounded-full"
+                >
+<span>Lietuvių</span>
+            </a>
+<a href="javascript:void(0)" data-lang="en" rel="nofollow" class="flex items-center gap-2 text-sm font-medium">
+                <img
+                    src="/inc/v2/flags/en.svg"
+                    alt="Language - LT"
+                    class="w-5 h-5 rounded-full"
+                >
+<span>Anglų</span>
+            </a>
+            </div>
+</div>
+            </div>
+        </div>
+<div class="bg-black fixed top-20 left-0 z-10 opacity-50 w-full h-full"></div>
+    </div>
+</div>
+    </div>
+</div>
+</header>
+<div class="lg:container px-5 pt-7 pb-10 lg:pb-20 flex flex-col lg:flex-row gap-0 lg:gap-8 xl:gap-12">
+    <main class="w-full min-w-0 ">
+                    <h1 class="text-xl lg:text-2xl font-semibold lg:pt-5">            <span id="allJobs" class="">Visi skelbimai</span>
+        <span id="searchResults" class="hidden">Paieškos rezultatai</span>
+    </h1>
+<div class="flex justify-between mb-6">
+            <span id="total" class="hidden:empty" data-phrase="Rastų skelbimų skaičius: $0">Rastų skelbimų skaičius: 1326</span>
+<div class="flex justify-end " id="sorting">
+<div
+    data-component="sorting"
+    data-component-id="sorting_6b172ebd53a82"
+    data-props="{&quot;selected&quot;:&quot;activation_date&quot;,&quot;name&quot;:&quot;sort&quot;,&quot;sortOneWay&quot;:[&quot;salary_sort&quot;,&quot;activation_date&quot;,&quot;expires&quot;]}"
+    id="sorting_6b172ebd53a82_Container"
+    x-data="{ open: false }"
+>
+    <div class="flex gap-1 items-center " id="sorting_6b172ebd53a82_Select" aria-haspopup="true" @click="open = !open">
+                    <div class="whitespace-nowrap font-medium">Rūšiuoti</div>
+<div class="font-medium">
+</div>
+    </div>
+<div @click.outside="open = false">
+<div
+    class=" p-5 fixed rounded-lg md:w-fit md:h-fit hidden h-auto origin-top-left shadow bg-white focus:outline-none ring-1 ring-stone-50 !ml-0 !mr-0 overflow-auto z-20
+    "
+    role="menu"
+    aria-orientation="vertical"
+    aria-labelledby="sorting_6b172ebd53a82_Select"
+    tabindex="-1"
+data-popup-position="bottom-right"
+    data-static=0
+        data-props="{&quot;fit_viewport&quot;:true}"
+>
+    <div class="min-w-fit">
+        <ul class="space-y-3 cursor-pointer" id="sorting_6b172ebd53a82_List">
+                        <li data-sort="salary_sort" class="hover:text-violet-600 ">Pagal atlyginimą</li>
+                                <li data-sort="activation_date" data-dir="1" class="hover:text-violet-600 text-violet-600">
+                Pagal naujumą
+            </li>
+                                <li data-sort="expires" data-dir="1" class="hover:text-violet-600 ">
+                Baigiantys galioti
+            </li>
+            </ul>
+    </div>
+</div>
+</div>
+</div>
+                </div>
+                    </div>
+<div id="jobList">
+<section class="flex flex-col space-y-5 jobs-list" id="jobs_list_6b172ebd53c02_Container" data-component="jobs_list" data-component-id="jobs_list_6b172ebd53c02">
+<article
+    data-component="jobad"
+    data-component-id="jobad_6b172ebd5e6bd"
+    class="bg-white p-5 rounded-lg shadow w-full hover:shadow-md transition-transform flex flex-col lg:flex-row gap-3 lg:gap-6 relative group cursor-pointer"
+    data-props="{&quot;job_id&quot;:428808960,&quot;is_saved&quot;:0,&quot;minimal&quot;:0}"
+>
+    <div class="absolute top-5 right-5 flex items-center gap-3">
+<div
+                id="jobad_6b172ebd5e6bd_Heart"
+                aria-label="Išsaugoti"
+                class="cursor-pointer" 
+            >
+</div>
+            </div>
+<div class="flex lg:justify-center shrink-0 logo-block">
+        <a href="/uab-iki-lietuva-imones-darbo-skelbimai-5" target="_blank">
+                            <img src="https://www.cv.lt/job_logos/thmb-160-160-2312234-7d9db0e815ca080baee633eb0a4a1645.png" alt="IKI darbo skelbimai" loading="lazy" class="w-12 lg:w-20 h-12 lg:h-20 object-contain">
+                    </a>
+    </div>
+<div
+        class="w-full overflow-hidden main-info"
+        data-salary-from="1440"
+        data-salary-to="1640"
+        data-salary-type="gross"
+    >
+                    <div class="2xl:hidden">
+                                    <div class="text-sm text-stone-600 whitespace-nowrap">
+                        prieš 15 val. 
+                    </div>
+                            </div>
+<a href="/mesininkas-e-margirio-g-2a-ringaudai-kaunas-iki-428808960"  target="_blank" class="block nohover" id="jobad_6b172ebd5e6bd_Link">
+            <h2 class="lg:text-lg xl:text-xl font-semibold lg:truncate lg:pr-24 job-title">
+                Mėsininkas (-ė), Margirio g. 2A, Ringaudai
+            </h2>
+        </a>
+<div class="mt-1 lg:mt-0 flex flex-wrap lg:flex-nowrap gap-x-2 items-center lg:pr-24">
+            <div class="truncate job-company">IKI</div>
+<div class="flex gap-x-2 items-center">
+                    <span>
+<span>
+</span></span>
+                    <span class="whitespace-nowrap job-location">Kaunas</span>
+                </div>
+                    </div>
+<div class="flex justify-between items-center mt-3">
+            <div class="flex flex-wrap items-center gap-2 lg:gap-3 pl-0.5 pb-0.5">
+<span
+data-component="badge"
+data-component-id="badge_6b172ebd5e7fc"
+class="bg-violet-50 text-sm lg:text-sm ring-violet-50 text-stone-950  px-3 py-1 ring-2 rounded-md h-fit items-center whitespace-nowrap flex gap-1 font-normal disabled-inline:bg-stone-200 disabled-inline:cursor-default disabled-inline:ring-stone-200 print:text-[10px] print:bg-stone-50 print:py-[2.5px] print:px-[8px] print:leading-[13px] print:rounded-[2.5px] min-w-0"
+>
+<div class="truncate text-ellipsis">1440 - 1640 €/mėn.</div>
+</span>
+<span class="text-xs sm:text-sm text-stone-600">
+                                                    Prieš mokesčius                                            </span>
+</div>
+<div class="hidden 2xl:block">
+                                            <div class="text-stone-600 whitespace-nowrap">
+                            prieš 15 val. 
+                        </div>
+                                    </div>
+                    </div>
+    </div>
+</article>
+<article
+    data-component="jobad"
+    data-component-id="jobad_6b172ebd5e833"
+    class="bg-white p-5 rounded-lg shadow w-full hover:shadow-md transition-transform flex flex-col lg:flex-row gap-3 lg:gap-6 relative group cursor-pointer"
+    data-props="{&quot;job_id&quot;:428808953,&quot;is_saved&quot;:0,&quot;minimal&quot;:0}"
+>
+    <div class="absolute top-5 right-5 flex items-center gap-3">
+<div
+                id="jobad_6b172ebd5e833_Heart"
+                aria-label="Išsaugoti"
+                class="cursor-pointer" 
+            >
+</div>
+            </div>
+<div class="flex lg:justify-center shrink-0 logo-block">
+        <a href="/lidl-lietuva-uab-imones-darbo-skelbimai-884" target="_blank">
+                            <img src="https://www.cv.lt/job_logos/thmb-160-160-428808953-eb986b585215c228e6b1e996d7185b52.png" alt="Lidl Lietuva, UAB darbo skelbimai" loading="lazy" class="w-12 lg:w-20 h-12 lg:h-20 object-contain">
+                    </a>
+    </div>
+<div
+        class="w-full overflow-hidden main-info"
+        data-salary-from="3650"
+        data-salary-to="3835"
+        data-salary-type="gross"
+    >
+                    <div class="2xl:hidden">
+                                    <div class="text-sm text-stone-600 whitespace-nowrap">
+                        prieš 17 val. 
+                    </div>
+                            </div>
+<a href="/media-project-manager-media-planner-vilnius-lidl-lietuva-uab-428808953"  target="_blank" class="block nohover" id="jobad_6b172ebd5e833_Link">
+            <h2 class="lg:text-lg xl:text-xl font-semibold lg:truncate lg:pr-24 job-title">
+                Media Project Manager (Media Planner)
+            </h2>
+        </a>
+<div class="mt-1 lg:mt-0 flex flex-wrap lg:flex-nowrap gap-x-2 items-center lg:pr-24">
+            <div class="truncate job-company">Lidl Lietuva, UAB</div>
+<div class="flex gap-x-2 items-center">
+                    <span>
+<span>
+</span></span>
+                    <span class="whitespace-nowrap job-location">Vilnius</span>
+                </div>
+                    </div>
+<div class="flex justify-between items-center mt-3">
+            <div class="flex flex-wrap items-center gap-2 lg:gap-3 pl-0.5 pb-0.5">
+<span
+data-component="badge"
+data-component-id="badge_6b172ebd5e881"
+class="bg-violet-50 text-sm lg:text-sm ring-violet-50 text-stone-950  px-3 py-1 ring-2 rounded-md h-fit items-center whitespace-nowrap flex gap-1 font-normal disabled-inline:bg-stone-200 disabled-inline:cursor-default disabled-inline:ring-stone-200 print:text-[10px] print:bg-stone-50 print:py-[2.5px] print:px-[8px] print:leading-[13px] print:rounded-[2.5px] min-w-0"
+>
+<div class="truncate text-ellipsis">3650 - 3835 €/mėn.</div>
+</span>
+<span class="text-xs sm:text-sm text-stone-600">
+                                                    Prieš mokesčius                                            </span>
+</div>
+<div class="hidden 2xl:block">
+                                            <div class="text-stone-600 whitespace-nowrap">
+                            prieš 17 val. 
+                        </div>
+                                    </div>
+                    </div>
+    </div>
+</article>
+<article
+    data-component="jobad"
+    data-component-id="jobad_6b172ebd5e8a3"
+    class="bg-white p-5 rounded-lg shadow w-full hover:shadow-md transition-transform flex flex-col lg:flex-row gap-3 lg:gap-6 relative group cursor-pointer"
+    data-props="{&quot;job_id&quot;:428808937,&quot;is_saved&quot;:0,&quot;minimal&quot;:0}"
+>
+    <div class="absolute top-5 right-5 flex items-center gap-3">
+<div
+                id="jobad_6b172ebd5e8a3_Heart"
+                aria-label="Išsaugoti"
+                class="cursor-pointer" 
+            >
+</div>
+            </div>
+<div class="flex lg:justify-center shrink-0 logo-block">
+        <a href="/lidl-lietuva-uab-imones-darbo-skelbimai-884" target="_blank">
+                            <img src="https://www.cv.lt/job_logos/thmb-160-160-428808937-e94d8bc7f743cb63c40a36a9280b10bc.png" alt="Lidl Lietuva, UAB darbo skelbimai" loading="lazy" class="w-12 lg:w-20 h-12 lg:h-20 object-contain">
+                    </a>
+    </div>
+<div
+        class="w-full overflow-hidden main-info"
+        data-salary-from="678"
+        data-salary-to="740"
+        data-salary-type="gross"
+    >
+                    <div class="2xl:hidden">
+                                    <div class="text-sm text-stone-600 whitespace-nowrap">
+                        prieš 1 d. 
+                    </div>
+                            </div>
+<a href="/valytojas-a-kaune-baltu-pr-05-etatu-kaunas-lidl-lietuva-uab-428808937"  target="_blank" class="block nohover" id="jobad_6b172ebd5e8a3_Link">
+            <h2 class="lg:text-lg xl:text-xl font-semibold lg:truncate lg:pr-24 job-title">
+                Valytojas (-a) Kaune (Baltų pr.) (0,5 etatu)
+            </h2>
+        </a>
+<div class="mt-1 lg:mt-0 flex flex-wrap lg:flex-nowrap gap-x-2 items-center lg:pr-24">
+            <div class="truncate job-company">Lidl Lietuva, UAB</div>
+<div class="flex gap-x-2 items-center">
+                    <span>
+<span>
+</span></span>
+                    <span class="whitespace-nowrap job-location">Kaunas</span>
+                </div>
+                    </div>
+<div class="flex justify-between items-center mt-3">
+            <div class="flex flex-wrap items-center gap-2 lg:gap-3 pl-0.5 pb-0.5">
+<span
+data-component="badge"
+data-component-id="badge_6b172ebd5e8e9"
+class="bg-violet-50 text-sm lg:text-sm ring-violet-50 text-stone-950  px-3 py-1 ring-2 rounded-md h-fit items-center whitespace-nowrap flex gap-1 font-normal disabled-inline:bg-stone-200 disabled-inline:cursor-default disabled-inline:ring-stone-200 print:text-[10px] print:bg-stone-50 print:py-[2.5px] print:px-[8px] print:leading-[13px] print:rounded-[2.5px] min-w-0"
+>
+<div class="truncate text-ellipsis">678 - 740 €/mėn.</div>
+</span>
+<span class="text-xs sm:text-sm text-stone-600">
+                                                    Prieš mokesčius                                            </span>
+</div>
+<div class="hidden 2xl:block">
+                                            <div class="text-stone-600 whitespace-nowrap">
+                            prieš 1 d. 
+                        </div>
+                                    </div>
+                    </div>
+    </div>
+</article>
+<article
+    data-component="jobad"
+    data-component-id="jobad_6b172ebd5e909"
+    class="bg-white p-5 rounded-lg shadow w-full hover:shadow-md transition-transform flex flex-col lg:flex-row gap-3 lg:gap-6 relative group cursor-pointer"
+    data-props="{&quot;job_id&quot;:428808912,&quot;is_saved&quot;:0,&quot;minimal&quot;:0}"
+>
+    <div class="absolute top-5 right-5 flex items-center gap-3">
+<div
+                id="jobad_6b172ebd5e909_Heart"
+                aria-label="Išsaugoti"
+                class="cursor-pointer" 
+            >
+</div>
+            </div>
+<div class="flex lg:justify-center shrink-0 logo-block">
+        <a href="/lidl-lietuva-uab-imones-darbo-skelbimai-884" target="_blank">
+                            <img src="https://www.cv.lt/job_logos/thmb-160-160-428808912-4429a4c93990434d51013aede60c724e.png" alt="Lidl Lietuva, UAB darbo skelbimai" loading="lazy" class="w-12 lg:w-20 h-12 lg:h-20 object-contain">
+                    </a>
+    </div>
+<div
+        class="w-full overflow-hidden main-info"
+        data-salary-from="1800"
+        data-salary-to="2000"
+        data-salary-type="gross"
+    >
+                    <div class="2xl:hidden">
+                                    <div class="text-sm text-stone-600 whitespace-nowrap">
+                        prieš 2 d. 
+                    </div>
+                            </div>
+<a href="/data-administration-assistant-vilnius-lidl-lietuva-uab-428808912"  target="_blank" class="block nohover" id="jobad_6b172ebd5e909_Link">
+            <h2 class="lg:text-lg xl:text-xl font-semibold lg:truncate lg:pr-24 job-title">
+                Data Administration Assistant
+            </h2>
+        </a>
+<div class="mt-1 lg:mt-0 flex flex-wrap lg:flex-nowrap gap-x-2 items-center lg:pr-24">
+            <div class="truncate job-company">Lidl Lietuva, UAB</div>
+<div class="flex gap-x-2 items-center">
+                    <span>
+<span>
+</span></span>
+                    <span class="whitespace-nowrap job-location">Vilnius</span>
+                </div>
+                    </div>
+<div class="flex justify-between items-center mt-3">
+            <div class="flex flex-wrap items-center gap-2 lg:gap-3 pl-0.5 pb-0.5">
+<span
+data-component="badge"
+data-component-id="badge_6b172ebd5e94a"
+class="bg-violet-50 text-sm lg:text-sm ring-violet-50 text-stone-950  px-3 py-1 ring-2 rounded-md h-fit items-center whitespace-nowrap flex gap-1 font-normal disabled-inline:bg-stone-200 disabled-inline:cursor-default disabled-inline:ring-stone-200 print:text-[10px] print:bg-stone-50 print:py-[2.5px] print:px-[8px] print:leading-[13px] print:rounded-[2.5px] min-w-0"
+>
+<div class="truncate text-ellipsis">1800 - 2000 €/mėn.</div>
+</span>
+<span class="text-xs sm:text-sm text-stone-600">
+                                                    Prieš mokesčius                                            </span>
+</div>
+<div class="hidden 2xl:block">
+                                            <div class="text-stone-600 whitespace-nowrap">
+                            prieš 2 d. 
+                        </div>
+                                    </div>
+                    </div>
+    </div>
+</article>
+<article
+    data-component="jobad"
+    data-component-id="jobad_6b172ebd5e967"
+    class="bg-white p-5 rounded-lg shadow w-full hover:shadow-md transition-transform flex flex-col lg:flex-row gap-3 lg:gap-6 relative group cursor-pointer"
+    data-props="{&quot;job_id&quot;:428808913,&quot;is_saved&quot;:0,&quot;minimal&quot;:0}"
+>
+    <div class="absolute top-5 right-5 flex items-center gap-3">
+<div
+                id="jobad_6b172ebd5e967_Heart"
+                aria-label="Išsaugoti"
+                class="cursor-pointer" 
+            >
+</div>
+            </div>
+<div class="flex lg:justify-center shrink-0 logo-block">
+        <a href="/lidl-lietuva-uab-imones-darbo-skelbimai-884" target="_blank">
+                            <img src="https://www.cv.lt/job_logos/thmb-160-160-428808913-4429a4c93990434d51013aede60c724e.png" alt="Lidl Lietuva, UAB darbo skelbimai" loading="lazy" class="w-12 lg:w-20 h-12 lg:h-20 object-contain">
+                    </a>
+    </div>
+<div
+        class="w-full overflow-hidden main-info"
+        data-salary-from="2800"
+        data-salary-to="2800"
+        data-salary-type="gross"
+    >
+                    <div class="2xl:hidden">
+                                    <div class="text-sm text-stone-600 whitespace-nowrap">
+                        prieš 2 d. 
+                    </div>
+                            </div>
+<a href="/partner-campaign-specialist-vilnius-lidl-lietuva-uab-428808913"  target="_blank" class="block nohover" id="jobad_6b172ebd5e967_Link">
+            <h2 class="lg:text-lg xl:text-xl font-semibold lg:truncate lg:pr-24 job-title">
+                Partner Campaign Specialist
+            </h2>
+        </a>
+<div class="mt-1 lg:mt-0 flex flex-wrap lg:flex-nowrap gap-x-2 items-center lg:pr-24">
+            <div class="truncate job-company">Lidl Lietuva, UAB</div>
+<div class="flex gap-x-2 items-center">
+                    <span>
+<span>
+</span></span>
+                    <span class="whitespace-nowrap job-location">Vilnius</span>
+                </div>
+                    </div>
+<div class="flex justify-between items-center mt-3">
+            <div class="flex flex-wrap items-center gap-2 lg:gap-3 pl-0.5 pb-0.5">
+<span
+data-component="badge"
+data-component-id="badge_6b172ebd5e9a5"
+class="bg-violet-50 text-sm lg:text-sm ring-violet-50 text-stone-950  px-3 py-1 ring-2 rounded-md h-fit items-center whitespace-nowrap flex gap-1 font-normal disabled-inline:bg-stone-200 disabled-inline:cursor-default disabled-inline:ring-stone-200 print:text-[10px] print:bg-stone-50 print:py-[2.5px] print:px-[8px] print:leading-[13px] print:rounded-[2.5px] min-w-0"
+>
+<div class="truncate text-ellipsis">2800 €/mėn.</div>
+</span>
+<span class="text-xs sm:text-sm text-stone-600">
+                                                    Prieš mokesčius                                            </span>
+</div>
+<div class="hidden 2xl:block">
+                                            <div class="text-stone-600 whitespace-nowrap">
+                            prieš 2 d. 
+                        </div>
+                                    </div>
+                    </div>
+    </div>
+</article>
+<article
+    data-component="jobad"
+    data-component-id="jobad_6b172ebd5e9c0"
+    class="bg-white p-5 rounded-lg shadow w-full hover:shadow-md transition-transform flex flex-col lg:flex-row gap-3 lg:gap-6 relative group cursor-pointer"
+    data-props="{&quot;job_id&quot;:428808837,&quot;is_saved&quot;:0,&quot;minimal&quot;:0}"
+>
+    <div class="absolute top-5 right-5 flex items-center gap-3">
+<div
+                id="jobad_6b172ebd5e9c0_Heart"
+                aria-label="Išsaugoti"
+                class="cursor-pointer" 
+            >
+</div>
+            </div>
+<div class="flex lg:justify-center shrink-0 logo-block">
+        <a href="/ab-kovenda-imones-darbo-skelbimai-12613" target="_blank">
+                            <img src="https://www.cv.lt/job_logos/thmb-160-160-12613-e1e129f20353b84a18ccb5d1aa38677d.png" alt="AB KOVENDA darbo skelbimai" loading="lazy" class="w-12 lg:w-20 h-12 lg:h-20 object-contain">
+                    </a>
+    </div>
+<div
+        class="w-full overflow-hidden main-info"
+        data-salary-from="3500"
+        data-salary-to="0"
+        data-salary-type=""
+    >
+                    <div class="2xl:hidden">
+                                    <div class="text-sm text-stone-600 whitespace-nowrap">
+                        prieš 3 d. 
+                    </div>
+                            </div>
+<a href="/tinkuojamu-fasadu-meistras-uzsienyje-ab-kovenda-428808837"  target="_blank" class="block nohover" id="jobad_6b172ebd5e9c0_Link">
+            <h2 class="lg:text-lg xl:text-xl font-semibold lg:truncate lg:pr-24 job-title">
+                Tinkuojamų fasadų meistras
+            </h2>
+        </a>
+<div class="mt-1 lg:mt-0 flex flex-wrap lg:flex-nowrap gap-x-2 items-center lg:pr-24">
+            <div class="truncate job-company">AB KOVENDA</div>
+<div class="flex gap-x-2 items-center">
+                    <span>
+<span>
+</span></span>
+                    <span class="whitespace-nowrap job-location">Užsienyje</span>
+                </div>
+                    </div>
+<div class="flex justify-between items-center mt-3">
+            <div class="flex flex-wrap items-center gap-2 lg:gap-3 pl-0.5 pb-0.5">
+<span
+data-component="badge"
+data-component-id="badge_6b172ebd5e9fe"
+class="bg-indigo-50 text-sm lg:text-sm ring-indigo-50 text-indigo-700  px-3 py-1 ring-2 rounded-md h-fit items-center whitespace-nowrap flex gap-1 font-normal disabled-inline:bg-stone-200 disabled-inline:cursor-default disabled-inline:ring-stone-200 print:text-[10px] print:bg-stone-50 print:py-[2.5px] print:px-[8px] print:leading-[13px] print:rounded-[2.5px] min-w-0"
+>
+<div class="truncate text-ellipsis">Nuo 3500 €/mėn.</div>
+</span>
+<span class="text-xs sm:text-sm text-stone-600">
+                                                    &quot;Į rankas&quot;                                            </span>
+</div>
+<div class="hidden 2xl:block">
+                                            <div class="text-stone-600 whitespace-nowrap">
+                            prieš 3 d. 
+                        </div>
+                                    </div>
+                    </div>
+    </div>
+</article>
+<article
+    data-component="jobad"
+    data-component-id="jobad_6b172ebd5ea1b"
+    class="bg-white p-5 rounded-lg shadow w-full hover:shadow-md transition-transform flex flex-col lg:flex-row gap-3 lg:gap-6 relative group cursor-pointer"
+    data-props="{&quot;job_id&quot;:428808832,&quot;is_saved&quot;:0,&quot;minimal&quot;:0}"
+>
+    <div class="absolute top-5 right-5 flex items-center gap-3">
+<div
+                id="jobad_6b172ebd5ea1b_Heart"
+                aria-label="Išsaugoti"
+                class="cursor-pointer" 
+            >
+</div>
+            </div>
+<div class="flex lg:justify-center shrink-0 logo-block">
+        <a href="/indigroup-recruitment-imones-darbo-skelbimai-643" target="_blank">
+                            <img src="https://www.cv.lt/job_logos/thmb-160-160-428808832-c8bfe2a7a301c5630be95c5ebef69b69.png" alt="Indigroup Recruitment klientas darbo skelbimai" loading="lazy" class="w-12 lg:w-20 h-12 lg:h-20 object-contain">
+                    </a>
+    </div>
+<div
+        class="w-full overflow-hidden main-info"
+        data-salary-from="5500"
+        data-salary-to="6500"
+        data-salary-type="gross"
+    >
+                    <div class="2xl:hidden">
+                                    <div class="text-sm text-stone-600 whitespace-nowrap">
+                        prieš 3 d. 
+                    </div>
+                            </div>
+<a href="/group-head-of-accounting-vilnius-indigroup-recruitment-klientas-428808832"  target="_blank" class="block nohover" id="jobad_6b172ebd5ea1b_Link">
+            <h2 class="lg:text-lg xl:text-xl font-semibold lg:truncate lg:pr-24 job-title">
+                Group Head of Accounting
+            </h2>
+        </a>
+<div class="mt-1 lg:mt-0 flex flex-wrap lg:flex-nowrap gap-x-2 items-center lg:pr-24">
+            <div class="truncate job-company">Indigroup Recruitment klientas</div>
+<div class="flex gap-x-2 items-center">
+                    <span>
+<span>
+</span></span>
+                    <span class="whitespace-nowrap job-location">Vilnius</span>
+                </div>
+                    </div>
+<div class="flex justify-between items-center mt-3">
+            <div class="flex flex-wrap items-center gap-2 lg:gap-3 pl-0.5 pb-0.5">
+<span
+data-component="badge"
+data-component-id="badge_6b172ebd5ea59"
+class="bg-violet-50 text-sm lg:text-sm ring-violet-50 text-stone-950  px-3 py-1 ring-2 rounded-md h-fit items-center whitespace-nowrap flex gap-1 font-normal disabled-inline:bg-stone-200 disabled-inline:cursor-default disabled-inline:ring-stone-200 print:text-[10px] print:bg-stone-50 print:py-[2.5px] print:px-[8px] print:leading-[13px] print:rounded-[2.5px] min-w-0"
+>
+<div class="truncate text-ellipsis">5500 - 6500 €/mėn.</div>
+</span>
+<span class="text-xs sm:text-sm text-stone-600">
+                                                    Prieš mokesčius                                            </span>
+</div>
+<div class="hidden 2xl:block">
+                                            <div class="text-stone-600 whitespace-nowrap">
+                            prieš 3 d. 
+                        </div>
+                                    </div>
+                    </div>
+    </div>
+</article>
+<article
+    data-component="jobad"
+    data-component-id="jobad_6b172ebd5ea7c"
+    class="bg-white p-5 rounded-lg shadow w-full hover:shadow-md transition-transform flex flex-col lg:flex-row gap-3 lg:gap-6 relative group cursor-pointer"
+    data-props="{&quot;job_id&quot;:428808834,&quot;is_saved&quot;:0,&quot;minimal&quot;:0}"
+>
+    <div class="absolute top-5 right-5 flex items-center gap-3">
+<div
+                id="jobad_6b172ebd5ea7c_Heart"
+                aria-label="Išsaugoti"
+                class="cursor-pointer" 
+            >
+</div>
+            </div>
+<div class="flex lg:justify-center shrink-0 logo-block">
+        <a href="/uab-iki-lietuva-imones-darbo-skelbimai-5" target="_blank">
+                            <img src="https://www.cv.lt/job_logos/thmb-160-160-2311976-73e4edea811b61caa7919d38403a4e4f.png" alt="IKI darbo skelbimai" loading="lazy" class="w-12 lg:w-20 h-12 lg:h-20 object-contain">
+                    </a>
+    </div>
+<div
+        class="w-full overflow-hidden main-info"
+        data-salary-from="1230"
+        data-salary-to="1325"
+        data-salary-type="gross"
+    >
+                    <div class="2xl:hidden">
+                                    <div class="text-sm text-stone-600 whitespace-nowrap">
+                        prieš 3 d. 
+                    </div>
+                            </div>
+<a href="/kasininkas-e-pardavejas-a-zirmunu-g-2-vilnius-vilnius-iki-428808834"  target="_blank" class="block nohover" id="jobad_6b172ebd5ea7c_Link">
+            <h2 class="lg:text-lg xl:text-xl font-semibold lg:truncate lg:pr-24 job-title">
+                Kasininkas (-ė) - pardavėjas (-a), Žirmūnų g. 2, Vilnius
+            </h2>
+        </a>
+<div class="mt-1 lg:mt-0 flex flex-wrap lg:flex-nowrap gap-x-2 items-center lg:pr-24">
+            <div class="truncate job-company">IKI</div>
+<div class="flex gap-x-2 items-center">
+                    <span>
+<span>
+</span></span>
+                    <span class="whitespace-nowrap job-location">Vilnius</span>
+                </div>
+                    </div>
+<div class="flex justify-between items-center mt-3">
+            <div class="flex flex-wrap items-center gap-2 lg:gap-3 pl-0.5 pb-0.5">
+<span
+data-component="badge"
+data-component-id="badge_6b172ebd5eabb"
+class="bg-violet-50 text-sm lg:text-sm ring-violet-50 text-stone-950  px-3 py-1 ring-2 rounded-md h-fit items-center whitespace-nowrap flex gap-1 font-normal disabled-inline:bg-stone-200 disabled-inline:cursor-default disabled-inline:ring-stone-200 print:text-[10px] print:bg-stone-50 print:py-[2.5px] print:px-[8px] print:leading-[13px] print:rounded-[2.5px] min-w-0"
+>
+<div class="truncate text-ellipsis">1230 - 1325 €/mėn.</div>
+</span>
+<span class="text-xs sm:text-sm text-stone-600">
+                                                    Prieš mokesčius                                            </span>
+</div>
+<div class="hidden 2xl:block">
+                                            <div class="text-stone-600 whitespace-nowrap">
+                            prieš 3 d. 
+                        </div>
+                                    </div>
+                    </div>
+    </div>
+</article>
+<article
+    data-component="jobad"
+    data-component-id="jobad_6b172ebd5ead6"
+    class="bg-white p-5 rounded-lg shadow w-full hover:shadow-md transition-transform flex flex-col lg:flex-row gap-3 lg:gap-6 relative group cursor-pointer"
+    data-props="{&quot;job_id&quot;:428808833,&quot;is_saved&quot;:0,&quot;minimal&quot;:0}"
+>
+    <div class="absolute top-5 right-5 flex items-center gap-3">
+<div
+                id="jobad_6b172ebd5ead6_Heart"
+                aria-label="Išsaugoti"
+                class="cursor-pointer" 
+            >
+</div>
+            </div>
+<div class="flex lg:justify-center shrink-0 logo-block">
+        <a href="/uab-iki-lietuva-imones-darbo-skelbimai-5" target="_blank">
+                            <img src="https://www.cv.lt/job_logos/thmb-160-160-2311974-43d42219b0fc76394890f90a83cd03ad.png" alt="IKI darbo skelbimai" loading="lazy" class="w-12 lg:w-20 h-12 lg:h-20 object-contain">
+                    </a>
+    </div>
+<div
+        class="w-full overflow-hidden main-info"
+        data-salary-from="1210"
+        data-salary-to="1305"
+        data-salary-type="gross"
+    >
+                    <div class="2xl:hidden">
+                                    <div class="text-sm text-stone-600 whitespace-nowrap">
+                        prieš 3 d. 
+                    </div>
+                            </div>
+<a href="/taromato-operatorius-e-taikos-pr-109-klaipeda-klaipeda-iki-428808833"  target="_blank" class="block nohover" id="jobad_6b172ebd5ead6_Link">
+            <h2 class="lg:text-lg xl:text-xl font-semibold lg:truncate lg:pr-24 job-title">
+                Taromato operatorius (-ė), Taikos pr. 109, Klaipėda
+            </h2>
+        </a>
+<div class="mt-1 lg:mt-0 flex flex-wrap lg:flex-nowrap gap-x-2 items-center lg:pr-24">
+            <div class="truncate job-company">IKI</div>
+<div class="flex gap-x-2 items-center">
+                    <span>
+<span>
+</span></span>
+                    <span class="whitespace-nowrap job-location">Klaipėda</span>
+                </div>
+                    </div>
+<div class="flex justify-between items-center mt-3">
+            <div class="flex flex-wrap items-center gap-2 lg:gap-3 pl-0.5 pb-0.5">
+<span
+data-component="badge"
+data-component-id="badge_6b172ebd5eb13"
+class="bg-violet-50 text-sm lg:text-sm ring-violet-50 text-stone-950  px-3 py-1 ring-2 rounded-md h-fit items-center whitespace-nowrap flex gap-1 font-normal disabled-inline:bg-stone-200 disabled-inline:cursor-default disabled-inline:ring-stone-200 print:text-[10px] print:bg-stone-50 print:py-[2.5px] print:px-[8px] print:leading-[13px] print:rounded-[2.5px] min-w-0"
+>
+<div class="truncate text-ellipsis">1210 - 1305 €/mėn.</div>
+</span>
+<span class="text-xs sm:text-sm text-stone-600">
+                                                    Prieš mokesčius                                            </span>
+</div>
+<div class="hidden 2xl:block">
+                                            <div class="text-stone-600 whitespace-nowrap">
+                            prieš 3 d. 
+                        </div>
+                                    </div>
+                    </div>
+    </div>
+</article>
+<article
+    data-component="jobad"
+    data-component-id="jobad_6b172ebd5eb2e"
+    class="bg-white p-5 rounded-lg shadow w-full hover:shadow-md transition-transform flex flex-col lg:flex-row gap-3 lg:gap-6 relative group cursor-pointer"
+    data-props="{&quot;job_id&quot;:428808830,&quot;is_saved&quot;:0,&quot;minimal&quot;:0}"
+>
+    <div class="absolute top-5 right-5 flex items-center gap-3">
+<div
+                id="jobad_6b172ebd5eb2e_Heart"
+                aria-label="Išsaugoti"
+                class="cursor-pointer" 
+            >
+</div>
+            </div>
+<div class="flex lg:justify-center shrink-0 logo-block">
+        <a href="/uab-iki-lietuva-imones-darbo-skelbimai-5" target="_blank">
+                            <img src="https://www.cv.lt/job_logos/thmb-160-160-2311956-80e40b294f97b5c1d6db14d6ad03d1b5.png" alt="IKI darbo skelbimai" loading="lazy" class="w-12 lg:w-20 h-12 lg:h-20 object-contain">
+                    </a>
+    </div>
+<div
+        class="w-full overflow-hidden main-info"
+        data-salary-from="1440"
+        data-salary-to="0"
+        data-salary-type="gross"
+    >
+                    <div class="2xl:hidden">
+                                    <div class="text-sm text-stone-600 whitespace-nowrap">
+                        prieš 3 d. 
+                    </div>
+                            </div>
+<a href="/mesininkas-e-naujoje-parduotuveje-taikos-pr-54-kaunas-kaunas-iki-428808830"  target="_blank" class="block nohover" id="jobad_6b172ebd5eb2e_Link">
+            <h2 class="lg:text-lg xl:text-xl font-semibold lg:truncate lg:pr-24 job-title">
+                Mėsininkas (-ė) naujoje parduotuvėje Taikos pr. 54, Kaunas
+            </h2>
+        </a>
+<div class="mt-1 lg:mt-0 flex flex-wrap lg:flex-nowrap gap-x-2 items-center lg:pr-24">
+            <div class="truncate job-company">IKI</div>
+<div class="flex gap-x-2 items-center">
+                    <span>
+<span>
+</span></span>
+                    <span class="whitespace-nowrap job-location">Kaunas</span>
+                </div>
+                    </div>
+<div class="flex justify-between items-center mt-3">
+            <div class="flex flex-wrap items-center gap-2 lg:gap-3 pl-0.5 pb-0.5">
+<span
+data-component="badge"
+data-component-id="badge_6b172ebd5eb6b"
+class="bg-violet-50 text-sm lg:text-sm ring-violet-50 text-stone-950  px-3 py-1 ring-2 rounded-md h-fit items-center whitespace-nowrap flex gap-1 font-normal disabled-inline:bg-stone-200 disabled-inline:cursor-default disabled-inline:ring-stone-200 print:text-[10px] print:bg-stone-50 print:py-[2.5px] print:px-[8px] print:leading-[13px] print:rounded-[2.5px] min-w-0"
+>
+<div class="truncate text-ellipsis">Nuo 1440 €/mėn.</div>
+</span>
+<span class="text-xs sm:text-sm text-stone-600">
+                                                    Prieš mokesčius                                            </span>
+</div>
+<div class="hidden 2xl:block">
+                                            <div class="text-stone-600 whitespace-nowrap">
+                            prieš 3 d. 
+                        </div>
+                                    </div>
+                    </div>
+    </div>
+</article>
+<article
+    data-component="jobad"
+    data-component-id="jobad_6b172ebd5eb85"
+    class="bg-white p-5 rounded-lg shadow w-full hover:shadow-md transition-transform flex flex-col lg:flex-row gap-3 lg:gap-6 relative group cursor-pointer"
+    data-props="{&quot;job_id&quot;:428808829,&quot;is_saved&quot;:0,&quot;minimal&quot;:0}"
+>
+    <div class="absolute top-5 right-5 flex items-center gap-3">
+<div
+                id="jobad_6b172ebd5eb85_Heart"
+                aria-label="Išsaugoti"
+                class="cursor-pointer" 
+            >
+</div>
+            </div>
+<div class="flex lg:justify-center shrink-0 logo-block">
+        <a href="/uab-iki-lietuva-imones-darbo-skelbimai-5" target="_blank">
+                            <img src="https://www.cv.lt/job_logos/thmb-160-160-2311955-04e552397ab048fba8f8e618a34fb37f.png" alt="IKI darbo skelbimai" loading="lazy" class="w-12 lg:w-20 h-12 lg:h-20 object-contain">
+                    </a>
+    </div>
+<div
+        class="w-full overflow-hidden main-info"
+        data-salary-from="1380"
+        data-salary-to="1680"
+        data-salary-type="gross"
+    >
+                    <div class="2xl:hidden">
+                                    <div class="text-sm text-stone-600 whitespace-nowrap">
+                        prieš 3 d. 
+                    </div>
+                            </div>
+<a href="/pamainos-vadovas-e-naujoje-parduotuveje-taikos-pr-54-kaunas-kaunas-iki-428808829"  target="_blank" class="block nohover" id="jobad_6b172ebd5eb85_Link">
+            <h2 class="lg:text-lg xl:text-xl font-semibold lg:truncate lg:pr-24 job-title">
+                Pamainos vadovas (-ė) naujoje parduotuvėje Taikos pr. 54, Kaunas
+            </h2>
+        </a>
+<div class="mt-1 lg:mt-0 flex flex-wrap lg:flex-nowrap gap-x-2 items-center lg:pr-24">
+            <div class="truncate job-company">IKI</div>
+<div class="flex gap-x-2 items-center">
+                    <span>
+<span>
+</span></span>
+                    <span class="whitespace-nowrap job-location">Kaunas</span>
+                </div>
+                    </div>
+<div class="flex justify-between items-center mt-3">
+            <div class="flex flex-wrap items-center gap-2 lg:gap-3 pl-0.5 pb-0.5">
+<span
+data-component="badge"
+data-component-id="badge_6b172ebd5ebc2"
+class="bg-violet-50 text-sm lg:text-sm ring-violet-50 text-stone-950  px-3 py-1 ring-2 rounded-md h-fit items-center whitespace-nowrap flex gap-1 font-normal disabled-inline:bg-stone-200 disabled-inline:cursor-default disabled-inline:ring-stone-200 print:text-[10px] print:bg-stone-50 print:py-[2.5px] print:px-[8px] print:leading-[13px] print:rounded-[2.5px] min-w-0"
+>
+<div class="truncate text-ellipsis">1380 - 1680 €/mėn.</div>
+</span>
+<span class="text-xs sm:text-sm text-stone-600">
+                                                    Prieš mokesčius                                            </span>
+</div>
+<div class="hidden 2xl:block">
+                                            <div class="text-stone-600 whitespace-nowrap">
+                            prieš 3 d. 
+                        </div>
+                                    </div>
+                    </div>
+    </div>
+</article>
+<article
+    data-component="jobad"
+    data-component-id="jobad_6b172ebd5ebdc"
+    class="bg-white p-5 rounded-lg shadow w-full hover:shadow-md transition-transform flex flex-col lg:flex-row gap-3 lg:gap-6 relative group cursor-pointer"
+    data-props="{&quot;job_id&quot;:428808828,&quot;is_saved&quot;:0,&quot;minimal&quot;:0}"
+>
+    <div class="absolute top-5 right-5 flex items-center gap-3">
+<div
+                id="jobad_6b172ebd5ebdc_Heart"
+                aria-label="Išsaugoti"
+                class="cursor-pointer" 
+            >
+</div>
+            </div>
+<div class="flex lg:justify-center shrink-0 logo-block">
+        <a href="/uab-iki-lietuva-imones-darbo-skelbimai-5" target="_blank">
+                            <img src="https://www.cv.lt/job_logos/thmb-160-160-2311954-34ae9dc3c0dc0bd1ea32e2efc6f8e0ce.png" alt="IKI darbo skelbimai" loading="lazy" class="w-12 lg:w-20 h-12 lg:h-20 object-contain">
+                    </a>
+    </div>
+<div
+        class="w-full overflow-hidden main-info"
+        data-salary-from="1230"
+        data-salary-to="1325"
+        data-salary-type="gross"
+    >
+                    <div class="2xl:hidden">
+                                    <div class="text-sm text-stone-600 whitespace-nowrap">
+                        prieš 3 d. 
+                    </div>
+                            </div>
+<a href="/kasininkas-e-pardavejas-a-kaune-apmokome-neturincius-patirties-kaunas-iki-428808828"  target="_blank" class="block nohover" id="jobad_6b172ebd5ebdc_Link">
+            <h2 class="lg:text-lg xl:text-xl font-semibold lg:truncate lg:pr-24 job-title">
+                Kasininkas (-ė) - pardavėjas (-a) Kaune (apmokome neturinčius patirties)
+            </h2>
+        </a>
+<div class="mt-1 lg:mt-0 flex flex-wrap lg:flex-nowrap gap-x-2 items-center lg:pr-24">
+            <div class="truncate job-company">IKI</div>
+<div class="flex gap-x-2 items-center">
+                    <span>
+<span>
+</span></span>
+                    <span class="whitespace-nowrap job-location">Kaunas</span>
+                </div>
+                    </div>
+<div class="flex justify-between items-center mt-3">
+            <div class="flex flex-wrap items-center gap-2 lg:gap-3 pl-0.5 pb-0.5">
+<span
+data-component="badge"
+data-component-id="badge_6b172ebd5ec19"
+class="bg-violet-50 text-sm lg:text-sm ring-violet-50 text-stone-950  px-3 py-1 ring-2 rounded-md h-fit items-center whitespace-nowrap flex gap-1 font-normal disabled-inline:bg-stone-200 disabled-inline:cursor-default disabled-inline:ring-stone-200 print:text-[10px] print:bg-stone-50 print:py-[2.5px] print:px-[8px] print:leading-[13px] print:rounded-[2.5px] min-w-0"
+>
+<div class="truncate text-ellipsis">1230 - 1325 €/mėn.</div>
+</span>
+<span class="text-xs sm:text-sm text-stone-600">
+                                                    Prieš mokesčius                                            </span>
+</div>
+<div class="hidden 2xl:block">
+                                            <div class="text-stone-600 whitespace-nowrap">
+                            prieš 3 d. 
+                        </div>
+                                    </div>
+                    </div>
+    </div>
+</article>
+<article
+    data-component="jobad"
+    data-component-id="jobad_6b172ebd5ec33"
+    class="bg-white p-5 rounded-lg shadow w-full hover:shadow-md transition-transform flex flex-col lg:flex-row gap-3 lg:gap-6 relative group cursor-pointer"
+    data-props="{&quot;job_id&quot;:428808827,&quot;is_saved&quot;:0,&quot;minimal&quot;:0}"
+>
+    <div class="absolute top-5 right-5 flex items-center gap-3">
+<div
+                id="jobad_6b172ebd5ec33_Heart"
+                aria-label="Išsaugoti"
+                class="cursor-pointer" 
+            >
+</div>
+            </div>
+<div class="flex lg:justify-center shrink-0 logo-block">
+        <a href="/uab-iki-lietuva-imones-darbo-skelbimai-5" target="_blank">
+                            <img src="https://www.cv.lt/job_logos/thmb-160-160-2311953-f2aa87ed2248bc2c275e03ab5baa8c6f.png" alt="IKI darbo skelbimai" loading="lazy" class="w-12 lg:w-20 h-12 lg:h-20 object-contain">
+                    </a>
+    </div>
+<div
+        class="w-full overflow-hidden main-info"
+        data-salary-from="1180"
+        data-salary-to="1275"
+        data-salary-type="gross"
+    >
+                    <div class="2xl:hidden">
+                                    <div class="text-sm text-stone-600 whitespace-nowrap">
+                        prieš 3 d. 
+                    </div>
+                            </div>
+<a href="/sales-darbuotojas-a-avizieniuose-keliones-islaidu-kompensavimas-vilnius-iki-428808827"  target="_blank" class="block nohover" id="jobad_6b172ebd5ec33_Link">
+            <h2 class="lg:text-lg xl:text-xl font-semibold lg:truncate lg:pr-24 job-title">
+                Salės darbuotojas (-a) Avižieniuose (Kelionės išlaidų kompensavimas)
+            </h2>
+        </a>
+<div class="mt-1 lg:mt-0 flex flex-wrap lg:flex-nowrap gap-x-2 items-center lg:pr-24">
+            <div class="truncate job-company">IKI</div>
+<div class="flex gap-x-2 items-center">
+                    <span>
+<span>
+</span></span>
+                    <span class="whitespace-nowrap job-location">Vilnius</span>
+                </div>
+                    </div>
+<div class="flex justify-between items-center mt-3">
+            <div class="flex flex-wrap items-center gap-2 lg:gap-3 pl-0.5 pb-0.5">
+<span
+data-component="badge"
+data-component-id="badge_6b172ebd5ec70"
+class="bg-violet-50 text-sm lg:text-sm ring-violet-50 text-stone-950  px-3 py-1 ring-2 rounded-md h-fit items-center whitespace-nowrap flex gap-1 font-normal disabled-inline:bg-stone-200 disabled-inline:cursor-default disabled-inline:ring-stone-200 print:text-[10px] print:bg-stone-50 print:py-[2.5px] print:px-[8px] print:leading-[13px] print:rounded-[2.5px] min-w-0"
+>
+<div class="truncate text-ellipsis">1180 - 1275 €/mėn.</div>
+</span>
+<span class="text-xs sm:text-sm text-stone-600">
+                                                    Prieš mokesčius                                            </span>
+</div>
+<div class="hidden 2xl:block">
+                                            <div class="text-stone-600 whitespace-nowrap">
+                            prieš 3 d. 
+                        </div>
+                                    </div>
+                    </div>
+    </div>
+</article>
+<article
+    data-component="jobad"
+    data-component-id="jobad_6b172ebd5ec91"
+    class="bg-white p-5 rounded-lg shadow w-full hover:shadow-md transition-transform flex flex-col lg:flex-row gap-3 lg:gap-6 relative group cursor-pointer"
+    data-props="{&quot;job_id&quot;:428808826,&quot;is_saved&quot;:0,&quot;minimal&quot;:0}"
+>
+    <div class="absolute top-5 right-5 flex items-center gap-3">
+<div
+                id="jobad_6b172ebd5ec91_Heart"
+                aria-label="Išsaugoti"
+                class="cursor-pointer" 
+            >
+</div>
+            </div>
+<div class="flex lg:justify-center shrink-0 logo-block">
+        <a href="/uab-iki-lietuva-imones-darbo-skelbimai-5" target="_blank">
+                            <img src="https://www.cv.lt/job_logos/thmb-160-160-2311950-4817965675bdf2056408a4a771dec56e.png" alt="IKI darbo skelbimai" loading="lazy" class="w-12 lg:w-20 h-12 lg:h-20 object-contain">
+                    </a>
+    </div>
+<div
+        class="w-full overflow-hidden main-info"
+        data-salary-from="1440"
+        data-salary-to="1640"
+        data-salary-type="gross"
+    >
+                    <div class="2xl:hidden">
+                                    <div class="text-sm text-stone-600 whitespace-nowrap">
+                        prieš 3 d. 
+                    </div>
+                            </div>
+<a href="/mesininkas-e-sodu-g-22-1-vilnius-vilnius-iki-428808826"  target="_blank" class="block nohover" id="jobad_6b172ebd5ec91_Link">
+            <h2 class="lg:text-lg xl:text-xl font-semibold lg:truncate lg:pr-24 job-title">
+                Mėsininkas (-ė), Sodų g. 22-1, Vilnius
+            </h2>
+        </a>
+<div class="mt-1 lg:mt-0 flex flex-wrap lg:flex-nowrap gap-x-2 items-center lg:pr-24">
+            <div class="truncate job-company">IKI</div>
+<div class="flex gap-x-2 items-center">
+                    <span>
+<span>
+</span></span>
+                    <span class="whitespace-nowrap job-location">Vilnius</span>
+                </div>
+                    </div>
+<div class="flex justify-between items-center mt-3">
+            <div class="flex flex-wrap items-center gap-2 lg:gap-3 pl-0.5 pb-0.5">
+<span
+data-component="badge"
+data-component-id="badge_6b172ebd5eccd"
+class="bg-violet-50 text-sm lg:text-sm ring-violet-50 text-stone-950  px-3 py-1 ring-2 rounded-md h-fit items-center whitespace-nowrap flex gap-1 font-normal disabled-inline:bg-stone-200 disabled-inline:cursor-default disabled-inline:ring-stone-200 print:text-[10px] print:bg-stone-50 print:py-[2.5px] print:px-[8px] print:leading-[13px] print:rounded-[2.5px] min-w-0"
+>
+<div class="truncate text-ellipsis">1440 - 1640 €/mėn.</div>
+</span>
+<span class="text-xs sm:text-sm text-stone-600">
+                                                    Prieš mokesčius                                            </span>
+</div>
+<div class="hidden 2xl:block">
+                                            <div class="text-stone-600 whitespace-nowrap">
+                            prieš 3 d. 
+                        </div>
+                                    </div>
+                    </div>
+    </div>
+</article>
+<article
+    data-component="jobad"
+    data-component-id="jobad_6b172ebd5ece8"
+    class="bg-white p-5 rounded-lg shadow w-full hover:shadow-md transition-transform flex flex-col lg:flex-row gap-3 lg:gap-6 relative group cursor-pointer"
+    data-props="{&quot;job_id&quot;:428808825,&quot;is_saved&quot;:0,&quot;minimal&quot;:0}"
+>
+    <div class="absolute top-5 right-5 flex items-center gap-3">
+<div
+                id="jobad_6b172ebd5ece8_Heart"
+                aria-label="Išsaugoti"
+                class="cursor-pointer" 
+            >
+</div>
+            </div>
+<div class="flex lg:justify-center shrink-0 logo-block">
+        <a href="/uab-iki-lietuva-imones-darbo-skelbimai-5" target="_blank">
+                            <img src="https://www.cv.lt/job_logos/thmb-160-160-2311949-d6f2be71dbe39737ca584055dae16186.png" alt="IKI darbo skelbimai" loading="lazy" class="w-12 lg:w-20 h-12 lg:h-20 object-contain">
+                    </a>
+    </div>
+<div
+        class="w-full overflow-hidden main-info"
+        data-salary-from="1300"
+        data-salary-to="1500"
+        data-salary-type="gross"
+    >
+                    <div class="2xl:hidden">
+                                    <div class="text-sm text-stone-600 whitespace-nowrap">
+                        prieš 3 d. 
+                    </div>
+                            </div>
+<a href="/konditeris-e-meistras-e-sodu-g-22-1-vilnius-vilnius-iki-428808825"  target="_blank" class="block nohover" id="jobad_6b172ebd5ece8_Link">
+            <h2 class="lg:text-lg xl:text-xl font-semibold lg:truncate lg:pr-24 job-title">
+                Konditeris (-ė) - meistras (-ė), Sodų g. 22-1, Vilnius
+            </h2>
+        </a>
+<div class="mt-1 lg:mt-0 flex flex-wrap lg:flex-nowrap gap-x-2 items-center lg:pr-24">
+            <div class="truncate job-company">IKI</div>
+<div class="flex gap-x-2 items-center">
+                    <span>
+<span>
+</span></span>
+                    <span class="whitespace-nowrap job-location">Vilnius</span>
+                </div>
+                    </div>
+<div class="flex justify-between items-center mt-3">
+            <div class="flex flex-wrap items-center gap-2 lg:gap-3 pl-0.5 pb-0.5">
+<span
+data-component="badge"
+data-component-id="badge_6b172ebd5ed25"
+class="bg-violet-50 text-sm lg:text-sm ring-violet-50 text-stone-950  px-3 py-1 ring-2 rounded-md h-fit items-center whitespace-nowrap flex gap-1 font-normal disabled-inline:bg-stone-200 disabled-inline:cursor-default disabled-inline:ring-stone-200 print:text-[10px] print:bg-stone-50 print:py-[2.5px] print:px-[8px] print:leading-[13px] print:rounded-[2.5px] min-w-0"
+>
+<div class="truncate text-ellipsis">1300 - 1500 €/mėn.</div>
+</span>
+<span class="text-xs sm:text-sm text-stone-600">
+                                                    Prieš mokesčius                                            </span>
+</div>
+<div class="hidden 2xl:block">
+                                            <div class="text-stone-600 whitespace-nowrap">
+                            prieš 3 d. 
+                        </div>
+                                    </div>
+                    </div>
+    </div>
+</article>
+<article
+    data-component="jobad"
+    data-component-id="jobad_6b172ebd5ed40"
+    class="bg-white p-5 rounded-lg shadow w-full hover:shadow-md transition-transform flex flex-col lg:flex-row gap-3 lg:gap-6 relative group cursor-pointer"
+    data-props="{&quot;job_id&quot;:428808815,&quot;is_saved&quot;:0,&quot;minimal&quot;:0}"
+>
+    <div class="absolute top-5 right-5 flex items-center gap-3">
+<div
+                id="jobad_6b172ebd5ed40_Heart"
+                aria-label="Išsaugoti"
+                class="cursor-pointer" 
+            >
+</div>
+            </div>
+<div class="flex lg:justify-center shrink-0 logo-block">
+        <a href="/lidl-lietuva-uab-imones-darbo-skelbimai-884" target="_blank">
+                            <img src="https://www.cv.lt/job_logos/thmb-160-160-428808815-8f5623a7563fb416d41f16c6df38ed9a.png" alt="Lidl Lietuva, UAB darbo skelbimai" loading="lazy" class="w-12 lg:w-20 h-12 lg:h-20 object-contain">
+                    </a>
+    </div>
+<div
+        class="w-full overflow-hidden main-info"
+        data-salary-from="1515"
+        data-salary-to="2035"
+        data-salary-type="gross"
+    >
+                    <div class="2xl:hidden">
+                                    <div class="text-sm text-stone-600 whitespace-nowrap">
+                        prieš 3 d. 
+                    </div>
+                            </div>
+<a href="/pardavejas-a-jonavoje-galimybe-dirbti-nepilnu-etatu-jonava-lidl-lietuva-uab-428808815"  target="_blank" class="block nohover" id="jobad_6b172ebd5ed40_Link">
+            <h2 class="lg:text-lg xl:text-xl font-semibold lg:truncate lg:pr-24 job-title">
+                Pardavėjas (-a) Jonavoje (galimybė dirbti nepilnu etatu)
+            </h2>
+        </a>
+<div class="mt-1 lg:mt-0 flex flex-wrap lg:flex-nowrap gap-x-2 items-center lg:pr-24">
+            <div class="truncate job-company">Lidl Lietuva, UAB</div>
+<div class="flex gap-x-2 items-center">
+                    <span>
+<span>
+</span></span>
+                    <span class="whitespace-nowrap job-location">Jonava</span>
+                </div>
+                    </div>
+<div class="flex justify-between items-center mt-3">
+            <div class="flex flex-wrap items-center gap-2 lg:gap-3 pl-0.5 pb-0.5">
+<span
+data-component="badge"
+data-component-id="badge_6b172ebd5ed7c"
+class="bg-violet-50 text-sm lg:text-sm ring-violet-50 text-stone-950  px-3 py-1 ring-2 rounded-md h-fit items-center whitespace-nowrap flex gap-1 font-normal disabled-inline:bg-stone-200 disabled-inline:cursor-default disabled-inline:ring-stone-200 print:text-[10px] print:bg-stone-50 print:py-[2.5px] print:px-[8px] print:leading-[13px] print:rounded-[2.5px] min-w-0"
+>
+<div class="truncate text-ellipsis">1515 - 2035 €/mėn.</div>
+</span>
+<span class="text-xs sm:text-sm text-stone-600">
+                                                    Prieš mokesčius                                            </span>
+</div>
+<div class="hidden 2xl:block">
+                                            <div class="text-stone-600 whitespace-nowrap">
+                            prieš 3 d. 
+                        </div>
+                                    </div>
+                    </div>
+    </div>
+</article>
+<article
+    data-component="jobad"
+    data-component-id="jobad_6b172ebd5ed96"
+    class="bg-white p-5 rounded-lg shadow w-full hover:shadow-md transition-transform flex flex-col lg:flex-row gap-3 lg:gap-6 relative group cursor-pointer"
+    data-props="{&quot;job_id&quot;:428808736,&quot;is_saved&quot;:0,&quot;minimal&quot;:0}"
+>
+    <div class="absolute top-5 right-5 flex items-center gap-3">
+<div
+                id="jobad_6b172ebd5ed96_Heart"
+                aria-label="Išsaugoti"
+                class="cursor-pointer" 
+            >
+</div>
+            </div>
+<div class="flex lg:justify-center shrink-0 logo-block">
+        <a href="/lidl-lietuva-uab-imones-darbo-skelbimai-884" target="_blank">
+                            <img src="https://www.cv.lt/job_logos/thmb-160-160-428808736-00f45758440c198775ee3b040d51e5d5.png" alt="Lidl Lietuva, UAB darbo skelbimai" loading="lazy" class="w-12 lg:w-20 h-12 lg:h-20 object-contain">
+                    </a>
+    </div>
+<div
+        class="w-full overflow-hidden main-info"
+        data-salary-from="578"
+        data-salary-to="673"
+        data-salary-type="gross"
+    >
+                    <div class="2xl:hidden">
+                                    <div class="text-sm text-stone-600 whitespace-nowrap">
+                        prieš 4 d. 
+                    </div>
+                            </div>
+<a href="/valytojas-a-jonavoje-05-etatu-jonava-lidl-lietuva-uab-428808736"  target="_blank" class="block nohover" id="jobad_6b172ebd5ed96_Link">
+            <h2 class="lg:text-lg xl:text-xl font-semibold lg:truncate lg:pr-24 job-title">
+                Valytojas (-a) Jonavoje (0,5 etatu)
+            </h2>
+        </a>
+<div class="mt-1 lg:mt-0 flex flex-wrap lg:flex-nowrap gap-x-2 items-center lg:pr-24">
+            <div class="truncate job-company">Lidl Lietuva, UAB</div>
+<div class="flex gap-x-2 items-center">
+                    <span>
+<span>
+</span></span>
+                    <span class="whitespace-nowrap job-location">Jonava</span>
+                </div>
+                    </div>
+<div class="flex justify-between items-center mt-3">
+            <div class="flex flex-wrap items-center gap-2 lg:gap-3 pl-0.5 pb-0.5">
+<span
+data-component="badge"
+data-component-id="badge_6b172ebd5edd2"
+class="bg-violet-50 text-sm lg:text-sm ring-violet-50 text-stone-950  px-3 py-1 ring-2 rounded-md h-fit items-center whitespace-nowrap flex gap-1 font-normal disabled-inline:bg-stone-200 disabled-inline:cursor-default disabled-inline:ring-stone-200 print:text-[10px] print:bg-stone-50 print:py-[2.5px] print:px-[8px] print:leading-[13px] print:rounded-[2.5px] min-w-0"
+>
+<div class="truncate text-ellipsis">578 - 673 €/mėn.</div>
+</span>
+<span class="text-xs sm:text-sm text-stone-600">
+                                                    Prieš mokesčius                                            </span>
+</div>
+<div class="hidden 2xl:block">
+                                            <div class="text-stone-600 whitespace-nowrap">
+                            prieš 4 d. 
+                        </div>
+                                    </div>
+                    </div>
+    </div>
+</article>
+<article
+    data-component="jobad"
+    data-component-id="jobad_6b172ebd5edec"
+    class="bg-white p-5 rounded-lg shadow w-full hover:shadow-md transition-transform flex flex-col lg:flex-row gap-3 lg:gap-6 relative group cursor-pointer"
+    data-props="{&quot;job_id&quot;:428808733,&quot;is_saved&quot;:0,&quot;minimal&quot;:0}"
+>
+    <div class="absolute top-5 right-5 flex items-center gap-3">
+<div
+                id="jobad_6b172ebd5edec_Heart"
+                aria-label="Išsaugoti"
+                class="cursor-pointer" 
+            >
+</div>
+            </div>
+<div class="flex lg:justify-center shrink-0 logo-block">
+        <a href="/uab-iki-lietuva-imones-darbo-skelbimai-5" target="_blank">
+                            <img src="https://www.cv.lt/job_logos/thmb-160-160-2311779-e53e7b7dc46d61a28870939742dd1834.png" alt="IKI darbo skelbimai" loading="lazy" class="w-12 lg:w-20 h-12 lg:h-20 object-contain">
+                    </a>
+    </div>
+<div
+        class="w-full overflow-hidden main-info"
+        data-salary-from="1230"
+        data-salary-to="1968"
+        data-salary-type="gross"
+    >
+                    <div class="2xl:hidden">
+                                    <div class="text-sm text-stone-600 whitespace-nowrap">
+                        prieš 4 d. 
+                    </div>
+                            </div>
+<a href="/prekiu-surinkejas-a-pickeris-biciuliu-g-36-bukiskis-vilnius-vilnius-iki-428808733"  target="_blank" class="block nohover" id="jobad_6b172ebd5edec_Link">
+            <h2 class="lg:text-lg xl:text-xl font-semibold lg:truncate lg:pr-24 job-title">
+                Prekių surinkėjas (-a) - pickeris, Bičiulių g. 36, Bukiškis, Vilnius
+            </h2>
+        </a>
+<div class="mt-1 lg:mt-0 flex flex-wrap lg:flex-nowrap gap-x-2 items-center lg:pr-24">
+            <div class="truncate job-company">IKI</div>
+<div class="flex gap-x-2 items-center">
+                    <span>
+<span>
+</span></span>
+                    <span class="whitespace-nowrap job-location">Vilnius</span>
+                </div>
+                    </div>
+<div class="flex justify-between items-center mt-3">
+            <div class="flex flex-wrap items-center gap-2 lg:gap-3 pl-0.5 pb-0.5">
+<span
+data-component="badge"
+data-component-id="badge_6b172ebd5ee28"
+class="bg-violet-50 text-sm lg:text-sm ring-violet-50 text-stone-950  px-3 py-1 ring-2 rounded-md h-fit items-center whitespace-nowrap flex gap-1 font-normal disabled-inline:bg-stone-200 disabled-inline:cursor-default disabled-inline:ring-stone-200 print:text-[10px] print:bg-stone-50 print:py-[2.5px] print:px-[8px] print:leading-[13px] print:rounded-[2.5px] min-w-0"
+>
+<div class="truncate text-ellipsis">1230 - 1968 €/mėn.</div>
+</span>
+<span class="text-xs sm:text-sm text-stone-600">
+                                                    Prieš mokesčius                                            </span>
+</div>
+<div class="hidden 2xl:block">
+                                            <div class="text-stone-600 whitespace-nowrap">
+                            prieš 4 d. 
+                        </div>
+                                    </div>
+                    </div>
+    </div>
+</article>
+<article
+    data-component="jobad"
+    data-component-id="jobad_6b172ebd5ee42"
+    class="bg-white p-5 rounded-lg shadow w-full hover:shadow-md transition-transform flex flex-col lg:flex-row gap-3 lg:gap-6 relative group cursor-pointer"
+    data-props="{&quot;job_id&quot;:428808732,&quot;is_saved&quot;:0,&quot;minimal&quot;:0}"
+>
+    <div class="absolute top-5 right-5 flex items-center gap-3">
+<div
+                id="jobad_6b172ebd5ee42_Heart"
+                aria-label="Išsaugoti"
+                class="cursor-pointer" 
+            >
+</div>
+            </div>
+<div class="flex lg:justify-center shrink-0 logo-block">
+        <a href="/uab-iki-lietuva-imones-darbo-skelbimai-5" target="_blank">
+                            <img src="https://www.cv.lt/job_logos/thmb-160-160-2311778-22d2d2c7e76ff348d49697dd7e3b0965.png" alt="IKI darbo skelbimai" loading="lazy" class="w-12 lg:w-20 h-12 lg:h-20 object-contain">
+                    </a>
+    </div>
+<div
+        class="w-full overflow-hidden main-info"
+        data-salary-from="1380"
+        data-salary-to="1680"
+        data-salary-type="gross"
+    >
+                    <div class="2xl:hidden">
+                                    <div class="text-sm text-stone-600 whitespace-nowrap">
+                        prieš 4 d. 
+                    </div>
+                            </div>
+<a href="/pamainos-vadovas-e-dzuku-g-1-49-vilnius-vilnius-iki-428808732"  target="_blank" class="block nohover" id="jobad_6b172ebd5ee42_Link">
+            <h2 class="lg:text-lg xl:text-xl font-semibold lg:truncate lg:pr-24 job-title">
+                Pamainos vadovas (-ė), Dzūkų g. 1-49, Vilnius
+            </h2>
+        </a>
+<div class="mt-1 lg:mt-0 flex flex-wrap lg:flex-nowrap gap-x-2 items-center lg:pr-24">
+            <div class="truncate job-company">IKI</div>
+<div class="flex gap-x-2 items-center">
+                    <span>
+<span>
+</span></span>
+                    <span class="whitespace-nowrap job-location">Vilnius</span>
+                </div>
+                    </div>
+<div class="flex justify-between items-center mt-3">
+            <div class="flex flex-wrap items-center gap-2 lg:gap-3 pl-0.5 pb-0.5">
+<span
+data-component="badge"
+data-component-id="badge_6b172ebd5ee84"
+class="bg-violet-50 text-sm lg:text-sm ring-violet-50 text-stone-950  px-3 py-1 ring-2 rounded-md h-fit items-center whitespace-nowrap flex gap-1 font-normal disabled-inline:bg-stone-200 disabled-inline:cursor-default disabled-inline:ring-stone-200 print:text-[10px] print:bg-stone-50 print:py-[2.5px] print:px-[8px] print:leading-[13px] print:rounded-[2.5px] min-w-0"
+>
+<div class="truncate text-ellipsis">1380 - 1680 €/mėn.</div>
+</span>
+<span class="text-xs sm:text-sm text-stone-600">
+                                                    Prieš mokesčius                                            </span>
+</div>
+<div class="hidden 2xl:block">
+                                            <div class="text-stone-600 whitespace-nowrap">
+                            prieš 4 d. 
+                        </div>
+                                    </div>
+                    </div>
+    </div>
+</article>
+<article
+    data-component="jobad"
+    data-component-id="jobad_6b172ebd5ee9f"
+    class="bg-white p-5 rounded-lg shadow w-full hover:shadow-md transition-transform flex flex-col lg:flex-row gap-3 lg:gap-6 relative group cursor-pointer"
+    data-props="{&quot;job_id&quot;:428808731,&quot;is_saved&quot;:0,&quot;minimal&quot;:0}"
+>
+    <div class="absolute top-5 right-5 flex items-center gap-3">
+<div
+                id="jobad_6b172ebd5ee9f_Heart"
+                aria-label="Išsaugoti"
+                class="cursor-pointer" 
+            >
+</div>
+            </div>
+<div class="flex lg:justify-center shrink-0 logo-block">
+        <a href="/uab-iki-lietuva-imones-darbo-skelbimai-5" target="_blank">
+                            <img src="https://www.cv.lt/job_logos/thmb-160-160-2311777-5201a242700b8e5128cd8c69f9ec3a4c.png" alt="IKI darbo skelbimai" loading="lazy" class="w-12 lg:w-20 h-12 lg:h-20 object-contain">
+                    </a>
+    </div>
+<div
+        class="w-full overflow-hidden main-info"
+        data-salary-from="1450"
+        data-salary-to="1650"
+        data-salary-type="gross"
+    >
+                    <div class="2xl:hidden">
+                                    <div class="text-sm text-stone-600 whitespace-nowrap">
+                        prieš 4 d. 
+                    </div>
+                            </div>
+<a href="/picu-kepejas-a-fabijoniskiu-g-2a-vilnius-vilnius-iki-428808731"  target="_blank" class="block nohover" id="jobad_6b172ebd5ee9f_Link">
+            <h2 class="lg:text-lg xl:text-xl font-semibold lg:truncate lg:pr-24 job-title">
+                Picų kepėjas (-a), Fabijoniškių g. 2a, Vilnius
+            </h2>
+        </a>
+<div class="mt-1 lg:mt-0 flex flex-wrap lg:flex-nowrap gap-x-2 items-center lg:pr-24">
+            <div class="truncate job-company">IKI</div>
+<div class="flex gap-x-2 items-center">
+                    <span>
+<span>
+</span></span>
+                    <span class="whitespace-nowrap job-location">Vilnius</span>
+                </div>
+                    </div>
+<div class="flex justify-between items-center mt-3">
+            <div class="flex flex-wrap items-center gap-2 lg:gap-3 pl-0.5 pb-0.5">
+<span
+data-component="badge"
+data-component-id="badge_6b172ebd5eedc"
+class="bg-violet-50 text-sm lg:text-sm ring-violet-50 text-stone-950  px-3 py-1 ring-2 rounded-md h-fit items-center whitespace-nowrap flex gap-1 font-normal disabled-inline:bg-stone-200 disabled-inline:cursor-default disabled-inline:ring-stone-200 print:text-[10px] print:bg-stone-50 print:py-[2.5px] print:px-[8px] print:leading-[13px] print:rounded-[2.5px] min-w-0"
+>
+<div class="truncate text-ellipsis">1450 - 1650 €/mėn.</div>
+</span>
+<span class="text-xs sm:text-sm text-stone-600">
+                                                    Prieš mokesčius                                            </span>
+</div>
+<div class="hidden 2xl:block">
+                                            <div class="text-stone-600 whitespace-nowrap">
+                            prieš 4 d. 
+                        </div>
+                                    </div>
+                    </div>
+    </div>
+</article>
+<article
+    data-component="jobad"
+    data-component-id="jobad_6b172ebd5eef6"
+    class="bg-white p-5 rounded-lg shadow w-full hover:shadow-md transition-transform flex flex-col lg:flex-row gap-3 lg:gap-6 relative group cursor-pointer"
+    data-props="{&quot;job_id&quot;:428808730,&quot;is_saved&quot;:0,&quot;minimal&quot;:0}"
+>
+    <div class="absolute top-5 right-5 flex items-center gap-3">
+<div
+                id="jobad_6b172ebd5eef6_Heart"
+                aria-label="Išsaugoti"
+                class="cursor-pointer" 
+            >
+</div>
+            </div>
+<div class="flex lg:justify-center shrink-0 logo-block">
+        <a href="/uab-iki-lietuva-imones-darbo-skelbimai-5" target="_blank">
+                            <img src="https://www.cv.lt/job_logos/thmb-160-160-2311776-8ff1b87cfebc09d79d91ae4a05f939f3.png" alt="IKI darbo skelbimai" loading="lazy" class="w-12 lg:w-20 h-12 lg:h-20 object-contain">
+                    </a>
+    </div>
+<div
+        class="w-full overflow-hidden main-info"
+        data-salary-from="1230"
+        data-salary-to="1325"
+        data-salary-type="gross"
+    >
+                    <div class="2xl:hidden">
+                                    <div class="text-sm text-stone-600 whitespace-nowrap">
+                        prieš 4 d. 
+                    </div>
+                            </div>
+<a href="/kasininkas-e-pardavejas-a-moletu-g-13-1-riese-vilnius-iki-428808730"  target="_blank" class="block nohover" id="jobad_6b172ebd5eef6_Link">
+            <h2 class="lg:text-lg xl:text-xl font-semibold lg:truncate lg:pr-24 job-title">
+                Kasininkas (-ė) - pardavėjas (-a), Molėtų g. 13-1, Riešė
+            </h2>
+        </a>
+<div class="mt-1 lg:mt-0 flex flex-wrap lg:flex-nowrap gap-x-2 items-center lg:pr-24">
+            <div class="truncate job-company">IKI</div>
+<div class="flex gap-x-2 items-center">
+                    <span>
+<span>
+</span></span>
+                    <span class="whitespace-nowrap job-location">Vilnius</span>
+                </div>
+                    </div>
+<div class="flex justify-between items-center mt-3">
+            <div class="flex flex-wrap items-center gap-2 lg:gap-3 pl-0.5 pb-0.5">
+<span
+data-component="badge"
+data-component-id="badge_6b172ebd5ef32"
+class="bg-violet-50 text-sm lg:text-sm ring-violet-50 text-stone-950  px-3 py-1 ring-2 rounded-md h-fit items-center whitespace-nowrap flex gap-1 font-normal disabled-inline:bg-stone-200 disabled-inline:cursor-default disabled-inline:ring-stone-200 print:text-[10px] print:bg-stone-50 print:py-[2.5px] print:px-[8px] print:leading-[13px] print:rounded-[2.5px] min-w-0"
+>
+<div class="truncate text-ellipsis">1230 - 1325 €/mėn.</div>
+</span>
+<span class="text-xs sm:text-sm text-stone-600">
+                                                    Prieš mokesčius                                            </span>
+</div>
+<div class="hidden 2xl:block">
+                                            <div class="text-stone-600 whitespace-nowrap">
+                            prieš 4 d. 
+                        </div>
+                                    </div>
+                    </div>
+    </div>
+</article>
+<article
+    data-component="jobad"
+    data-component-id="jobad_6b172ebd5ef4c"
+    class="bg-white p-5 rounded-lg shadow w-full hover:shadow-md transition-transform flex flex-col lg:flex-row gap-3 lg:gap-6 relative group cursor-pointer"
+    data-props="{&quot;job_id&quot;:428808729,&quot;is_saved&quot;:0,&quot;minimal&quot;:0}"
+>
+    <div class="absolute top-5 right-5 flex items-center gap-3">
+<div
+                id="jobad_6b172ebd5ef4c_Heart"
+                aria-label="Išsaugoti"
+                class="cursor-pointer" 
+            >
+</div>
+            </div>
+<div class="flex lg:justify-center shrink-0 logo-block">
+        <a href="/uab-iki-lietuva-imones-darbo-skelbimai-5" target="_blank">
+                            <img src="https://www.cv.lt/job_logos/thmb-160-160-2311775-a4f4ea7fa5578e324fb628a41c0e92d2.png" alt="IKI darbo skelbimai" loading="lazy" class="w-12 lg:w-20 h-12 lg:h-20 object-contain">
+                    </a>
+    </div>
+<div
+        class="w-full overflow-hidden main-info"
+        data-salary-from="1230"
+        data-salary-to="1325"
+        data-salary-type="gross"
+    >
+                    <div class="2xl:hidden">
+                                    <div class="text-sm text-stone-600 whitespace-nowrap">
+                        prieš 4 d. 
+                    </div>
+                            </div>
+<a href="/kasininkas-e-pardavejas-a-klaipedoje-klaipeda-iki-428808729"  target="_blank" class="block nohover" id="jobad_6b172ebd5ef4c_Link">
+            <h2 class="lg:text-lg xl:text-xl font-semibold lg:truncate lg:pr-24 job-title">
+                Kasininkas (-ė) - pardavėjas (-a), Klaipėdoje
+            </h2>
+        </a>
+<div class="mt-1 lg:mt-0 flex flex-wrap lg:flex-nowrap gap-x-2 items-center lg:pr-24">
+            <div class="truncate job-company">IKI</div>
+<div class="flex gap-x-2 items-center">
+                    <span>
+<span>
+</span></span>
+                    <span class="whitespace-nowrap job-location">Klaipėda</span>
+                </div>
+                    </div>
+<div class="flex justify-between items-center mt-3">
+            <div class="flex flex-wrap items-center gap-2 lg:gap-3 pl-0.5 pb-0.5">
+<span
+data-component="badge"
+data-component-id="badge_6b172ebd5ef88"
+class="bg-violet-50 text-sm lg:text-sm ring-violet-50 text-stone-950  px-3 py-1 ring-2 rounded-md h-fit items-center whitespace-nowrap flex gap-1 font-normal disabled-inline:bg-stone-200 disabled-inline:cursor-default disabled-inline:ring-stone-200 print:text-[10px] print:bg-stone-50 print:py-[2.5px] print:px-[8px] print:leading-[13px] print:rounded-[2.5px] min-w-0"
+>
+<div class="truncate text-ellipsis">1230 - 1325 €/mėn.</div>
+</span>
+<span class="text-xs sm:text-sm text-stone-600">
+                                                    Prieš mokesčius                                            </span>
+</div>
+<div class="hidden 2xl:block">
+                                            <div class="text-stone-600 whitespace-nowrap">
+                            prieš 4 d. 
+                        </div>
+                                    </div>
+                    </div>
+    </div>
+</article>
+<article
+    data-component="jobad"
+    data-component-id="jobad_6b172ebd5efa2"
+    class="bg-white p-5 rounded-lg shadow w-full hover:shadow-md transition-transform flex flex-col lg:flex-row gap-3 lg:gap-6 relative group cursor-pointer"
+    data-props="{&quot;job_id&quot;:428808728,&quot;is_saved&quot;:0,&quot;minimal&quot;:0}"
+>
+    <div class="absolute top-5 right-5 flex items-center gap-3">
+<div
+                id="jobad_6b172ebd5efa2_Heart"
+                aria-label="Išsaugoti"
+                class="cursor-pointer" 
+            >
+</div>
+            </div>
+<div class="flex lg:justify-center shrink-0 logo-block">
+        <a href="/indigroup-recruitment-imones-darbo-skelbimai-643" target="_blank">
+                            <img src="https://www.cv.lt/job_logos/thmb-160-160-428808728-a4e84634b96f63145a309d419a2727d7.png" alt="Indigroup Recruitment klientas darbo skelbimai" loading="lazy" class="w-12 lg:w-20 h-12 lg:h-20 object-contain">
+                    </a>
+    </div>
+<div
+        class="w-full overflow-hidden main-info"
+        data-salary-from="5000"
+        data-salary-to="6500"
+        data-salary-type="gross"
+    >
+                    <div class="2xl:hidden">
+                                    <div class="text-sm text-stone-600 whitespace-nowrap">
+                        prieš 4 d. 
+                    </div>
+                            </div>
+<a href="/sr-crm-retention-manager-for-us-market-kaunas-indigroup-recruitment-klientas-428808728"  target="_blank" class="block nohover" id="jobad_6b172ebd5efa2_Link">
+            <h2 class="lg:text-lg xl:text-xl font-semibold lg:truncate lg:pr-24 job-title">
+                Sr. CRM &amp; Retention Manager for US Market
+            </h2>
+        </a>
+<div class="mt-1 lg:mt-0 flex flex-wrap lg:flex-nowrap gap-x-2 items-center lg:pr-24">
+            <div class="truncate job-company">Indigroup Recruitment klientas</div>
+<div class="flex gap-x-2 items-center">
+                    <span>
+<span>
+</span></span>
+                    <span class="whitespace-nowrap job-location">Kaunas</span>
+                </div>
+                    </div>
+<div class="flex justify-between items-center mt-3">
+            <div class="flex flex-wrap items-center gap-2 lg:gap-3 pl-0.5 pb-0.5">
+<span
+data-component="badge"
+data-component-id="badge_6b172ebd5efde"
+class="bg-violet-50 text-sm lg:text-sm ring-violet-50 text-stone-950  px-3 py-1 ring-2 rounded-md h-fit items-center whitespace-nowrap flex gap-1 font-normal disabled-inline:bg-stone-200 disabled-inline:cursor-default disabled-inline:ring-stone-200 print:text-[10px] print:bg-stone-50 print:py-[2.5px] print:px-[8px] print:leading-[13px] print:rounded-[2.5px] min-w-0"
+>
+<div class="truncate text-ellipsis">5000 - 6500 €/mėn.</div>
+</span>
+<span class="text-xs sm:text-sm text-stone-600">
+                                                    Prieš mokesčius                                            </span>
+</div>
+<div class="hidden 2xl:block">
+                                            <div class="text-stone-600 whitespace-nowrap">
+                            prieš 4 d. 
+                        </div>
+                                    </div>
+                    </div>
+    </div>
+</article>
+<article
+    data-component="jobad"
+    data-component-id="jobad_6b172ebd5eff9"
+    class="bg-white p-5 rounded-lg shadow w-full hover:shadow-md transition-transform flex flex-col lg:flex-row gap-3 lg:gap-6 relative group cursor-pointer"
+    data-props="{&quot;job_id&quot;:428808911,&quot;is_saved&quot;:0,&quot;minimal&quot;:0}"
+>
+    <div class="absolute top-5 right-5 flex items-center gap-3">
+<div
+                id="jobad_6b172ebd5eff9_Heart"
+                aria-label="Išsaugoti"
+                class="cursor-pointer" 
+            >
+</div>
+            </div>
+<div class="flex lg:justify-center shrink-0 logo-block">
+        <a href="/uab-iki-lietuva-imones-darbo-skelbimai-5" target="_blank">
+                            <img src="https://www.cv.lt/job_logos/thmb-160-160-2311757-38fc1c8580eb4b895f31fd772c611c8d.png" alt="IKI darbo skelbimai" loading="lazy" class="w-12 lg:w-20 h-12 lg:h-20 object-contain">
+                    </a>
+    </div>
+<div
+        class="w-full overflow-hidden main-info"
+        data-salary-from="1230"
+        data-salary-to="1325"
+        data-salary-type="gross"
+    >
+                    <div class="2xl:hidden">
+                                    <div class="text-sm text-stone-600 whitespace-nowrap">
+                        prieš 4 d. 
+                    </div>
+                            </div>
+<a href="/kasininkas-e-pardavejas-a-nemencines-pl-2-vilnius-vilnius-iki-428808911"  target="_blank" class="block nohover" id="jobad_6b172ebd5eff9_Link">
+            <h2 class="lg:text-lg xl:text-xl font-semibold lg:truncate lg:pr-24 job-title">
+                Kasininkas (-ė) - pardavėjas (-a), Nemenčinės pl. 2, Vilnius
+            </h2>
+        </a>
+<div class="mt-1 lg:mt-0 flex flex-wrap lg:flex-nowrap gap-x-2 items-center lg:pr-24">
+            <div class="truncate job-company">IKI</div>
+<div class="flex gap-x-2 items-center">
+                    <span>
+<span>
+</span></span>
+                    <span class="whitespace-nowrap job-location">Vilnius</span>
+                </div>
+                    </div>
+<div class="flex justify-between items-center mt-3">
+            <div class="flex flex-wrap items-center gap-2 lg:gap-3 pl-0.5 pb-0.5">
+<span
+data-component="badge"
+data-component-id="badge_6b172ebd5f035"
+class="bg-violet-50 text-sm lg:text-sm ring-violet-50 text-stone-950  px-3 py-1 ring-2 rounded-md h-fit items-center whitespace-nowrap flex gap-1 font-normal disabled-inline:bg-stone-200 disabled-inline:cursor-default disabled-inline:ring-stone-200 print:text-[10px] print:bg-stone-50 print:py-[2.5px] print:px-[8px] print:leading-[13px] print:rounded-[2.5px] min-w-0"
+>
+<div class="truncate text-ellipsis">1230 - 1325 €/mėn.</div>
+</span>
+<span class="text-xs sm:text-sm text-stone-600">
+                                                    Prieš mokesčius                                            </span>
+</div>
+<div class="hidden 2xl:block">
+                                            <div class="text-stone-600 whitespace-nowrap">
+                            prieš 4 d. 
+                        </div>
+                                    </div>
+                    </div>
+    </div>
+</article>
+<article
+    data-component="jobad"
+    data-component-id="jobad_6b172ebd5f04f"
+    class="bg-white p-5 rounded-lg shadow w-full hover:shadow-md transition-transform flex flex-col lg:flex-row gap-3 lg:gap-6 relative group cursor-pointer"
+    data-props="{&quot;job_id&quot;:428808641,&quot;is_saved&quot;:0,&quot;minimal&quot;:0}"
+>
+    <div class="absolute top-5 right-5 flex items-center gap-3">
+<div
+                id="jobad_6b172ebd5f04f_Heart"
+                aria-label="Išsaugoti"
+                class="cursor-pointer" 
+            >
+</div>
+            </div>
+<div class="flex lg:justify-center shrink-0 logo-block">
+        <a href="/galley-prekiu-prieziuros-paslaugos-uab-imones-darbo-skelbimai-5502" target="_blank">
+                            <img src="https://www.cv.lt/job_logos/thmb-160-160-5502-c086b7b1b35c508a2c26458beae030a0.png" alt="Galley prekių priežiūros paslaugos UAB darbo skelbimai" loading="lazy" class="w-12 lg:w-20 h-12 lg:h-20 object-contain">
+                    </a>
+    </div>
+<div
+        class="w-full overflow-hidden main-info"
+        data-salary-from="1550"
+        data-salary-to="1750"
+        data-salary-type="gross"
+    >
+                    <div class="2xl:hidden">
+                                    <div class="text-sm text-stone-600 whitespace-nowrap">
+                        prieš 4 d. 
+                    </div>
+                            </div>
+<a href="/vyr-prekiu-prieziuros-specialistas-kaunas-galley-prekiu-prieziuros-paslaugos-uab-428808641"  target="_blank" class="block nohover" id="jobad_6b172ebd5f04f_Link">
+            <h2 class="lg:text-lg xl:text-xl font-semibold lg:truncate lg:pr-24 job-title">
+                Vyr. prekių priežiūros specialistas
+            </h2>
+        </a>
+<div class="mt-1 lg:mt-0 flex flex-wrap lg:flex-nowrap gap-x-2 items-center lg:pr-24">
+            <div class="truncate job-company">Galley prekių priežiūros paslaugos UAB</div>
+<div class="flex gap-x-2 items-center">
+                    <span>
+<span>
+</span></span>
+                    <span class="whitespace-nowrap job-location">Kaunas</span>
+                </div>
+                    </div>
+<div class="flex justify-between items-center mt-3">
+            <div class="flex flex-wrap items-center gap-2 lg:gap-3 pl-0.5 pb-0.5">
+<span
+data-component="badge"
+data-component-id="badge_6b172ebd5f08c"
+class="bg-violet-50 text-sm lg:text-sm ring-violet-50 text-stone-950  px-3 py-1 ring-2 rounded-md h-fit items-center whitespace-nowrap flex gap-1 font-normal disabled-inline:bg-stone-200 disabled-inline:cursor-default disabled-inline:ring-stone-200 print:text-[10px] print:bg-stone-50 print:py-[2.5px] print:px-[8px] print:leading-[13px] print:rounded-[2.5px] min-w-0"
+>
+<div class="truncate text-ellipsis">1550 - 1750 €/mėn.</div>
+</span>
+<span class="text-xs sm:text-sm text-stone-600">
+                                                    Prieš mokesčius                                            </span>
+</div>
+<div class="hidden 2xl:block">
+                                            <div class="text-stone-600 whitespace-nowrap">
+                            prieš 4 d. 
+                        </div>
+                                    </div>
+                    </div>
+    </div>
+</article>
+            </section>
+<div class="mt-8 empty:hidden" id="pager"><ul class="flex justify-start gap-2 lg:gap-3 font-semibold nohover">
+<li>
+                    <span class="flex text-stone-200 items-center justify-center w-10 xl:w-12 h-10 xl:h-12 rounded-md border-2 border-stone-200">
+</span>
+            </li>
+<li class="xl:!ml-0">
+                    <span class="flex text-stone-200 items-center justify-center w-10 xl:w-12 h-10 xl:h-12 rounded-md border-2 border-stone-200">
+</span>
+            </li>
+<li class="flex xl:!ml-0">
+            <a
+                class="bg-stone-950 text-white cursor-default flex rounded-md text-base items-center justify-center w-10 xl:w-12 h-10 xl:h-12"
+                role="link"                aria-disabled="true">
+                1            </a>
+        </li>
+            <li class="flex ">
+            <a
+                class="hover:bg-stone-950 hover:text-white flex rounded-md text-base items-center justify-center w-10 xl:w-12 h-10 xl:h-12"
+                href="?keyword=manager&start=25"                >
+                2            </a>
+        </li>
+            <li class="flex ">
+            <a
+                class="hover:bg-stone-950 hover:text-white flex rounded-md text-base items-center justify-center w-10 xl:w-12 h-10 xl:h-12"
+                href="?keyword=manager&start=50"                >
+                3            </a>
+        </li>
+            <li class="hidden xl:flex ">
+            <a
+                class="hover:bg-stone-950 hover:text-white flex rounded-md text-base items-center justify-center w-10 xl:w-12 h-10 xl:h-12"
+                href="?keyword=manager&start=75"                >
+                4            </a>
+        </li>
+            <li class="hidden xl:flex ">
+            <a
+                class="hover:bg-stone-950 hover:text-white flex rounded-md text-base items-center justify-center w-10 xl:w-12 h-10 xl:h-12"
+                href="?keyword=manager&start=100"                >
+                5            </a>
+        </li>
+            <li class="hidden xl:flex ">
+            <a
+                class="hover:bg-stone-950 hover:text-white flex rounded-md text-base items-center justify-center w-10 xl:w-12 h-10 xl:h-12"
+                href="?keyword=manager&start=125"                >
+                6            </a>
+        </li>
+            <li class="hidden xl:flex ">
+            <a
+                class="hover:bg-stone-950 hover:text-white flex rounded-md text-base items-center justify-center w-10 xl:w-12 h-10 xl:h-12"
+                href="?keyword=manager&start=150"                >
+                7            </a>
+        </li>
+<li>
+            <a
+                class="flex text-base items-center justify-center w-10 xl:w-12 h-10 xl:h-12 rounded-md border-2 border-stone-950"
+                href="?keyword=manager&start=25">
+</a>
+        </li>
+<li>
+            <a
+                class="flex text-base items-center justify-center w-10 xl:w-12 h-10 xl:h-12 rounded-md border-2 border-stone-950"
+                href="?keyword=manager&start=1325">
+</a>
+        </li>
+    </ul></div>    </div>
+<div class="space-y-6 hidden" id="noResults">
+<div class="flex p-4 pr-5 rounded-md text-base space-x-3 border bg-violet-100 border border-violet-300 link-violet-600">
+        <div>
+</div>
+        <div class="text-stone-950 space-y-2 text-left">
+<span class="block items-center text-left text-base notification-text" data-field-error>Pagal pasirinktus kriterijus skelbimų nerasta. Pakoreguokite paiešką ir bandykite dar kartą.</span>
+                    </div>
+    </div>
+<a
+id="button_6b172ebd5f35b"
+class="w-full lg:w-fit  border-transparent bg-violet-700 text-white disabled:bg-stone-200 disabled:text-stone-400 hover:bg-violet-600 enabled:active:bg-violet-500 py-2 px-5 text-sm font-medium leading-6  h-12   rounded-md flex items-center justify-center relative whitespace-nowrap transition-all nohover border-2 gap-2"
+href="/jobs"                         data-component="button"
+data-component-id="button_6b172ebd5f35b"
+data-props="{&quot;isSubmit&quot;:0}"
+>
+<div class="flex items-center space-x-2 justify-center">
+<span class="text-center ">Žiūrėti visus skelbimus</span>
+</div>
+</a>
+    </div>
+<div class="loading-indicator flex-col space-y-5 hidden">
+<div class="pl-5 lg:pl-6 pr-5 py-5 bg-white rounded-lg shadow flex flex-col lg:flex-row gap-x-4 relative">
+                <div class="flex flex-col lg:flex-row flex-auto gap-y-3 gap-x-6 overflow-y-hidden">
+                    <div class="shrink-0 flex w-12 h-12 lg:w-20 lg:h-20 relative animate-pulse bg-violet-50 rounded-md lg:rounded-lg"></div>
+<div class="flex flex-col gap-3 w-full">
+                        <div class="flex justify-between">
+                            <div class="flex flex-col">
+                                <div class="h-4 lg:h-5 w-69 bg-violet-50 animate-pulse rounded-full my-1.5"></div>
+                                <div class="h-4 lg:h-5 w-46.5 bg-violet-50 animate-pulse rounded-full my-1.5"></div>
+                            </div>
+<div class="w-7 h-7 animate-pulse bg-violet-50 rounded-lg absolute top-5 right-5"></div>
+                        </div>
+<div class="ml-auto bg-violet-50 h-3.5 lg:h-4 w-18 animate-pulse rounded-full my-1.5"></div>
+                    </div>
+                </div>
+            </div>
+                    <div class="pl-5 lg:pl-6 pr-5 py-5 bg-white rounded-lg shadow flex flex-col lg:flex-row gap-x-4 relative">
+                <div class="flex flex-col lg:flex-row flex-auto gap-y-3 gap-x-6 overflow-y-hidden">
+                    <div class="shrink-0 flex w-12 h-12 lg:w-20 lg:h-20 relative animate-pulse bg-violet-50 rounded-md lg:rounded-lg"></div>
+<div class="flex flex-col gap-3 w-full">
+                        <div class="flex justify-between">
+                            <div class="flex flex-col">
+                                <div class="h-4 lg:h-5 w-69 bg-violet-50 animate-pulse rounded-full my-1.5"></div>
+                                <div class="h-4 lg:h-5 w-46.5 bg-violet-50 animate-pulse rounded-full my-1.5"></div>
+                            </div>
+<div class="w-7 h-7 animate-pulse bg-violet-50 rounded-lg absolute top-5 right-5"></div>
+                        </div>
+<div class="ml-auto bg-violet-50 h-3.5 lg:h-4 w-18 animate-pulse rounded-full my-1.5"></div>
+                    </div>
+                </div>
+            </div>
+                    <div class="pl-5 lg:pl-6 pr-5 py-5 bg-white rounded-lg shadow flex flex-col lg:flex-row gap-x-4 relative">
+                <div class="flex flex-col lg:flex-row flex-auto gap-y-3 gap-x-6 overflow-y-hidden">
+                    <div class="shrink-0 flex w-12 h-12 lg:w-20 lg:h-20 relative animate-pulse bg-violet-50 rounded-md lg:rounded-lg"></div>
+<div class="flex flex-col gap-3 w-full">
+                        <div class="flex justify-between">
+                            <div class="flex flex-col">
+                                <div class="h-4 lg:h-5 w-69 bg-violet-50 animate-pulse rounded-full my-1.5"></div>
+                                <div class="h-4 lg:h-5 w-46.5 bg-violet-50 animate-pulse rounded-full my-1.5"></div>
+                            </div>
+<div class="w-7 h-7 animate-pulse bg-violet-50 rounded-lg absolute top-5 right-5"></div>
+                        </div>
+<div class="ml-auto bg-violet-50 h-3.5 lg:h-4 w-18 animate-pulse rounded-full my-1.5"></div>
+                    </div>
+                </div>
+            </div>
+            </div>
+    </main>
+<aside class="lg:max-w-80 xl:max-w-80 2xl:max-w-96 w-full shrink-0 lg:pt-5">
+            <div class="h-fit top-5">
+<section
+    id="jobs_filter_6b172ebd5f576_Container"
+    data-component-id="jobs_filter_6b172ebd5f576"
+    data-component="jobs_filter"
+    data-props="{&quot;phrases&quot;:{&quot;salary&quot;:&quot;From {!$salary} \u20ac&quot;},&quot;additional_filters&quot;:null}"
+>
+    <div class="flex lg:hidden fixed bottom-0 left-0 py-4 px-5 bg-white w-full shadow justify-center z-10">
+<button
+id="filterMenu"
+class=" lg:w-fit  border-transparent bg-rose-700 text-white disabled:bg-stone-200 enabled:hover:bg-rose-600 enabled:active:bg-rose-500 py-2 px-5 text-sm font-medium leading-6  h-12   rounded-md flex items-center justify-center relative whitespace-nowrap transition-all nohover border-2 gap-2"
+type="button"             data-component="button"
+data-component-id="filterMenu"
+data-props="{&quot;isSubmit&quot;:0}"
+>
+<div class="flex items-center space-x-2 justify-center">
+            <div>
+</div>
+<span class="text-center ">Išsami paieška</span>
+</div>
+</button>
+    </div>
+<div
+        class="fixed lg:relative top-0 left-0 hidden flex-col lg:block w-full h-dvh lg:h-auto overflow-auto lg:overflow-visible z-30 lg:z-0 bg-white lg:bg-transparent"
+        id="jobs_filter_6b172ebd5f576_Filters"
+    >
+        <div class="flex gap-5 items-center lg:mb-7 bg-white lg:bg-transparent p-5 lg:p-0 relative border-b-1 lg:border-b-0 border-stone-100">
+            <div class="rounded-md w-12 lg:w-14 h-12 lg:h-14 flex justify-center items-center border-2 border-stone-950">
+</div>
+<h3 class="text-lg lg:text-xl font-semibold">Išsami paieška</h3>
+<div class="lg:hidden absolute top-2 right-2 close-filter-menu">
+</div>
+        </div>
+<div class="grow overflow-y-auto">
+</div>
+<div class="block lg:hidden py-4 px-5 border-t border-stone-100 bg-white">
+<button
+id="button_6b172ebd60053"
+class="w-full lg:w-fit  border-transparent bg-rose-700 text-white disabled:bg-stone-200 enabled:hover:bg-rose-600 enabled:active:bg-rose-500 py-2 px-5 text-sm font-medium leading-6  h-12  close-filter-menu rounded-md flex items-center justify-center relative whitespace-nowrap transition-all nohover border-2 gap-2"
+type="button"             data-component="button"
+data-component-id="button_6b172ebd60053"
+data-props="{&quot;isSubmit&quot;:0}"
+>
+<div class="flex items-center space-x-2 justify-center">
+<span class="text-center ">Rodyti rezultatus</span>
+</div>
+</button>
+        </div>
+<div class="hidden" id="copy">
+                <div
+        class="bg-violet-50 rounded-md max-w-fit py-1 pl-4 pr-2 flex items-center space-x-1 text-sm hover:bg-violet-100 badge"
+        data-context=""
+        data-value=""
+         data-main-filter     >
+        <span class="label"></span>
+<div class="cursor-pointer">
+</div>
+    </div>
+</div>
+    </div>
+</section>
+            </div>
+        </aside>
+    </div>
+<footer class="pt-10 lg:pt-20 pb-32 lg:pb-16 bg-stone-950 text-stone-400 nohover print:hidden mt-auto">
+    <div class="lg:container px-5 w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-10 lg:gap-12 xl:gap-16 link-with-arrow">
+            <div>
+                <img src="/inc/cvlt/logo-white.svg" alt="CV.lt" class="w-21">
+            </div>
+            <div>
+                <ul class="space-y-4">
+                    <li class="list-title text-white font-semibold">Ieškantiems darbo</li>
+                    <li>
+                        <a href="/jobs">
+                            <span>Visi darbo skelbimai</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/create-cv">
+                            <span>Sukurti savo CV</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/member-agents/unlogged">
+                            <span>Prenumeruoti skelbimus</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/terms-of-use" target="_blank">
+                            <span>Naudojimosi sąlygos</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div>
+                <ul class="space-y-4">
+                    <li class="list-title text-white font-semibold">Skelbimų kategorijos</li>
+                    <li>
+                        <a href="/employers">
+                            <span>Pagal įmones</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/locations">
+                            <span>Pagal miestus</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/categories">
+                            <span>Pagal verslo sritis</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/positions">
+                            <span>Pagal pareigas</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div>
+                <ul class="space-y-4">
+                    <li class="list-title text-white font-semibold">Darbdaviams</li>
+                    <li>
+                        <a href="/darbdaviams#post-job">
+                            <span>Įdėti darbo skelbimą</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/darbdaviams#why-us">
+                            <span>Kodėl cv.lt</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/employer/terms-of-use" target="_blank">
+                            <span>Naudojimosi sąlygos</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div>
+                <ul class="space-y-4">
+                    <li class="list-title text-white font-semibold">Apie cv.lt</li>
+                    <li>
+                        <a href="/about-us">
+                            <span>Apie mus</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="grid lg:grid-cols-2 pt-16 lg:pt-24">
+            <div class="flex gap-4 lg:gap-7 flex-col lg:flex-row lg:items-center">
+                <div class="flex gap-7">
+                    <a href="/privacy-policy" target="_blank" class="hover:text-white">Privatumo politika</a>
+                                            <a href="javascript:void(0)" class="optanon-show-settings">Slapukų nustatymai</a>
+                                    </div>
+                                    <div class="flex gap-3">
+                        <span><img alt="2024-10-03 08:06:00" border="0" src="/gfx/transl/en/gfx662.svg" /></span>
+                        <span><img alt="2024-10-03 08:05:51" border="0" src="/gfx/transl/en/gfx661.svg" /></span>
+                    </div>
+                            </div>
+            <div class="lg:text-right pt-8 lg:pt-0">
+                &copy; 1999 - 2026 CV.lt Visos teisės saugomos            </div>
+        </div>
+    </div>
+</footer>    
+</body>
+</html>

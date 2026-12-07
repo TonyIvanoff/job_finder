@@ -1,0 +1,23 @@
+{
+  "captured_at": "2026-12-07T22:08:21.237566+00:00",
+  "files": [
+    {
+      "bytes": 1809397,
+      "content_type": "application/rss+xml; charset=utf-8",
+      "file": "listing.xml",
+      "kind": "listing",
+      "status": 200,
+      "url": "https://weworkremotely.com/categories/remote-management-and-finance-jobs.rss"
+    },
+    {
+      "bytes": 103878,
+      "content_type": "text/html; charset=utf-8",
+      "file": "detail.html",
+      "kind": "detail",
+      "status": 200,
+      "url": "https://weworkremotely.com/remote-jobs/launchdarkly-director-gtm-finance?utm_source=rss&amp;utm_medium=feed&amp;utm_campaign=remote-management-and-finance-jobs"
+    }
+  ],
+  "keyword": "manager",
+  "site": "wwr"
+}

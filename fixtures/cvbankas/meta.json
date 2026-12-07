@@ -1,0 +1,23 @@
+{
+  "captured_at": "2026-12-07T22:06:53.791002+00:00",
+  "files": [
+    {
+      "bytes": 549220,
+      "content_type": "text/html; charset=UTF-8",
+      "file": "listing.html",
+      "kind": "listing",
+      "status": 200,
+      "url": "https://www.cvbankas.lt/?keyw=manager&page=1"
+    },
+    {
+      "bytes": 423747,
+      "content_type": "text/html; charset=UTF-8",
+      "file": "detail.html",
+      "kind": "detail",
+      "status": 200,
+      "url": "https://www.cvbankas.lt/rinkodaros-ir-turinio-kurimo-specialistas-e-kaune/1-14198416"
+    }
+  ],
+  "keyword": "manager",
+  "site": "cvbankas"
+}

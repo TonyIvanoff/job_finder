@@ -1,0 +1,23 @@
+{
+  "captured_at": "2026-12-07T22:06:47.640789+00:00",
+  "files": [
+    {
+      "bytes": 31060,
+      "content_type": "text/html; charset=utf-8",
+      "file": "listing.html",
+      "kind": "listing",
+      "status": 200,
+      "url": "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=manager&location=Lithuania&f_TPR=r604800&start=0"
+    },
+    {
+      "bytes": 76199,
+      "content_type": "text/html; charset=utf-8",
+      "file": "detail.html",
+      "kind": "detail",
+      "status": 200,
+      "url": "https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/4496665425"
+    }
+  ],
+  "keyword": "manager",
+  "site": "linkedin"
+}

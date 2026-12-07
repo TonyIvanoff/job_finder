@@ -1,0 +1,23 @@
+{
+  "captured_at": "2026-12-07T22:07:01.663189+00:00",
+  "files": [
+    {
+      "bytes": 687013,
+      "content_type": "text/html; charset=UTF-8",
+      "file": "listing.html",
+      "kind": "listing",
+      "status": 200,
+      "url": "https://www.cvmarket.lt/joboffers.php?keyword=manager&start=0"
+    },
+    {
+      "bytes": 272824,
+      "content_type": "text/html; charset=UTF-8",
+      "file": "detail.html",
+      "kind": "detail",
+      "status": 200,
+      "url": "https://www.cvmarket.lt/gl-manager-vilnius-etex-group-2312329"
+    }
+  ],
+  "keyword": "manager",
+  "site": "cvmarket"
+}

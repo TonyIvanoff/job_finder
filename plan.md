@@ -66,12 +66,11 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
 - P3 partly (`jf-net`): `clock` (Clock, SystemClock, FakeClock on paused tokio time), `fetch` (Fetcher,
   ReqwestFetcher: OS trust store, desktop UA, Accept-Language, 25 s/15 s timeouts, 5 redirects, 10 MB cap), `limiter`
   (Limiter/Permit, RateLimits, host_key, Jitter: pause counted from the previous request's end).
+  `retry` (PoliteClient: limiter + back-off 30/90 s or Retry-After, → `PoliteError::Cooldown{until}`).
 
 ## Open tasks
 
 ### P3 jf-net (§4)
-- 3.4 Retry on 429/503/999: `Retry-After` seconds or HTTP date, else 30 s then 90 s; max 2 retries; still failing
-  or Retry-After > 300 s → cooldown max(Retry-After, cooldown_hours). Tests.
 - 3.5 `CooldownStore` in `cooldown.json` (host → until), load at scan start, prune expired; cooled host skipped
   with status `paused_until`. Tests.
 - 3.6 Log lines (`⏸ host: HTTP 429, waiting 30 s…`); clamp rate settings below defaults up (warn). Test.

@@ -185,11 +185,15 @@ impl Overrides {
     }
 
     /// The effective settings as a JSON value: [`Config::default`] deep-merged
-    /// with these overrides (spec §8). This is what `--get` walks.
+    /// with these overrides (spec §8), then the legacy keys mapped — the old
+    /// app's `load_config` compatibility rules (task 1.1.5, see
+    /// [`map_legacy_keys`]). This is what `--get` walks.
     pub fn merged(&self) -> Result<Value, OverridesError> {
         let defaults =
             serde_json::to_value(Config::default()).map_err(|source| OverridesError::Serialize { source })?;
-        Ok(deep_merge(&defaults, &Value::Object(self.value.clone())))
+        let mut merged = deep_merge(&defaults, &Value::Object(self.value.clone()));
+        map_legacy_keys(&mut merged, &self.value);
+        Ok(merged)
     }
 
     /// The effective typed [`Config`]: defaults deep-merged with the
@@ -201,11 +205,43 @@ impl Overrides {
     }
 }
 
+/// Apply the old app's `load_config` compatibility mappings to the merged
+/// settings in place (spec §4/§8, task 1.1.5). `overrides` is the raw user
+/// map:
+///
+/// - `min_salary` (the v1/v2 flat salary floor) → `salary.min`, but only
+///   when the overrides hold **no** `salary` key at all — a partial or
+///   `null` `salary` override counts as present, mirroring the old
+///   `"salary" not in user`. The old app also required a truthy value;
+///   `0` maps onto the default floor anyway, so "is a number" suffices.
+/// - `delay_seconds` (the legacy base pause) → `rate.interval_seconds`, but
+///   only when **larger** than the effective rate: the polite-crawling
+///   invariant never lets a setting lower the pause, so the legacy value can
+///   only raise it. Compared against the merged rate, not the default — a
+///   user override of `rate.interval_seconds` participates in the `max`.
+fn map_legacy_keys(merged: &mut Value, overrides: &Map<String, Value>) {
+    if !overrides.contains_key("salary") {
+        if let Some(floor) = overrides.get("min_salary").and_then(Value::as_f64) {
+            if let Some(min) = merged.get_mut("salary").and_then(|salary| salary.get_mut("min")) {
+                *min = Value::from(floor);
+            }
+        }
+    }
+    if let Some(delay) = overrides.get("delay_seconds").and_then(Value::as_f64) {
+        if let Some(interval) = merged.get_mut("rate").and_then(|rate| rate.get_mut("interval_seconds")) {
+            if interval.as_f64().is_some_and(|current| delay > current) {
+                *interval = Value::from(delay);
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used)]
 
     use super::*;
+    use crate::settings::{SettingsError, validate_config};
     use serde_json::json;
     use tempfile::TempDir;
 
@@ -365,5 +401,73 @@ mod tests {
         assert!(matches!(overrides.config(), Err(OverridesError::Invalid { .. })));
         // `merged` still works — it does not type-check.
         assert_eq!(overrides.merged().unwrap().get("min_score"), Some(&json!("maybe")));
+    }
+
+    #[test]
+    fn legacy_min_salary_maps_to_salary_min_only_without_salary_override() {
+        // v1/v2 flat floor → salary.min (old app: `user.get("min_salary")
+        // and "salary" not in user`).
+        let mut overrides = Overrides::new();
+        overrides.set("min_salary", json!(2000)).unwrap();
+        let config = overrides.config().unwrap();
+        assert_eq!(config.salary.min, 2000.0);
+        assert_eq!(config.salary.target, 3000.0); // untouched default
+        assert_eq!(
+            overrides.merged().unwrap().get("salary").unwrap().get("min"),
+            // The mapped value is f64-backed (`2000.0`), unlike `json!(2000)`'s
+            // integer form — `PartialEq` tells them apart, so parse through
+            // `json!`.
+            Some(&json!(serde_json::from_str::<Value>("2000.0").unwrap()))
+        );
+        // A `salary` key in the overrides — even partial, even null — counts
+        // as present: the floor is not mapped.
+        let mut partial = Overrides::new();
+        partial.set("min_salary", json!(2000)).unwrap();
+        partial.set("salary", json!({"target": 4000})).unwrap();
+        let config = partial.config().unwrap();
+        assert_eq!(config.salary.min, 0.0);
+        assert_eq!(config.salary.target, 4000.0);
+        let mut null_salary = Overrides::new();
+        null_salary.set("min_salary", json!(2000)).unwrap();
+        null_salary.set("salary", json!(null)).unwrap();
+        // `salary: null` counts as present for the rule — and deep-merge
+        // takes an explicit null as a value (old-app semantics), so the
+        // typed config surfaces the null as a schema violation instead of a
+        // mapped floor.
+        assert!(matches!(null_salary.config(), Err(OverridesError::Invalid { .. })));
+        // The mapped floor feeds validation: 4000 over the default target
+        // 3000 → the user must raise the target (spec §8).
+        let mut high = Overrides::new();
+        high.set("min_salary", json!(4000)).unwrap();
+        assert_eq!(
+            validate_config(&high.config().unwrap()),
+            Err(SettingsError::SalaryTargetBelowMin)
+        );
+    }
+
+    #[test]
+    fn legacy_delay_seconds_raises_the_interval_only_when_larger() {
+        // Larger than the effective rate → mapped (politeness: never lower).
+        let mut slower = Overrides::new();
+        slower.set("delay_seconds", json!(10)).unwrap();
+        assert_eq!(slower.config().unwrap().rate.interval_seconds, 10.0);
+        assert_eq!(
+            slower.merged().unwrap().get("rate").unwrap().get("interval_seconds"),
+            Some(&json!(serde_json::from_str::<Value>("10.0").unwrap())) // f64-backed, see above
+        );
+        // Smaller — e.g. the old app's own 1.2 default — stays unused.
+        let mut faster = Overrides::new();
+        faster.set("delay_seconds", json!(1.2)).unwrap();
+        assert_eq!(faster.config().unwrap().rate.interval_seconds, 4.0);
+        // Compared against the effective rate, not the default: a user
+        // override of 8 s wins over a legacy 2 s, and loses to 10 s.
+        let mut mixed = Overrides::new();
+        mixed.set("delay_seconds", json!(2)).unwrap();
+        mixed.set("rate.interval_seconds", json!(8)).unwrap();
+        assert_eq!(mixed.config().unwrap().rate.interval_seconds, 8.0);
+        mixed.set("delay_seconds", json!(10)).unwrap();
+        assert_eq!(mixed.config().unwrap().rate.interval_seconds, 10.0);
+        // The legacy keys stay readable on the typed config.
+        assert_eq!(slower.config().unwrap().delay_seconds, Some(10.0));
     }
 }

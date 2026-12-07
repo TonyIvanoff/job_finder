@@ -258,7 +258,18 @@ Verified: run 47776605977 — all 8 jobs green, incl. the ubuntu AppImage/DEB bu
       11 offline tests pass; jf-core now has 31. Gotcha: clippy's `field_reassign_with_default` fires on the
       first direct field assignment after `let mut cfg = Config::default()` — tests use struct-update syntax
       (`Config { field: …, ..Default::default() }`) instead.
-- [ ] **1.1.5** Legacy `delay_seconds` accepted but unused (or mapped to `rate.interval_seconds` if larger) + test
+- [x] **1.1.5** Legacy `delay_seconds` accepted but unused (or mapped to `rate.interval_seconds` if larger) + test
+      → **Done:** `map_legacy_keys` in `crates/jf-core/src/overrides.rs`, applied inside `Overrides::merged()`
+      so `config()`, validation and the future `--get` all see the effective values (one load path, like the old
+      app's `load_config`). `min_salary` → `salary.min` only when the raw overrides hold **no** `salary` key —
+      a partial or `null` `salary` override counts as present, mirroring the old `"salary" not in user` (the old
+      truthiness check is unobservable: `0` maps onto the default floor anyway). `delay_seconds` →
+      `rate.interval_seconds` only when **larger** than the effective (post-merge) rate: the politeness
+      invariant never lets a setting lower the pause, so the legacy value can only raise it; a user override of
+      `rate.interval_seconds` participates in the comparison. Both keys stay readable on the typed `Config` and
+      are never rewritten by `save` (overrides only). 2 offline tests pass; jf-core now has 33. Gotcha:
+      `Value::from(f64)` is f64-backed (`2000.0`) and `PartialEq`-differs from `json!(2000)`'s integer form —
+      assert mapped numbers by parsing through `json!(from_str::<Value>(…))`.
 - [ ] **1.1.6** CLI value parsing for `--set`: JSON first, else string + test
 
 **1.2 Text normalisation and matching** (spec §6.1)

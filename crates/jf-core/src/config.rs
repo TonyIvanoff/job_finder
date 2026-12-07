@@ -298,9 +298,10 @@ pub struct Config {
     /// The matching profile.
     pub profile: ProfileConfig,
 
-    // ---- Legacy keys (accepted; mapped at load time) ----
-    /// Old pause setting, superseded by `rate.interval_seconds` (spec §4,
-    /// task 1.1.5): accepted but unused unless larger than the rate default.
+    // ---- Legacy keys (accepted; mapped at load time by `map_legacy_keys`) ----
+    /// Old pause setting, superseded by `rate.interval_seconds` (spec §4):
+    /// accepted but unused unless larger than the effective rate, so it can
+    /// only make crawling more polite, never less.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub delay_seconds: Option<f64>,
     /// Old flat salary floor (v1/v2 configs): mapped to `salary.min` at load

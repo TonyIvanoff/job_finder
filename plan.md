@@ -41,6 +41,7 @@ previous phase's criteria are met (phases marked "parallel" are the exception).
 | D23 | Spike workspace | `spikes/` is a separate virtual workspace pinned to `tauri = "=2.11.6"` (the app's version). | `tauri = "2"` resolves to 2.13.0, whose callback signatures differ (setup/run arity); keep spikes on the app's exact version. |
 | D24 | Task granularity | Phases are split into small numbered tasks (e.g. `1.4.3`), each sized for one focused work session. Boxes are ticked per task; a phase ends when all its tasks are ticked and its acceptance criteria are met. | Requested 2026-12-06 so progress lands in small, reviewable pieces instead of whole phases. |
 | D25 | CI/CD location | **Local only.** Per-task gates (fmt, clippy, test) run on the dev machine; the GitHub Actions matrix (`ci.yml`) stays but is triggered manually (`workflow_dispatch`) — pushes no longer run CI. | Requested 2026-12-07. Cross-OS acceptance criteria (Phases 2/7/11) can still be verified by dispatching the workflow when needed. |
+| D26 | rustls crypto provider | reqwest 0.13 with `rustls-no-provider` (still `rustls-platform-verifier` = OS trust store) + rustls's **`ring`** provider, installed as the process default in `ReqwestFetcher::new`. | aws-lc-rs (reqwest's default) needs a C build (CMake/NASM on some Windows setups) and grows the bundle; `ring` builds everywhere. rustls 0.23.48 deprecates `ring` only for lacking post-quantum key exchange, irrelevant for scraping public job boards. Revisit when rustls 0.24 removes it. Decided 2026-12-07. |
 
 Open items to settle before the first public release (they don't block development):
 - [ ] Final product name and bundle identifier
@@ -602,9 +603,18 @@ All tests run against a temp DB.
       a paused runtime (`#[tokio::test(start_paused = true)]`), so sleeps finish instantly but overlap correctly across
       concurrent tasks (a hand-stepped fake would serialise parallel hosts' sleeps). The fake's wall clock moves with
       virtual time. New deps: `tokio` (time, sync; dev + macros, rt, test-util), `chrono`. 3 tests.
-- [ ] **3.2** `Fetcher` trait (`get(url) -> Response{status, headers, body}`) + a `reqwest` implementation: rustls +
+- [x] **3.2** `Fetcher` trait (`get(url) -> Response{status, headers, body}`) + a `reqwest` implementation: rustls +
       `rustls-platform-verifier` (OS trust store, which covers the spec's "TLS fallback"), gzip/brotli, 25 s
       timeout (robots 15 s), desktop UA, `Accept-Language: lt,en;q=0.8`, no cookies, redirects limited
+      → **Done:** `crates/jf-net/src/fetch.rs`: `pub trait Fetcher: Send + Sync { get(url, timeout) -> FetchFuture }`,
+      own `Response{status, headers (lowercase, repeats joined), body}` (+ `header()`, `is_success()`; every status is
+      a response — 429/503/999 handling is the limiter's job), `FetchError{BadUrl, Timeout, BodyTooLarge, Network}`
+      with `code()`s, and `ReqwestFetcher::new()` — reqwest 0.13 `rustls-no-provider` + platform verifier + `ring`
+      (D26), gzip/brotli/HTTP2, old `USER_AGENT`, `ACCEPT_LANGUAGE`, `PAGE_TIMEOUT` 25 s / `ROBOTS_TIMEOUT` 15 s,
+      `MAX_REDIRECTS` 5, no cookie store, body capped at `MAX_BODY_BYTES` 10 MB, charset from `Content-Type` via
+      `encoding_rs` (windows-1257 etc.; unknown → UTF-8, lossy). 6 tests against a one-shot 127.0.0.1 server
+      (headers out, status/headers/body back, 429 as a response, windows-1257, timeout, bad URL / refused, charset
+      parsing). Redirect pinning for custom portals is 3.8.
 - [ ] **3.3** Per-host limiter: host key with `www.` stripped; one in-flight request per host (async mutex);
       next-allowed instant = last + interval × (1 + rand·jitter); per-host intervals from config, default 4 s +
       fake-clock tests (interval + jitter bounds, serialisation per host and parallelism across hosts)

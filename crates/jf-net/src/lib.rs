@@ -9,3 +9,4 @@
 //! real sleeping.
 
 pub mod clock;
+pub mod fetch;

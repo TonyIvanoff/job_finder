@@ -205,6 +205,7 @@ recorded outcome (D17–D23). The CI matrix runs on first push (repo has no comm
 on macOS/Windows); and both macOS labels were retired (`macos-14` Nov 2026, `macos-13` Dec 2025). Fixed in
 `.github/workflows/ci.yml`: `npm ci` added to the `build` job; it installs the prebuilt `@tauri-apps/cli`
 via npm on every OS and runs `tauri build`; labels `macos-14`→`macos-15`, `macos-13`→`macos-26-intel`.
+Verified: run 47776605977 — all 8 jobs green, incl. the ubuntu AppImage/DEB bundling.
 
 ---
 

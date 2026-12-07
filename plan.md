@@ -346,8 +346,21 @@ Verified: run 47776605977 — all 8 jobs green, incl. the ubuntu AppImage/DEB bu
       empty slices (`""`, `,,`) never become items (old `if (w && …)` guard). 7 tests (every quote
       style, mixed input, straight-quote closers, unclosed swallowing, inner-quote quirk, raw
       preservation). jf-core now 54.
-- [ ] **1.3.2** Collapse spaces, case-insensitive dedupe, truncate to 60, cap at max; warnings `UNCLOSED_QUOTE`,
+- [x] **1.3.2** Collapse spaces, case-insensitive dedupe, truncate to 60, cap at max; warnings `UNCLOSED_QUOTE`,
       `OVER_MAX` + tests (mixed separators, unclosed quote, over-max)
+      → **Done:** `pub fn parse_queries(&str, max) -> ParsedQueries { items, total, warnings }` +
+      `QueryWarning { UnclosedQuote, OverMax }` with stable `code()`s (settings.rs pattern) in
+      `query.rs`. `collapse_spaces` (old `w.replace(/\s+/g," ").trim()` in one pass; `is_separator`
+      refactored onto a shared `is_whitespace_like`) — note bare words never contain whitespace (the
+      splitter breaks them at it), so collapsing only acts on quoted-phrase contents; whitespace-only
+      phrases drop. Dedupe key = the **full** collapsed item lowercased, first wins — so items
+      differing only after char 60 both survive and truncate to the same prefix (old push semantics).
+      Truncation is character-based (`MAX_ITEM_CHARS = 60`; spec says "chars", the old JS `slice(0,60)`
+      counted UTF-16 units — documented). `total` = pre-cap count; `OVER_MAX` iff `total > max`
+      (exactly max does not warn); warnings emitted in declaration order (old preview rendered the
+      unclosed note first). 7 tests (mixed separators + collapse/trim, dedupe incl. the >60-char key
+      subtlety, 60-char truncation with LT diacritics, cap + total + boundary, unclosed warning, both
+      warnings in order, stable codes). jf-core now 61.
 - [ ] **1.3.3** `display()`: multi-word items in quotes + test
 
 **1.4 Salary** (spec §6.3)

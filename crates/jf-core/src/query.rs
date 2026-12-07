@@ -1,13 +1,21 @@
 //! Query / skill input parser (spec §8.1, plan tasks 1.3.1–1.3.3).
 //!
 //! One parser feeds both `keywords` (max 25) and `profile.custom_skills`
-//! (max 60). Task 1.3.1 is the **splitting stage**: separators (whitespace,
-//! `,`, `;`) and quoted phrases. Space collapsing, case-insensitive dedupe,
-//! the 60-char truncation, the max cap and the `UNCLOSED_QUOTE` / `OVER_MAX`
-//! warnings come with task 1.3.2; the display form (multi-word items in
-//! quotes) with task 1.3.3.
+//! (max 60): [`split_items`] (task 1.3.1) splits the raw text into items,
+//! [`parse_queries`] (task 1.3.2) collapses spaces, dedupes case-insensitively,
+//! truncates each item to 60 chars, caps the list at the max and raises the
+//! preview warnings `UNCLOSED_QUOTE` / `OVER_MAX`. The display form
+//! (multi-word items in quotes) is task 1.3.3.
 //!
 //! Pure functions only — no I/O, no clock (CLAUDE.md "Code").
+
+use std::collections::HashSet;
+
+/// The maximum length of a single query/skill item, in **characters** (spec §8:
+/// keywords and custom skills are ≤60 chars each). The old app's
+/// `w.slice(0, 60)` counted UTF-16 code units; the spec says "chars", so
+/// truncation is character-based (documented in [`truncate_item`]).
+const MAX_ITEM_CHARS: usize = 60;
 
 /// The raw result of splitting the query/skill text (task 1.3.1).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -68,6 +76,81 @@ pub fn split_items(text: &str) -> SplitItems {
     SplitItems { items, unclosed_quote }
 }
 
+/// A preview warning (spec §8.1, task 1.3.2). The old preview rendered the
+/// unclosed-quote note before the over-max note; codes are stable so the UI
+/// translates them (CLAUDE.md "Errors").
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum QueryWarning {
+    /// A quoted phrase was never closed; the rest of the text became its item.
+    UnclosedQuote,
+    /// More unique items than `max`; the list was truncated to the cap.
+    OverMax,
+}
+
+impl QueryWarning {
+    /// The stable code sent to the UI alongside the items — the UI translates
+    /// the code, never the message (CLAUDE.md "Errors").
+    pub fn code(&self) -> &'static str {
+        match self {
+            Self::UnclosedQuote => "UNCLOSED_QUOTE",
+            Self::OverMax => "OVER_MAX",
+        }
+    }
+}
+
+/// The parsed query/skill list (task 1.3.2) — the old `parseKeywords` result
+/// `{list, total, max, unclosed}` minus the echo of `max` (the caller knows
+/// it), with the preview's two conditions turned into explicit
+/// [`QueryWarning`]s.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ParsedQueries {
+    /// Unique items after space collapse, case-insensitive dedupe and the
+    /// 60-char truncation, **capped at `max`** — in input order, first wins.
+    pub items: Vec<String>,
+    /// The number of unique items **before** the cap — drives [`QueryWarning::OverMax`]
+    /// (`total > max`), the old preview's condition.
+    pub total: usize,
+    /// Warnings in declaration order: [`QueryWarning::UnclosedQuote`] first,
+    /// then [`QueryWarning::OverMax`].
+    pub warnings: Vec<QueryWarning>,
+}
+
+/// Parse the query/skill text (spec §8.1, task 1.3.2): [`split_items`] plus
+/// the old push's post-processing — collapse whitespace runs to single spaces
+/// and trim, drop items that become empty, dedupe case-insensitively on the
+/// **full** collapsed item (first wins — so two items differing only after
+/// char 60 both survive and both truncate to the same prefix), truncate each
+/// item to [`MAX_ITEM_CHARS`] chars, cap the list at `max` — and the preview
+/// warnings `UNCLOSED_QUOTE` / `OVER_MAX`.
+pub fn parse_queries(text: &str, max: usize) -> ParsedQueries {
+    let split = split_items(text);
+    let mut items: Vec<String> = Vec::new();
+    let mut seen: HashSet<String> = HashSet::new();
+    for raw in &split.items {
+        let item = collapse_spaces(raw);
+        if item.is_empty() {
+            // A whitespace-only phrase (`"  "`) collapses to nothing.
+            continue;
+        }
+        if seen.insert(item.to_lowercase()) {
+            items.push(truncate_item(&item));
+        }
+    }
+    let total = items.len();
+    let mut warnings = Vec::new();
+    if split.unclosed_quote {
+        warnings.push(QueryWarning::UnclosedQuote);
+    }
+    if total > max {
+        warnings.push(QueryWarning::OverMax);
+    }
+    ParsedQueries {
+        items: items.into_iter().take(max).collect(),
+        total,
+        warnings,
+    }
+}
+
 /// The characters that close a phrase opened by `c`, or `None` when `c` does
 /// not open a phrase — the old ui.html `Q_OPEN` / `Q_CLOSE` tables:
 ///
@@ -92,13 +175,17 @@ fn quote_closers(c: char) -> Option<&'static [char]> {
     }
 }
 
-/// A separator: whitespace, `,` or `;` — the old app's `/[\s,;]/` class. JS's
-/// `\s` is Unicode White_Space plus U+FEFF (BOM); Rust's `is_whitespace`
-/// covers White_Space but not the BOM, so the BOM is added explicitly (and
-/// Rust also counts U+0085 NEL as whitespace, which JS does not — a harmless
-/// superset).
+/// Whitespace for the splitter and the collapser: Unicode White_Space plus
+/// U+FEFF (BOM) — JS's `\s`. Rust's `is_whitespace` covers White_Space but
+/// not the BOM, so the BOM is added explicitly (and Rust also counts U+0085
+/// NEL as whitespace, which JS does not — a harmless superset).
+fn is_whitespace_like(c: char) -> bool {
+    c.is_whitespace() || c == '\u{feff}'
+}
+
+/// A separator: whitespace or `,` / `;` — the old app's `/[\s,;]/` class.
 fn is_separator(c: char) -> bool {
-    c.is_whitespace() || c == '\u{feff}' || c == ',' || c == ';'
+    is_whitespace_like(c) || c == ',' || c == ';'
 }
 
 /// Append a non-empty slice as an item; empty slices (an empty `""`, an
@@ -109,6 +196,36 @@ fn push_item(items: &mut Vec<String>, chars: &[char]) {
         return;
     }
     items.push(chars.iter().collect());
+}
+
+/// Collapse runs of whitespace to single spaces and trim — the old push's
+/// `w.replace(/\s+/g, " ").trim()` in one pass. Leading whitespace never
+/// emits a space (`out` is still empty) and trailing whitespace never emits
+/// one (the loop ends inside the run), so the result is trimmed. "Whitespace"
+/// is [`is_whitespace_like`], matching the splitter's notion.
+fn collapse_spaces(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    let mut in_space = false;
+    for c in s.chars() {
+        if is_whitespace_like(c) {
+            in_space = true;
+            continue;
+        }
+        if in_space && !out.is_empty() {
+            out.push(' ');
+        }
+        in_space = false;
+        out.push(c);
+    }
+    out
+}
+
+/// Truncate an item to [`MAX_ITEM_CHARS`] **characters** (spec §8: "each
+/// ≤60 chars"). The old JS `slice(0, 60)` counted UTF-16 code units, so an
+/// astral character (emoji) counted twice there; the spec's "chars" wins and
+/// settings validation counts characters too, so truncation is character-based.
+fn truncate_item(s: &str) -> String {
+    s.chars().take(MAX_ITEM_CHARS).collect()
 }
 
 #[cfg(test)]
@@ -211,5 +328,98 @@ mod tests {
         assert!(split_items(",,;  ").items.is_empty());
         assert!(split_items("\"\" «»").items.is_empty());
         assert!(split_items("").items.is_empty());
+    }
+
+    /// Space collapse + trim inside items; whitespace-only phrases drop;
+    /// every separator kind mixes in one input (the plan's "mixed separators"
+    /// case). Bare words never contain whitespace (the splitter breaks them
+    /// at it), so collapsing only ever acts on quoted-phrase contents.
+    #[test]
+    fn collapses_spaces_trims_and_drops_empties() {
+        let r = parse_queries("  \"it   project\",  manager \t dev\nx;  y ", 25);
+        assert_eq!(r.items, ["it project", "manager", "dev", "x", "y"]);
+        assert_eq!(r.total, 5);
+        assert!(r.warnings.is_empty());
+        // A whitespace-only phrase collapses to nothing and drops.
+        assert!(parse_queries("\"  \", , ;", 25).items.is_empty());
+        // A phrase's internal runs collapse too.
+        assert_eq!(
+            parse_queries("\"it    project   manager\"", 25).items,
+            ["it project manager"]
+        );
+    }
+
+    /// Case-insensitive dedupe on the **collapsed** form; the first occurrence
+    /// wins. The dedupe key is the FULL item — items differing only after
+    /// char 60 both survive and truncate to the same prefix (old push
+    /// semantics, kept).
+    #[test]
+    fn dedupes_case_insensitively_first_wins() {
+        let r = parse_queries("rust, RUST, RuSt", 25);
+        assert_eq!(r.items, ["rust"]);
+        assert_eq!(r.total, 1);
+        // Dedupe happens on the collapsed form, not the raw slices: two
+        // spellings of one phrase collapse to the same key.
+        assert_eq!(
+            parse_queries("\"it  project\", \"IT   PROJECT\"", 25).items,
+            ["it project"]
+        );
+        let long_a = format!("{}A", "x".repeat(60));
+        let long_b = format!("{}B", "x".repeat(60));
+        let r = parse_queries(&format!("{long_a}, {long_b}"), 25);
+        assert_eq!(r.total, 2);
+        assert_eq!(r.items, ["x".repeat(60), "x".repeat(60)]);
+    }
+
+    /// Items truncate to 60 CHARACTERS (spec §8), not bytes or UTF-16 units:
+    /// Lithuanian diacritics count as one char each; exactly-60 items survive
+    /// untouched.
+    #[test]
+    fn truncates_items_to_60_characters() {
+        let r = parse_queries(&"ė".repeat(80), 25);
+        assert_eq!(r.items, ["ė".repeat(60)]);
+        assert_eq!(parse_queries(&"a".repeat(60), 25).items, ["a".repeat(60)]);
+    }
+
+    /// The cap: at most `max` items, in order; `total` counts BEFORE the cap;
+    /// `OVER_MAX` fires only when `total > max` — exactly max does not warn.
+    #[test]
+    fn caps_at_max_and_warns_when_over() {
+        let r = parse_queries("a b c d", 2);
+        assert_eq!(r.items, ["a", "b"]);
+        assert_eq!(r.total, 4);
+        assert_eq!(r.warnings, [QueryWarning::OverMax]);
+
+        let r = parse_queries("a b", 2);
+        assert_eq!(r.items, ["a", "b"]);
+        assert_eq!(r.total, 2);
+        assert!(r.warnings.is_empty());
+    }
+
+    /// An unclosed quote warns `UNCLOSED_QUOTE`; the swallowed rest still
+    /// parses as an item (task 1.3.1 behaviour).
+    #[test]
+    fn unclosed_quote_warns() {
+        let r = parse_queries("«it project manager", 25);
+        assert_eq!(r.items, ["it project manager"]);
+        assert_eq!(r.warnings, [QueryWarning::UnclosedQuote]);
+    }
+
+    /// Both warnings together, in declaration order (the old preview rendered
+    /// the unclosed note first): a mixed-separator input with an unclosed
+    /// quote and more items than the cap.
+    #[test]
+    fn both_warnings_in_order() {
+        let r = parse_queries("rust, dev; «qa engineer", 2);
+        assert_eq!(r.items, ["rust", "dev"]);
+        assert_eq!(r.total, 3);
+        assert_eq!(r.warnings, [QueryWarning::UnclosedQuote, QueryWarning::OverMax]);
+    }
+
+    /// The stable codes the UI translates (CLAUDE.md "Errors").
+    #[test]
+    fn warning_codes_are_stable() {
+        assert_eq!(QueryWarning::UnclosedQuote.code(), "UNCLOSED_QUOTE");
+        assert_eq!(QueryWarning::OverMax.code(), "OVER_MAX");
     }
 }

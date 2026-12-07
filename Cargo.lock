@@ -1902,6 +1902,14 @@ version = "0.1.0"
 [[package]]
 name = "jf-sources"
 version = "0.1.0"
+dependencies = [
+ "chrono",
+ "jf-net",
+ "regex",
+ "serde_json",
+ "tokio",
+ "url",
+]
 
 [[package]]
 name = "jf-store"

@@ -17,3 +17,5 @@ ui/.svelte-kit/
 coverage/
 
 # Generated TS bindings are committed (src-tauri ts-rs output), not ignored.
+# Raw captures from the dev-only capture tool (plan 4.0); anonymise before copying to fixtures/<site>/
+fixtures/raw/

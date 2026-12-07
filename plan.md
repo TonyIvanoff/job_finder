@@ -86,6 +86,7 @@ pieces instead of rebuilding them.
 - 4.0 Dev-only capture tool (`cargo run -p jf-sources --example capture -- <site>`, not shipped): through the
   real limiter + fetcher, one listing page (+ one detail page) per source → `fixtures/raw/` (gitignored). The
   user runs it once; we anonymise names/emails/phones and copy to `fixtures/<site>/`. No other traffic.
+  **Tool built** (`examples/capture.rs`, `all` / site keys, `--kw`, `--no-detail`); waiting for the user's run.
 - 4.1 `Job` type (id `<site>:<num>`, else first 12 hex of MD5 of key/URL), `Source` trait, URL canonicalisation,
   title from slug words, per-source status (found, requests, status, queued, last error ≤120 chars). Tests.
 - 4.2 Built-in sources per §3.1, each with a hand-written fixture + snapshot test: linkedin/linkedin_eu (step 10,

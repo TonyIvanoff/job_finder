@@ -17,6 +17,7 @@ pub mod job;
 pub mod location;
 pub mod overrides;
 pub mod query;
+pub mod rank;
 pub mod salary;
 pub mod settings;
 pub mod text;

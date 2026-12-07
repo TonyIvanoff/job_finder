@@ -477,8 +477,15 @@ Verified: run 47776605977 — all 8 jobs green, incl. the ubuntu AppImage/DEB bu
       (blank entries skipped). 1 test. jf-core now 112. **Sub-phase 1.6 complete.**
 
 **1.7 AHP + TOPSIS** (spec §6.5)
-- [ ] **1.7.1** `ahp_weights(matrix) -> (w, λmax, CI, CR)` using the geometric mean and the RI table for n=3…8 +
+- [x] **1.7.1** `ahp_weights(matrix) -> (w, λmax, CI, CR)` using the geometric mean and the RI table for n=3…8 +
       tests (weights sum to 1, CR < 0.10, default weights ≈ 57.1/28.6/14.3 %)
+      → **Done:** new `crates/jf-core/src/rank.rs` (registered in `lib.rs`): `pub fn ahp_weights<R: AsRef<[f64]>>(&[R])
+      -> Option<Ahp{weights, lambda_max, ci, cr}>` + `Ahp::is_consistent()` (CR < `CONSISTENT_CR` 0.10). Port of the
+      old `ahp_weights`: row geometric means normalised; λmax = mean of (M·w)ᵢ/wᵢ; CI = (λ−n)/(n−1) (0 for n=1);
+      CR = CI/RI with RI for n=1…8 (0 where RI is 0/unknown). Generic over row type, so the config's `[[f64;3];3]`
+      and a future n×n editor both fit. Deviation: empty / non-square / non-finite / ≤0 entries → `None` (old app
+      would crash or give NaN). 4 tests (default 57.1/28.6/14.3 % with λ=3, CI=CR=0; inconsistent matrix; n = 1, 2,
+      4, 9; invalid inputs). jf-core now 116.
 - [ ] **1.7.2** `topsis_abs(vec, w)` with ideal 1, anti-ideal 0, weighted Euclidean + bounds tests
 - [ ] **1.7.3** `evaluate(pool, cfg, seen, now)`: shown/drop_reason (`remote only for: …`, `salary out of range`,
       `salary not stated`, `below threshold`), is_new, recent (`new_window_hours`), sort by score desc, stats + test

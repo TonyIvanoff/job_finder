@@ -491,8 +491,26 @@ Verified: run 47776605977 — all 8 jobs green, incl. the ubuntu AppImage/DEB bu
       d⁻ = ‖w·x‖, score = d⁻/(d⁺+d⁻), 0.0 when both are 0; pairs by position (old `zip` truncation). 3 tests (spec §15
       bounds; midpoint 0.5, hand-computed case, weighting/monotonicity, zero weights; all-0.5 job = `min_score`
       under the default AHP weights). jf-core now 119.
-- [ ] **1.7.3** `evaluate(pool, cfg, seen, now)`: shown/drop_reason (`remote only for: …`, `salary out of range`,
+- [x] **1.7.3** `evaluate(pool, cfg, seen, now)`: shown/drop_reason (`remote only for: …`, `salary out of range`,
       `salary not stated`, `below threshold`), is_new, recent (`new_window_hours`), sort by score desc, stats + test
+      → **Done:** new `crates/jf-core/src/evaluate.rs` (registered in `lib.rs`): `pub fn evaluate<T: Ord + Clone>(&[PoolJob],
+      &Config, seen: &HashMap<String, T>, now: &T, window_start: &T) -> Evaluation<T>{jobs, shown, stats, ahp}` with
+      `PoolJob{id, region, geo, text: JobText, salary: Option<&RawSalary>}`, `EvaluatedJob{analysis, salary,
+      salary_score?, location_score?, score?, first_seen, is_new, recent, drop}`, `DropReason{RemoteOnlyFor(geo ≤60
+      chars), Salary(SalaryDrop), BelowThreshold}` (`text()` = old strings), `EvalStats{cut_geo, cut_salary,
+      cut_score, shown, new, recent}`. Old `evaluate` order kept: analysis for every job (one `FitAnalyzer`) → source
+      salary else `parse_salary(details + " " + title)` → monthly gross → salary filter → EU eligibility (strict drop
+      / 0.2) or LT location score → TOPSIS → thresholds; `shown` = indices sorted by score desc, stable (ties keep pool
+      order, like Python's `sort(reverse=True)`). Design: no clock in jf-core, so timestamps are a generic `Ord` type
+      and the caller passes `window_start = now − new_window_hours` (old ISO-string comparison works as-is); scores
+      a filter stopped short of are `None` (old: unset → 0 in the DB). Deviations: TOPSIS values follow
+      `cfg.criteria` order (identical for the default); an invalid `ahp_matrix` falls back to the default weights
+      4/7, 2/7, 1/7. 7 tests. jf-core now 126.
+
+**Phase 1 acceptance — met (2026-12-07):** spec §15 salary (1.4.1/1.4.3), AHP/TOPSIS (1.7.1/1.7.2), eligibility
+(1.5.1) and custom-skills (1.6.2/1.6.4) tests pass; jf-core deps are regex/serde/serde_json/thiserror/
+unicode-normalization only (the overrides store's `std::fs` is the documented exception); `cargo llvm-cov -p jf-core`
+= **99.5 % lines** (≥ 85 %).
 
 **Acceptance:** all spec §15 tests for salary, AHP/TOPSIS, eligibility and custom skills pass. `jf-core` has no
 I/O dependencies. Coverage of `jf-core` ≥ 85 % (cargo-llvm-cov).

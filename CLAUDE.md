@@ -82,6 +82,7 @@ when a command changes.
 cargo fmt --all                                       # format
 cargo clippy --workspace --all-targets -- -D warnings # lint (warnings are errors)
 cargo test --workspace                                # all offline tests
+cargo llvm-cov -p jf-core --summary-only              # coverage (needs cargo-llvm-cov + llvm-tools-preview)
 
 # frontend (from ui/)
 npm ci                                                # install deps (npm install also works)

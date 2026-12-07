@@ -224,8 +224,15 @@ Verified: run 47776605977 — all 8 jobs green, incl. the ubuntu AppImage/DEB bu
       `Default` impls are the single source of truth for every default; legacy `delay_seconds`/`min_salary` accepted.
       7 offline tests pass (round-trip, spec-table spot-checks, enum key strings, legacy keys, unknown keys,
       partial-override fill).
-- [ ] **1.1.2** `deep_merge(defaults: Value, overrides: Value)` with the REPLACE_WHOLE keys `skill_groups`,
+- [x] **1.1.2** `deep_merge(defaults: Value, overrides: Value)` with the REPLACE_WHOLE keys `skill_groups`,
       `title_red_flags`, `max_details_per_site` + tests
+      → **Done:** `crates/jf-core/src/config.rs` — `pub fn deep_merge(&Value, &Value) -> Value` mirroring the old
+      app's semantics: objects merge recursively except the `REPLACE_WHOLE` keys (checked at **every** depth, so
+      nested `profile.skill_groups`/`title_red_flags` are replaced too); arrays/scalars/type mismatches/unknown keys
+      take the override; defaults-only keys survive; `null` overrides = none; inputs unmutated. 5 offline tests pass
+      (nested merge, replace-whole at depth, arrays/scalars/mismatches, null/empty/non-object edges, and the
+      merge-over-`to_value(Config::default())` → typed-`Config` pipeline). `serde_json` promoted to a jf-core
+      dependency.
 - [ ] **1.1.3** Overrides store: load `config.json` (missing = no overrides), `set(path, value)`, `get(path)`, and
       write only on save, pretty UTF-8 + tests
 - [ ] **1.1.4** Settings whitelist + validation per spec §8: ui_lang ∈ {en,lt,ru}; regions non-empty ⊆ {lt,eu};

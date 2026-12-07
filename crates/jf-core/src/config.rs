@@ -21,6 +21,7 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
 /// Interface language; only these three are accepted (spec §8).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
@@ -510,6 +511,59 @@ impl Default for Config {
     }
 }
 
+// ---------------------------------------------------------------------------
+// Merging user overrides over the defaults (spec §8, task 1.1.2)
+// ---------------------------------------------------------------------------
+
+/// Dictionary keys whose override replaces the default map wholesale instead
+/// of merging recursively (spec §8; the old app's `REPLACE_WHOLE`). Checked at
+/// **every** depth, which is what replaces the nested `profile.skill_groups`
+/// and `profile.title_red_flags` maps as well.
+const REPLACE_WHOLE: &[&str] = &["skill_groups", "title_red_flags", "max_details_per_site"];
+
+/// Deep-merge `overrides` over `defaults` (both JSON values).
+///
+/// Mirrors the old app's `deep_merge` (spec §8: dictionary keys
+/// `skill_groups`, `title_red_flags`, `max_details_per_site` "replace the
+/// default instead of merging"):
+///
+/// - Two objects merge recursively, key by key — **except** for the
+///   [`REPLACE_WHOLE`] keys, whose override value replaces the default map
+///   entirely (setting one skill group does not keep the default groups).
+/// - Arrays and scalars always replace: a user `keywords` list *is* the list,
+///   not an addition to the default one.
+/// - Type mismatches and keys missing from `defaults` take the override value.
+/// - Keys only present in `defaults` survive.
+/// - `overrides` of `null` counts as "no overrides" (the old app treated
+///   `None` like `{}`); any other non-object wins wholesale.
+///
+/// Neither input is mutated.
+pub fn deep_merge(defaults: &Value, overrides: &Value) -> Value {
+    if overrides.is_null() {
+        return defaults.clone();
+    }
+    let (Value::Object(base), Value::Object(over)) = (defaults, overrides) else {
+        return overrides.clone();
+    };
+    let mut out = base.clone();
+    for (key, value) in over {
+        out.insert(
+            key.clone(),
+            match (base.get(key), value) {
+                (Some(base_child), over_child)
+                    if !REPLACE_WHOLE.contains(&key.as_str())
+                        && matches!(base_child, Value::Object(_))
+                        && matches!(over_child, Value::Object(_)) =>
+                {
+                    deep_merge(base_child, over_child)
+                }
+                _ => value.clone(),
+            },
+        );
+    }
+    Value::Object(out)
+}
+
 #[cfg(test)]
 mod tests {
     // Test panics are fine here; the workspace denies `unwrap`/`expect` in
@@ -683,5 +737,114 @@ mod tests {
         assert_eq!(cfg.salary.min, 0.0);
         assert_eq!(cfg.rate.per_host.get("example.com"), Some(&20.0));
         assert_eq!(cfg.rate.per_host.get("linkedin.com"), Some(&12.0));
+    }
+
+    #[test]
+    fn deep_merge_merges_nested_objects_and_keeps_default_keys() {
+        let defaults = json!({"a": {"b": 1, "c": 2}, "top": "x"});
+        let overrides = json!({"a": {"c": 3}});
+        let merged = deep_merge(&defaults, &overrides);
+        assert_eq!(
+            merged,
+            json!({"a": {"b": 1, "c": 3}, "top": "x"}),
+            "untouched nested keys and top-level keys must survive"
+        );
+    }
+
+    #[test]
+    fn deep_merge_replaces_whole_for_the_replace_keys() {
+        // Spec §8: skill_groups, title_red_flags, max_details_per_site replace
+        // the default maps instead of merging — and the check happens at every
+        // depth (the first two live under `profile` in the real config).
+        let defaults = json!({
+            "profile": {
+                "skill_groups": {"backend": ["rust"], "frontend": ["js"]},
+                "title_red_flags": {"sales": ["sales"]},
+                "custom_skills": ["excel"],
+            },
+            "max_details_per_site": {"linkedin": 12, "linkedin_eu": 12},
+        });
+        let overrides = json!({
+            "profile": {
+                "skill_groups": {"backend": ["go"]},
+                "title_red_flags": {"marketing": ["marketing"]},
+            },
+            "max_details_per_site": {"linkedin": 20},
+        });
+        let merged = deep_merge(&defaults, &overrides);
+        assert_eq!(merged["profile"]["skill_groups"], json!({"backend": ["go"]}));
+        assert_eq!(
+            merged["profile"]["title_red_flags"],
+            json!({"marketing": ["marketing"]})
+        );
+        assert_eq!(merged["max_details_per_site"], json!({"linkedin": 20}));
+        // Sibling keys inside the same parent still merge normally.
+        assert_eq!(merged["profile"]["custom_skills"], json!(["excel"]));
+    }
+
+    #[test]
+    fn deep_merge_replaces_arrays_scalars_and_type_mismatches() {
+        let defaults = json!({
+            "keywords": ["a", "b"],
+            "min_score": 0.5,
+            "salary": {"min": 0.0, "target": 3000.0},
+            "sites": ["cvbankas"],
+        });
+        let overrides = json!({
+            "keywords": ["z"],         // arrays replace, never append
+            "min_score": 0.7,          // scalars replace
+            "salary": 1500.0,          // scalar over object replaces
+            "sites": {"cvbankas": 1},  // object over array replaces
+        });
+        let merged = deep_merge(&defaults, &overrides);
+        assert_eq!(merged["keywords"], json!(["z"]));
+        assert_eq!(merged["min_score"], json!(0.7));
+        assert_eq!(merged["salary"], json!(1500.0));
+        assert_eq!(merged["sites"], json!({"cvbankas": 1}));
+    }
+
+    #[test]
+    fn deep_merge_handles_null_and_non_object_overrides() {
+        let defaults = json!({"a": 1});
+        // Null overrides count as "no overrides" (the old app: `over or {}`).
+        assert_eq!(deep_merge(&defaults, &Value::Null), defaults);
+        // Empty-object overrides leave the defaults untouched.
+        assert_eq!(deep_merge(&defaults, &json!({})), defaults);
+        // A non-object overrides wins wholesale; defaults need not be an object.
+        assert_eq!(deep_merge(&defaults, &json!([1, 2])), json!([1, 2]));
+        assert_eq!(deep_merge(&json!("scalar"), &json!({"a": 1})), json!({"a": 1}));
+        // Neither input is mutated.
+        assert_eq!(defaults, json!({"a": 1}));
+    }
+
+    #[test]
+    fn deep_merge_over_the_defaults_yields_a_typed_config() {
+        // The 1.1.1 + 1.1.2 (+ 1.1.3) pipeline: overrides merged over the
+        // default JSON, then deserialised into the typed Config.
+        let defaults_value = serde_json::to_value(Config::default()).expect("serialise");
+        let overrides = json!({
+            "rate": {"interval_seconds": 8.0, "per_host": {"cvbankas.lt": 20.0}},
+            "profile": {"title_red_flags": {"support": ["helpdesk"]}},
+            "min_fit": 0.6,
+        });
+        let merged = deep_merge(&defaults_value, &overrides);
+        let cfg: Config = serde_json::from_value(merged).expect("deserialise");
+        assert_eq!(cfg.rate.interval_seconds, 8.0);
+        // per_host is NOT a replace-whole key: default hosts survive and the
+        // user's host is added (spec §4 per-host pauses).
+        assert_eq!(cfg.rate.per_host.get("cvbankas.lt"), Some(&20.0));
+        assert_eq!(cfg.rate.per_host.get("linkedin.com"), Some(&12.0));
+        // title_red_flags IS: the default categories are gone, only the
+        // user's category remains.
+        assert_eq!(
+            cfg.profile.title_red_flags.get("support"),
+            Some(&vec!["helpdesk".to_string()])
+        );
+        assert!(!cfg.profile.title_red_flags.contains_key("sales"));
+        assert!(!cfg.profile.title_red_flags.contains_key("developer role (coding)"));
+        assert_eq!(cfg.min_fit, 0.6);
+        // Everything else keeps its default.
+        assert_eq!(cfg.max_details_per_site.get("linkedin"), Some(&12));
+        assert_eq!(cfg.ui_lang, UiLang::En);
     }
 }

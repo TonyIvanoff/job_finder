@@ -435,7 +435,13 @@ Verified: run 47776605977 — all 8 jobs green, incl. the ubuntu AppImage/DEB bu
       4 tests. jf-core now 93. **Sub-phase 1.5 complete.**
 
 **1.6 Fit analysis** (spec §6.2)
-- [ ] **1.6.1** Role scoring (1.0 / 0.6 / 0.3 / 0.2 / 0) + test
+- [x] **1.6.1** Role scoring (1.0 / 0.6 / 0.3 / 0.2 / 0) + test
+      → **Done:** new `crates/jf-core/src/fit.rs` (registered in `lib.rs`): `pub fn title_text(&JobText) -> String`
+      (old `analyze`'s `title` = `norm(title + " " + slug_words(url))`), `pub fn role_score(&str, &ProfileConfig) ->
+      f64` (target role 1.0 → role+domain word 0.6 → role word 0.3 → domain word 0.2 → 0) and the shared
+      `pub(crate) fn any_term(&[String], &str)`. Deliberate deviation: **blank list entries are skipped** —
+      `has_term("")` matches any text with a word char (old quirk), so a stray empty entry would hit every job (the
+      old app already filtered blank custom skills). 4 tests. jf-core now 97.
 - [ ] **1.6.2** Skill scoring: group coverage + custom coverage averaging, `matched{group→terms≤4}`, `missing`,
       `custom_hits` + test (custom skills raise fit and 4 custom hits are found — spec §15)
 - [ ] **1.6.3** Language (penalty patterns → 0 + flag, bonus → 1.0, else 0.5), seniority (1.0/0.4/0.6), red-flag

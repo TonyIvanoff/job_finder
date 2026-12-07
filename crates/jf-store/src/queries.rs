@@ -133,7 +133,107 @@ pub(crate) fn run_info(r: &Row<'_>) -> rusqlite::Result<RunInfo> {
     })
 }
 
+/// Runs listed in the summary (spec §11.4 Scans tab: last 30).
+pub const SUMMARY_RUNS: u32 = 30;
+
+/// Completed runs in the chart (spec §11.2: last 20).
+pub const CHART_RUNS: u32 = 20;
+
+/// All-time totals for the stats cards (spec §11.2).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Totals {
+    /// Jobs in the database.
+    pub jobs_total: i64,
+    /// Distinct jobs ever shown.
+    pub matched_total: i64,
+    /// Completed (`done`) scans.
+    pub runs_total: i64,
+}
+
+/// The data behind the header, stats cards and Scans/Sources tabs (old
+/// `api_summary`, minus app state).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Summary {
+    /// The last 30 runs of any status, newest first.
+    pub runs: Vec<RunInfo>,
+    /// The newest completed run.
+    pub latest_run: Option<i64>,
+    /// All-time totals.
+    pub totals: Totals,
+    /// Per-source status JSON of the newest completed run.
+    pub latest_sources_json: Option<String>,
+}
+
+/// One bar of the scans chart.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChartPoint {
+    /// Run id.
+    pub run_id: i64,
+    /// Start time (date label).
+    pub started: String,
+    /// Jobs shown in that run.
+    pub shown: i64,
+    /// Of those, new.
+    pub new: i64,
+}
+
 impl Store {
+    /// The summary for the window header and cards (task 2.7).
+    pub fn summary(&self) -> Result<Summary, StoreError> {
+        let mut stmt = self.conn.prepare(
+            "SELECT id, started, finished, regions, status, stats, sources FROM runs
+             ORDER BY id DESC LIMIT ?1",
+        )?;
+        let runs = stmt
+            .query_map([SUMMARY_RUNS], run_info)?
+            .collect::<Result<Vec<_>, _>>()?;
+        let latest_run = self.latest_done_run()?;
+        let latest_sources_json = match latest_run {
+            Some(id) => self.get_run(id)?.and_then(|r| r.sources_json),
+            None => None,
+        };
+        let totals = self.conn.query_row(
+            "SELECT (SELECT count(*) FROM jobs),
+                    (SELECT count(DISTINCT job_id) FROM results WHERE shown = 1),
+                    (SELECT count(*) FROM runs WHERE status = 'done')",
+            [],
+            |r| {
+                Ok(Totals {
+                    jobs_total: r.get(0)?,
+                    matched_total: r.get(1)?,
+                    runs_total: r.get(2)?,
+                })
+            },
+        )?;
+        Ok(Summary {
+            runs,
+            latest_run,
+            totals,
+            latest_sources_json,
+        })
+    }
+
+    /// The last 20 completed runs, oldest first, with shown/new counts taken
+    /// from their results (spec §11.2 chart).
+    pub fn chart(&self) -> Result<Vec<ChartPoint>, StoreError> {
+        let mut stmt = self.conn.prepare(
+            "SELECT id, started,
+                    (SELECT count(*) FROM results WHERE run_id = runs.id AND shown = 1),
+                    (SELECT count(*) FROM results WHERE run_id = runs.id AND shown = 1 AND is_new = 1)
+             FROM (SELECT id, started FROM runs WHERE status = 'done' ORDER BY id DESC LIMIT ?1) AS runs
+             ORDER BY id",
+        )?;
+        let points = stmt.query_map([CHART_RUNS], |r| {
+            Ok(ChartPoint {
+                run_id: r.get(0)?,
+                started: r.get::<_, Option<String>>(1)?.unwrap_or_default(),
+                shown: r.get(2)?,
+                new: r.get(3)?,
+            })
+        })?;
+        Ok(points.collect::<Result<_, _>>()?)
+    }
+
     /// The newest run with status `done`, if any (old `latest_run_id`).
     pub fn latest_done_run(&self) -> Result<Option<i64>, StoreError> {
         Ok(self
@@ -278,5 +378,91 @@ pub(crate) mod tests {
         assert_eq!(rows[0].job.first_seen, "2026-12-07T09:00:00");
         assert!(rows[0].result.shown && rows[0].result.is_new);
         assert!(store.run_results(run + 1).unwrap().is_empty());
+    }
+
+    /// Summary: last 30 runs newest first, totals, latest done run + sources;
+    /// the empty database gives zeros.
+    #[test]
+    fn summary_totals_and_runs() {
+        let (_dir, mut store) = store();
+        let empty = store.summary().unwrap();
+        assert!(empty.runs.is_empty());
+        assert_eq!(
+            (empty.latest_run, empty.totals, empty.latest_sources_json),
+            (None, Totals::default(), None)
+        );
+
+        add_jobs(&mut store, &["a:1", "a:2", "a:3"], "t0");
+        let r1 = add_run(
+            &mut store,
+            "t1",
+            RunStatus::Done,
+            &[("a:1", 0.9, true, true), ("a:2", 0.3, false, true)],
+        );
+        let r2 = add_run(
+            &mut store,
+            "t2",
+            RunStatus::Done,
+            &[("a:1", 0.9, true, false), ("a:3", 0.8, true, true)],
+        );
+        store
+            .finish_run(r2, "t2", RunStatus::Done, "{}", r#"{"cvbankas":{"found":2}}"#)
+            .unwrap();
+        add_run(&mut store, "t3", RunStatus::Interrupted, &[]);
+
+        let s = store.summary().unwrap();
+        let ids: Vec<i64> = s.runs.iter().map(|r| r.id).collect();
+        assert_eq!(ids, vec![r2 + 1, r2, r1]);
+        assert_eq!(s.latest_run, Some(r2));
+        assert_eq!(s.latest_sources_json.as_deref(), Some(r#"{"cvbankas":{"found":2}}"#));
+        assert_eq!(
+            s.totals,
+            Totals {
+                jobs_total: 3,
+                matched_total: 2,
+                runs_total: 2
+            }
+        );
+
+        // Only the last 30 runs are listed.
+        for i in 0..35 {
+            add_run(&mut store, &format!("x{i}"), RunStatus::Done, &[]);
+        }
+        let s = store.summary().unwrap();
+        assert_eq!(s.runs.len(), SUMMARY_RUNS as usize);
+        assert_eq!(s.totals.runs_total, 37);
+    }
+
+    /// Chart: last 20 done runs, oldest first, shown/new from results.
+    #[test]
+    fn chart_last_done_runs() {
+        let (_dir, mut store) = store();
+        assert!(store.chart().unwrap().is_empty());
+        add_jobs(&mut store, &["a:1", "a:2"], "t0");
+        let first = add_run(
+            &mut store,
+            "t1",
+            RunStatus::Done,
+            &[("a:1", 0.9, true, true), ("a:2", 0.8, true, false)],
+        );
+        add_run(&mut store, "t2", RunStatus::Interrupted, &[("a:1", 0.9, true, true)]);
+        let pts = store.chart().unwrap();
+        assert_eq!(
+            pts,
+            vec![ChartPoint {
+                run_id: first,
+                started: "t1".into(),
+                shown: 2,
+                new: 1
+            }]
+        );
+
+        for i in 0..25 {
+            add_run(&mut store, &format!("d{i:02}"), RunStatus::Done, &[]);
+        }
+        let pts = store.chart().unwrap();
+        assert_eq!(pts.len(), CHART_RUNS as usize);
+        assert_eq!(pts.first().map(|p| p.started.as_str()), Some("d05"));
+        assert_eq!(pts.last().map(|p| p.started.as_str()), Some("d24"));
     }
 }

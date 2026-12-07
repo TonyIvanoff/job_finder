@@ -566,8 +566,14 @@ I/O dependencies. Coverage of `jf-core` ≥ 85 % (cargo-llvm-cov).
       `run_results(run_id)` (shown rows joined with `jobs`, `ORDER BY is_new DESC, score DESC` — old `api_results`).
       Shared `pub(crate)` row readers `result_with_job` / `run_info` + test helpers (`store`, `add_jobs`, `add_run`)
       for 2.7–2.8. 2 tests. jf-store 16 tests.
-- [ ] **2.7** Queries: summary (last 30 runs, totals: distinct jobs ever shown, jobs in DB, scans total) and chart
+- [x] **2.7** Queries: summary (last 30 runs, totals: distinct jobs ever shown, jobs in DB, scans total) and chart
       (last 20 done) + tests
+      → **Done:** in `queries.rs`: `Store::summary() -> Summary{runs (last `SUMMARY_RUNS` 30, any status, newest first),
+      latest_run, totals: Totals{jobs_total, matched_total (distinct jobs ever shown), runs_total (done)},
+      latest_sources_json}` (old `api_summary` minus app state / empty-profile, which belong to the app layer) and
+      `Store::chart() -> Vec<ChartPoint{run_id, started, shown, new}>` (last `CHART_RUNS` 20 done runs, oldest first;
+      shown/new counted from `results`, so no stats-JSON parsing in the store). Counts are `i64` (SQLite's integer
+      type). 2 tests. jf-store 18 tests.
 - [ ] **2.8** Queries: full history (every job ever shown, latest shown result, count of runs matched, present in
       last run); known ids + `first_seen`; cached descriptions; jobs of a run (for rescore) + tests
       (history aggregation)

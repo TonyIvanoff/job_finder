@@ -103,13 +103,14 @@ jobs:
           cache: npm
           cache-dependency-path: ui/package-lock.json
 
-      - name: Install Tauri CLI deps (Linux bundling)
-        if: matrix.os == 'ubuntu-22.04'
-        run: cargo install tauri-cli --version "^2" --locked
-
       - name: npm ci
         working-directory: ui
         run: npm ci
 
-      - name: cargo tauri build
-        run: cargo tauri build
+      # Prebuilt per-platform binary; `cargo tauri` would need a full
+      # `cargo install tauri-cli` compile on every OS (~10 min each).
+      - name: Install Tauri CLI
+        run: npm install -g '@tauri-apps/cli@^2'
+
+      - name: tauri build
+        run: tauri build

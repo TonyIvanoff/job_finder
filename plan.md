@@ -200,10 +200,11 @@ macOS). CI is green. Each spike has a recorded outcome.
 → **Met locally:** `cargo tauri build` produced a working `JobFinder.app` + DMG; all gates green (fmt, clippy
 `-D warnings`, `cargo test --workspace`, `npm run check`, `npm test`, eslint, prettier); every spike has a
 recorded outcome (D17–D23). The CI matrix runs on first push (repo has no commits yet).
-→ **CI fix (2026-12-07):** the first push ran red — the `build` job never ran `npm ci` (so `npm run build` →
-exit 127) and both macOS labels were retired (`macos-14` Nov 2026, `macos-13` Dec 2025). Fixed in
-`.github/workflows/ci.yml`: `npm ci` added to the `build` job; labels `macos-14`→`macos-15`,
-`macos-13`→`macos-26-intel`.
+→ **CI fix (2026-12-07):** the first push ran red for three reasons: the `build` job never ran `npm ci`
+(so `npm run build` → exit 127); `cargo tauri` existed only on the ubuntu job (`no such command: tauri`
+on macOS/Windows); and both macOS labels were retired (`macos-14` Nov 2026, `macos-13` Dec 2025). Fixed in
+`.github/workflows/ci.yml`: `npm ci` added to the `build` job; it installs the prebuilt `@tauri-apps/cli`
+via npm on every OS and runs `tauri build`; labels `macos-14`→`macos-15`, `macos-13`→`macos-26-intel`.
 
 ---
 

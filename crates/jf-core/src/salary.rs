@@ -1,4 +1,5 @@
-//! Salary text parsing (spec §6.3, plan task 1.4.1).
+//! Salary parsing (spec §6.3): from free text (plan task 1.4.1) and from
+//! job-board API fields (task 1.4.2).
 //!
 //! Pure functions only — no I/O, no clock — so salary parsing behaves
 //! identically on every OS. Regexes are compiled once and cached in `LazyLock`
@@ -6,6 +7,7 @@
 
 use crate::text::norm;
 use regex::Regex;
+use serde_json::Value;
 use std::sync::LazyLock;
 
 // ---- patterns (constant strings, compiled once below) -----------------------
@@ -131,6 +133,77 @@ pub fn parse_salary(text: &str) -> Option<RawSalary> {
         period,
         currency: None,
     })
+}
+
+// ---- API salaries -----------------------------------------------------------
+
+/// A "monthly" amount above this is really yearly (spec §6.3: "period guessed
+/// as year if > 15 000").
+const YEARLY_GUESS_ABOVE: f64 = 15_000.0;
+
+/// Currency assumed when an API gives none (spec §6.3: "default USD").
+const DEFAULT_API_CURRENCY: &str = "USD";
+
+/// Read a salary amount from an API JSON field (the old app's `_num`).
+///
+/// Numbers are taken as-is; strings have `,` removed (`"50,000"`) and are
+/// parsed as decimals. Only finite values above zero count — zero, negatives,
+/// `null`, booleans, unparseable strings, NaN and infinity all give `None`.
+pub fn api_number(v: &Value) -> Option<f64> {
+    let n = match v {
+        Value::Number(n) => n.as_f64(),
+        Value::String(s) => s.replace(',', "").trim().parse::<f64>().ok(),
+        _ => None,
+    }?;
+    (n.is_finite() && n > 0.0).then_some(n)
+}
+
+/// Build a salary from API fields (spec §6.3, task 1.4.2; the old app's
+/// `mk_sal`).
+///
+/// `min`/`max` are raw JSON values read with [`api_number`]. A missing bound
+/// copies the other one; both missing → `None`. Period: contains "hour" →
+/// hour, contains "month" → month, any other non-empty text → year; no period
+/// → year if the low bound is above 15 000, else month. Currency defaults to
+/// USD when absent or empty. API salaries are always gross (`net: false`).
+/// Amounts are truncated to whole units.
+pub fn from_api(min: &Value, max: &Value, period: Option<&str>, currency: Option<&str>) -> Option<RawSalary> {
+    let (lo, hi) = match (api_number(min), api_number(max)) {
+        (None, None) => return None,
+        (lo, hi) => (lo.or(hi)?, hi.or(lo)?),
+    };
+
+    let p = period.unwrap_or("").to_lowercase();
+    let period = if p.contains("hour") {
+        SalaryPeriod::Hour
+    } else if p.contains("month") {
+        SalaryPeriod::Month
+    } else if !p.is_empty() || lo > YEARLY_GUESS_ABOVE {
+        SalaryPeriod::Year
+    } else {
+        SalaryPeriod::Month
+    };
+
+    let currency = match currency {
+        Some(c) if !c.is_empty() => c,
+        _ => DEFAULT_API_CURRENCY,
+    };
+
+    Some(RawSalary {
+        lo: to_whole(lo),
+        hi: to_whole(hi),
+        net: false,
+        period,
+        currency: Some(currency.to_string()),
+    })
+}
+
+/// Truncate a positive finite amount to whole units, saturating at `u32::MAX`
+/// (the old `int(x)`; absurd amounts are rejected later by the 300–60 000
+/// monthly range check).
+#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+fn to_whole(x: f64) -> u32 {
+    x as u32
 }
 
 /// Remove whitespace and parse as u32 (the old code's `int(re.sub(r"\s", "", …))`).
@@ -316,5 +389,87 @@ mod tests {
         // "4,000,000" → THOUSANDS → "4000,000"; SAL_SUF matches "000 EUR".
         let sal = parse_salary("4,000,000 EUR").expect("salary");
         assert_eq!(sal.lo, 0);
+    }
+
+    use serde_json::json;
+
+    /// `api_number`: numbers and numeric strings (commas removed); zero,
+    /// negatives, null, bools, garbage and non-finite values give `None`.
+    #[test]
+    fn api_number_reads_positive_amounts() {
+        assert_eq!(api_number(&json!(5000)), Some(5000.0));
+        assert_eq!(api_number(&json!(4500.75)), Some(4500.75));
+        assert_eq!(api_number(&json!("50,000")), Some(50_000.0));
+        assert_eq!(api_number(&json!(" 1200.5 ")), Some(1200.5));
+        for v in [
+            json!(0),
+            json!(-100),
+            json!("0"),
+            json!(null),
+            json!(true),
+            json!(""),
+            json!("competitive"),
+            json!("NaN"),
+            json!("inf"),
+            json!([1000]),
+        ] {
+            assert_eq!(api_number(&v), None, "{v}");
+        }
+    }
+
+    /// `from_api`: bounds, defaults, period rules and currency (spec §6.3).
+    #[test]
+    fn from_api_bounds_period_and_currency() {
+        // Both bounds, explicit period and currency.
+        let s = from_api(&json!(3000), &json!(4000), Some("Monthly"), Some("EUR")).expect("salary");
+        assert_eq!(
+            s,
+            RawSalary {
+                lo: 3000,
+                hi: 4000,
+                net: false,
+                period: SalaryPeriod::Month,
+                currency: Some("EUR".into()),
+            }
+        );
+
+        // Currency defaults to USD (absent or empty).
+        let s = from_api(&json!(3000), &json!(4000), None, None).expect("salary");
+        assert_eq!(s.currency.as_deref(), Some("USD"));
+        let s = from_api(&json!(3000), &json!(4000), None, Some("")).expect("salary");
+        assert_eq!(s.currency.as_deref(), Some("USD"));
+
+        // A missing bound copies the other; both missing → None.
+        let s = from_api(&json!(null), &json!(5000), None, None).expect("salary");
+        assert_eq!((s.lo, s.hi), (5000, 5000));
+        let s = from_api(&json!("4,200"), &json!(0), None, None).expect("salary");
+        assert_eq!((s.lo, s.hi), (4200, 4200));
+        assert!(from_api(&json!(null), &json!(null), Some("year"), Some("EUR")).is_none());
+        assert!(from_api(&json!(0), &json!("n/a"), None, None).is_none());
+
+        // No period: year only when lo > 15 000 (exactly 15 000 stays month).
+        let year = from_api(&json!(60_000), &json!(80_000), None, None).expect("salary");
+        assert_eq!(year.period, SalaryPeriod::Year);
+        let edge = from_api(&json!(15_000), &json!(90_000), None, None).expect("salary");
+        assert_eq!(edge.period, SalaryPeriod::Month);
+        let empty = from_api(&json!(20_000), &json!(0), Some(""), None).expect("salary");
+        assert_eq!(empty.period, SalaryPeriod::Year);
+
+        // Explicit periods: "hour" beats "month"; any other text means year,
+        // even for small amounts.
+        let p = |period| {
+            from_api(&json!(50), &json!(60), Some(period), None)
+                .expect("salary")
+                .period
+        };
+        assert_eq!(p("per HOUR"), SalaryPeriod::Hour);
+        assert_eq!(p("hourly or monthly"), SalaryPeriod::Hour);
+        assert_eq!(p("month"), SalaryPeriod::Month);
+        assert_eq!(p("annual"), SalaryPeriod::Year);
+        assert_eq!(p("week"), SalaryPeriod::Year);
+
+        // Amounts are truncated to whole units.
+        let s = from_api(&json!(25.9), &json!(30.5), Some("hour"), None).expect("salary");
+        assert_eq!((s.lo, s.hi), (25, 30));
     }
 }

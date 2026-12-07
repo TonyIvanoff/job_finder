@@ -388,7 +388,14 @@ Verified: run 47776605977 — all 8 jobs green, incl. the ubuntu AppImage/DEB bu
       period, `,`/`.`/space thousands, dropped decimals incl. the "4,00"→None degenerate case, en dash, case-
       insensitive `eur`, empty input, currency=None, and the "4,000,000"→"4000,000"→SAL_SUF-matches-"000"→lo=0 quirk).
       jf-core now 74.
-- [ ] **1.4.2** `from_api(min,max,period,currency)`: default USD, year if >15 000 + test
+- [x] **1.4.2** `from_api(min,max,period,currency)`: default USD, year if >15 000 + test
+      → **Done:** `pub fn from_api(&Value, &Value, Option<&str>, Option<&str>) -> Option<RawSalary>` + `pub fn
+      api_number(&Value) -> Option<f64>` in `crates/jf-core/src/salary.rs`. Port of the old `mk_sal` + `_num`: bounds
+      are raw JSON values (numbers, or strings with `,` removed); only finite values > 0 count (NaN/inf rejected — the
+      old `int(inf)` would crash). A missing bound copies the other, both missing → `None`. Period: lowercased text
+      containing "hour" → hour, "month" → month, other non-empty → year; none → year iff `lo > 15 000`. Currency
+      absent/empty → `USD`; always `net: false`; amounts truncated to whole units (saturating `u32`). 2 tests.
+      jf-core now 76.
 - [ ] **1.4.3** `to_monthly_gross(raw, cfg) -> Option<(lo,hi,net)>`: FX table (unknown → None), year ÷12, hour ×168,
       "monthly" >15 000 treated as yearly, net × net_to_gross, accept 300–60 000 + tests
 - [ ] **1.4.4** `salary_filter`, `salary_score` (incl. `include_unknown` / `unknown_score`) + tests: every case in

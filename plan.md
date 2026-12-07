@@ -68,12 +68,12 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   (Limiter/Permit, RateLimits, host_key, Jitter: pause counted from the previous request's end).
   `retry` (PoliteClient: limiter + back-off 30/90 s or Retry-After, → `PoliteError::Cooldown{until}`).
   `cooldown` (CooldownStore: `cooldown.json`, prune, subdomains, atomic save; PoliteClient skips cooled hosts →
-  `Paused`/PAUSED_UNTIL and records give-ups).
+  `Paused`/PAUSED_UNTIL and records give-ups), `events` (NetEvent → log lines, NetLog sink), `clamp`
+  (clamp_rate: rate settings never less polite than defaults, legacy delay only slows, warnings).
 
 ## Open tasks
 
 ### P3 jf-net (§4)
-- 3.6 Log lines (`⏸ host: HTTP 429, waiting 30 s…`); clamp rate settings below defaults up (warn). Test.
 - 3.7 `robots_allowed(url)` for `*`; missing robots.txt = allowed. Tests.
 - 3.8 `check_portal_url`: http/https only; reject localhost, `*.local`, private/loopback/link-local/ULA v4+v6,
   also after DNS (any address); re-check per fetch; redirects only to public hosts. Tests.

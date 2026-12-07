@@ -8,8 +8,10 @@
 //! Time comes in through a `Clock` trait so the limiter is testable without
 //! real sleeping.
 
+pub mod clamp;
 pub mod clock;
 pub mod cooldown;
+pub mod events;
 pub mod fetch;
 pub mod limiter;
 pub mod retry;

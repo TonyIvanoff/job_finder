@@ -18,6 +18,7 @@
 
 use crate::clock::Clock;
 use crate::cooldown::CooldownStore;
+use crate::events::{NetEvent, NetLog, no_log};
 use crate::fetch::{FetchError, Fetcher, PAGE_TIMEOUT, Response};
 use crate::limiter::{Limiter, url_host_key};
 use chrono::{DateTime, Utc};
@@ -154,6 +155,8 @@ pub struct PoliteClient {
     policy: RetryPolicy,
     /// Persisted cooldowns, if attached.
     cooldowns: Option<Arc<CooldownStore>>,
+    /// Where back-off, cooldown and skip events go.
+    log: NetLog,
 }
 
 impl std::fmt::Debug for PoliteClient {
@@ -173,7 +176,14 @@ impl PoliteClient {
             clock,
             policy,
             cooldowns: None,
+            log: no_log(),
         }
+    }
+
+    /// Send back-off, cooldown and skip events to `log`.
+    pub fn with_log(mut self, log: NetLog) -> Self {
+        self.log = log;
+        self
     }
 
     /// Attach a cooldown store: cooled hosts are skipped, give-ups recorded.
@@ -194,10 +204,16 @@ impl PoliteClient {
             .as_ref()
             .and_then(|c| c.paused_until(host, self.clock.wall()));
         match until {
-            Some(until) => Err(PoliteError::Paused {
-                host: host.to_string(),
-                until,
-            }),
+            Some(until) => {
+                (self.log)(NetEvent::Skipped {
+                    host: host.to_string(),
+                    until,
+                });
+                Err(PoliteError::Paused {
+                    host: host.to_string(),
+                    until,
+                })
+            }
             None => Ok(()),
         }
     }
@@ -230,6 +246,11 @@ impl PoliteClient {
                     // Best effort: the scan saves the store again at its end.
                     let _ = store.save();
                 }
+                (self.log)(NetEvent::Cooldown {
+                    host: host.clone(),
+                    status: resp.status,
+                    until,
+                });
                 return Err(PoliteError::Cooldown {
                     host,
                     status: resp.status,
@@ -237,6 +258,11 @@ impl PoliteClient {
                 });
             }
             let wait = retry_after.unwrap_or_else(|| default_backoff(retry));
+            (self.log)(NetEvent::BackOff {
+                host: host.clone(),
+                status: resp.status,
+                wait,
+            });
             self.clock.sleep(wait).await;
             retry += 1;
         }
@@ -469,6 +495,29 @@ mod tests {
         clock.sleep(Duration::from_secs(600)).await;
         assert_eq!(c.get("https://cvbankas.lt/x").await.unwrap().status, 200);
         assert_eq!(s.calls.lock().unwrap().len(), 1);
+    }
+
+    /// Back-offs, the cooldown and a skip are logged in order.
+    #[tokio::test(start_paused = true)]
+    async fn events_logged() {
+        let (c, _, _) = client(vec![resp(429, None)]);
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let sink = seen.clone();
+        let utc = chrono::FixedOffset::east_opt(0).unwrap();
+        let c = c
+            .with_cooldowns(Arc::new(CooldownStore::empty("/nonexistent-dir-jf/c.json")))
+            .with_log(Arc::new(move |e: NetEvent| sink.lock().unwrap().push(e.line(utc))));
+        c.get("https://remoteok.com/api").await.unwrap_err();
+        c.get("https://remoteok.com/api").await.unwrap_err();
+        assert_eq!(
+            *seen.lock().unwrap(),
+            [
+                "⏸ remoteok.com: HTTP 429, waiting 30 s…",
+                "⏸ remoteok.com: HTTP 429, waiting 90 s…",
+                "⏸ remoteok.com: HTTP 429, paused until 07.12 15:02",
+                "⏸ remoteok.com: paused until 07.12 15:02, skipped",
+            ]
+        );
     }
 
     /// During a back-off the host stays held: a second request to the same

@@ -8,12 +8,12 @@ Region `lt` = Lithuania (any work format). Region `eu` = remote, open to EU/Lith
 |---|---|---|---|---|
 | `linkedin` | LinkedIn (public guest search, no login) | lt | HTML | `https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords={kw}&location={loc}&f_TPR=r604800&start={offset}`, step 10; detail page `…/jobs-guest/jobs/api/jobPosting/{num}` |
 | `cvbankas` | cvbankas.lt | lt | HTML | `https://www.cvbankas.lt/?keyw={kw}&page={page}`; link `^https?://(www.)?cvbankas.lt/<slug>/(\d+-\d+)/?$` |
-| `cvonline` | cvonline.lt | lt | HTML | `https://www.cvonline.lt/lt/search?keywords%5B0%5D={kw}&offset={offset}`, step 20; link `/vacancy/(\d+)/(company-slug)/` (company taken from the slug) |
+| `cvonline` | cvonline.lt | lt | HTML | `https://www.cvonline.lt/lt/search?keywords%5B0%5D={kw}&offset={offset}`, step 20; jobs from the page's `__NEXT_DATA__` JSON (`props.pageProps.searchResults.vacancies[]`: `id`, `positionTitle`, `employerName`, `salaryFrom`/`salaryTo`, `publishDate`, `remoteWork`); detail `https://www.cvonline.lt/lt/vacancy/{id}` |
 | `cvmarket` | cvmarket.lt | lt | HTML | `https://www.cvmarket.lt/joboffers.php?keyword={kw}&start={offset}`, step 25; link `<slug>-(\d{6,})` |
 | `cvlt` | cv.lt | lt | HTML | `https://www.cv.lt/jobs?keyword={kw}&start={offset}`, step 25; link `<slug>-(\d{7,})` |
 | `linkedin_eu` | LinkedIn, location "European Union" + Remote filter (`f_WT=2`) | eu | HTML | as `linkedin` |
 | `jobicy` | Jobicy | eu | JSON API, per keyword | `https://jobicy.com/api/v2/remote-jobs?count=50&geo=europe&tag={kw}` |
-| `himalayas` | Himalayas | eu | JSON API, per keyword | `https://himalayas.app/jobs/api/search?q={kw}`; geo from `locationRestrictions` or "Worldwide (UTC±…)" from timezone restrictions |
+| `himalayas` | Himalayas | eu | JSON API, per keyword | `https://himalayas.app/jobs/api/search?q={kw}`; geo from `locationRestrictions` or "Worldwide (UTC±…)" from timezone restrictions; description comes with the API (job pages are bot-protected, never fetched) |
 | `remoteok` | Remote OK | eu | JSON feed, once | `https://remoteok.com/api`; salary min/max are USD/year |
 | `wwr` | We Work Remotely | eu | RSS, once per feed | feeds from config (`wwr_feeds`, default: management-and-finance, customer-support, product); title "Company: Title" split |
 

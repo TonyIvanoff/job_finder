@@ -56,7 +56,9 @@ const SITES: &[Site] = &[
         key: "cvonline",
         listing: "https://www.cvonline.lt/lt/search?keywords%5B0%5D={kw}&offset=0",
         ext: "html",
-        detail: r"^https?://(www\.)?cvonline\.lt/.*/vacancy/\d+/[^/?#]+",
+        // A Next.js page: jobs are in `__NEXT_DATA__`, not in links; the detail
+        // URL is built from the first vacancy id (see `pick_detail`).
+        detail: "next-data",
     },
     Site {
         key: "cvmarket",
@@ -68,7 +70,7 @@ const SITES: &[Site] = &[
         key: "cvlt",
         listing: "https://www.cv.lt/jobs?keyword={kw}&start=0",
         ext: "html",
-        detail: r"^https?://(www\.)?cv\.lt/[^?#]*-\d{7,}",
+        detail: r"^https?://(www\.)?cv\.lt/[a-z0-9-]+-\d{7,}/?$",
     },
     Site {
         key: "linkedin_eu",
@@ -87,7 +89,9 @@ const SITES: &[Site] = &[
         key: "himalayas",
         listing: "https://himalayas.app/jobs/api/search?q={kw}",
         ext: "json",
-        detail: r"^https?://(www\.)?himalayas\.app/companies/[^/]+/jobs/[^?#]+",
+        // The API carries the full description; job pages sit behind a bot
+        // check (HTTP 403), so none is fetched.
+        detail: "",
     },
     Site {
         key: "remoteok",
@@ -185,6 +189,10 @@ fn pick_detail(site: &Site, body: &str, listing: &str) -> Option<String> {
     if site.detail.is_empty() {
         return None;
     }
+    if site.key == "cvonline" {
+        let id = next_data_vacancy_id(body)?;
+        return Some(format!("https://www.cvonline.lt/lt/vacancy/{id}"));
+    }
     let re = Regex::new(site.detail).ok()?;
     let found = candidate_urls(body, listing)
         .into_iter()
@@ -195,6 +203,16 @@ fn pick_detail(site: &Site, body: &str, listing: &str) -> Option<String> {
         return Some(format!("https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/{num}"));
     }
     Some(found)
+}
+
+/// The first vacancy id in a cvonline page's `__NEXT_DATA__`
+/// (`props.pageProps.searchResults.vacancies[0].id`).
+fn next_data_vacancy_id(body: &str) -> Option<u64> {
+    let start = body.find("<script id=\"__NEXT_DATA__\"")?;
+    let json_start = start + body[start..].find('>')? + 1;
+    let json_end = json_start + body[json_start..].find("</script>")?;
+    let data: serde_json::Value = serde_json::from_str(&body[json_start..json_end]).ok()?;
+    data.pointer("/props/pageProps/searchResults/vacancies/0/id")?.as_u64()
 }
 
 /// One saved response for `meta.json`.
@@ -411,6 +429,21 @@ mod tests {
         );
         assert_eq!(
             pick_detail(&site("cvlt"), "<a href='/about'>a</a>", "https://www.cv.lt/jobs"),
+            None
+        );
+        let cvlt = r#"<img src="/job_logos/thmb-160-160-2312234-7d9db0e8.png"><a href="/media-project-manager-vilnius-uab-428808953">"#;
+        assert_eq!(
+            pick_detail(&site("cvlt"), cvlt, "https://www.cv.lt/jobs").as_deref(),
+            Some("https://www.cv.lt/media-project-manager-vilnius-uab-428808953")
+        );
+        let next = r#"<script id="__NEXT_DATA__" type="application/json">{"props":{"pageProps":{"searchResults":{"vacancies":[{"id":1685784,"positionTitle":"PM"}]}}}}</script>"#;
+        assert_eq!(
+            pick_detail(&site("cvonline"), next, "https://www.cvonline.lt/lt/search").as_deref(),
+            Some("https://www.cvonline.lt/lt/vacancy/1685784")
+        );
+        assert_eq!(next_data_vacancy_id("<html></html>"), None);
+        assert_eq!(
+            pick_detail(&site("himalayas"), json, "https://himalayas.app/jobs/api"),
             None
         );
     }

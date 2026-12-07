@@ -28,6 +28,8 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
 - D30 Thin Mac slice first (M1–M4 after P3): one LT + one EU source end to end in a bare window, then breadth.
 - D31 Fixtures come from real pages captured once by the user with a dev-only tool (4.0), then anonymised.
 - D32 i18n strings are added with each UI piece; the key-parity test exists from M4 on.
+- D33 Captures (2026-12-08) showed cvonline is now a Next.js page (jobs in `__NEXT_DATA__`, detail
+  `/lt/vacancy/{id}`) and Himalayas job pages are bot-protected (API has the description); §3.1 updated.
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -86,7 +88,7 @@ pieces instead of rebuilding them.
 - 4.0 Dev-only capture tool (`cargo run -p jf-sources --example capture -- <site>`, not shipped): through the
   real limiter + fetcher, one listing page (+ one detail page) per source → `fixtures/raw/` (gitignored). The
   user runs it once; we anonymise names/emails/phones and copy to `fixtures/<site>/`. No other traffic.
-  **Tool built** (`examples/capture.rs`, `all` / site keys, `--kw`, `--no-detail`); waiting for the user's run.
+  **Captured 2026-12-08** (all 10 sources, keyword "manager"); remaining: anonymise → `fixtures/<site>/`.
 - 4.1 `Job` type (id `<site>:<num>`, else first 12 hex of MD5 of key/URL), `Source` trait, URL canonicalisation,
   title from slug words, per-source status (found, requests, status, queued, last error ≤120 chars). Tests.
 - 4.2 Built-in sources per §3.1, each with a hand-written fixture + snapshot test: linkedin/linkedin_eu (step 10,

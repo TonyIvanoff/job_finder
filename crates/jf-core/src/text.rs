@@ -4,6 +4,7 @@
 //! Pure functions only — no I/O, no clock — so matching behaves identically on
 //! every OS (CLAUDE.md "Code").
 
+use regex::Regex;
 use unicode_normalization::{UnicodeNormalization, char::canonical_combining_class};
 
 /// Normalise text for matching (spec §6.1, task 1.2.1): Unicode **NFKD**
@@ -145,6 +146,14 @@ fn url_path(url: &str) -> &str {
     };
     let cut = path_src.find(['?', '#']).unwrap_or(path_src.len());
     &path_src[..cut]
+}
+
+/// Compile one of the crate's constant regex patterns (cached by callers in
+/// `LazyLock` statics). The patterns are compile-time constants, so a failure
+/// is a bug in this crate, not a runtime condition.
+#[allow(clippy::expect_used)]
+pub(crate) fn compile(pattern: &str) -> Regex {
+    Regex::new(pattern).expect("jf-core regex patterns are constant and valid")
 }
 
 #[cfg(test)]

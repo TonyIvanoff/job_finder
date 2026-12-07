@@ -7,7 +7,7 @@
 //! statics, mirroring the old app's module-level `re.compile`.
 
 use crate::config::{Config, SalaryConfig};
-use crate::text::norm;
+use crate::text::{compile, norm};
 use regex::Regex;
 use serde_json::Value;
 use std::sync::LazyLock;
@@ -44,13 +44,6 @@ const HOUR_PERIOD_RE: &str = r"/\s*(h|val)|per hour|valand";
 const NOT_NET: &str = "neatskaic";
 
 // ---- cached regexes -------------------------------------------------------
-
-/// Compile a constant regex. The patterns are constant strings, so a
-/// compilation failure is a bug in this module, not recoverable at runtime.
-#[allow(clippy::expect_used)]
-fn compile(pattern: &str) -> Regex {
-    Regex::new(pattern).expect("salary regex patterns are constant and valid")
-}
 
 // The old app compiles each pattern once at module load. Mirror that with
 // `LazyLock` statics so the compile cost is paid at most once.

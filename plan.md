@@ -417,8 +417,15 @@ Verified: run 47776605977 — all 8 jobs green, incl. the ubuntu AppImage/DEB bu
       out-of-range). jf-core now 85. **Sub-phase 1.4 complete.**
 
 **1.5 Location / eligibility** (spec §6.4)
-- [ ] **1.5.1** `eu_eligibility(geo) -> Option<f64>`: the rules and values from spec §6.4, including CET/EET/UTC+0…+3
+- [x] **1.5.1** `eu_eligibility(geo) -> Option<f64>`: the rules and values from spec §6.4, including CET/EET/UTC+0…+3
       + tests (Europe 1.0, Lithuania 1.0, Worldwide 0.8, United States → None, "UTC+2" 0.8, empty 0.6)
+      → **Done:** `pub fn eu_eligibility(&str) -> Option<f64>` in the new `crates/jf-core/src/location.rs` (registered
+      in `lib.rs`). Port of the old regex cascade on the `norm`-ed, trimmed text: empty/`?`/`remote` 0.6 →
+      `lithuan|lietuv|baltic` 1.0 → `europe|emea|\beea\b|\beu\b|european union` 1.0 → `worldwide|anywhere|global|
+      \bworld\b` 0.8 → `\b(cet|cest|eet|eest)\b|(utc|gmt)\s*\+\s*[0-3]\b` 0.8 → else `None`. The strict-mode drop /
+      0.2 fallback stays with the engine. The constant-regex `compile` helper moved from `salary.rs` to
+      `text.rs` (`pub(crate)`) so both modules share it. 4 tests (plan cases; unstated; region variants and
+      whole-word guards; time zones incl. UTC+4/UTC+10/GMT-5 rejected). jf-core now 89.
 - [ ] **1.5.2** `lt_location_score(job, cfg)`: stems in title/details/first 3 000 chars of description/URL + test
 
 **1.6 Fit analysis** (spec §6.2)

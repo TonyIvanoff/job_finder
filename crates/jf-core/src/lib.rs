@@ -12,6 +12,7 @@
 //! clock and no I/O crates, so it stays testable on any OS too.
 
 pub mod config;
+pub mod location;
 pub mod overrides;
 pub mod query;
 pub mod salary;

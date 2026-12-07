@@ -6,12 +6,19 @@
 use crate::config::ProfileConfig;
 use crate::job::JobText;
 use crate::text::{has_term, norm, slug_words};
+use std::collections::BTreeMap;
 
 /// The text the title-based rules read: the title plus the URL slug words,
 /// normalised (the old `analyze`'s `title`). Slugs often carry the full role
 /// name when the visible title is shortened.
 pub fn title_text(job: &JobText<'_>) -> String {
     norm(&format!("{} {}", job.title, slug_words(job.url)))
+}
+
+/// The text the skill and language rules read: title, company, details and
+/// the full description, normalised (the old `analyze`'s `text`).
+pub fn job_text(job: &JobText<'_>) -> String {
+    norm(&[job.title, job.company, job.details, job.description].join(" "))
 }
 
 /// Does any non-blank term of `terms` match `text` (job word-start rule,
@@ -38,6 +45,81 @@ pub fn role_score(title: &str, profile: &ProfileConfig) -> f64 {
         (false, true) => 0.2,
         (false, false) => 0.0,
     }
+}
+
+/// Most hit terms kept per matched skill group (spec §6.2: "keep up to 4 hit
+/// terms per matched group").
+const MAX_TERMS_PER_GROUP: usize = 4;
+
+/// Skills component and its explanation (spec §6.2, task 1.6.2).
+#[derive(Debug, Clone, PartialEq)]
+pub struct SkillMatch {
+    /// Skills component, 0–1.
+    pub score: f64,
+    /// Matched skill group → up to 4 of its terms found, in list order.
+    pub matched: BTreeMap<String, Vec<String>>,
+    /// Skill groups with no term found, in group order.
+    pub missing: Vec<String>,
+    /// The user's custom skills found in the job, as entered.
+    pub custom_hits: Vec<String>,
+}
+
+/// Skills component (spec §6.2, task 1.6.2), on the [`job_text`].
+///
+/// Group coverage = matched groups / `skill_groups_for_full` (divisor at least
+/// 1, result capped at 1). With non-blank custom skills, custom coverage =
+/// hits / min(count, `custom_skills_for_full`) (divisor at least 1, capped at
+/// 1), and the score is the average of both — or custom coverage alone when
+/// there are no skill groups. Without custom skills the score is group
+/// coverage.
+pub fn skill_score(text: &str, profile: &ProfileConfig) -> SkillMatch {
+    let mut matched = BTreeMap::new();
+    let mut missing = Vec::new();
+    for (group, terms) in &profile.skill_groups {
+        let hits: Vec<String> = terms
+            .iter()
+            .filter(|t| any_term(std::slice::from_ref(t), text))
+            .take(MAX_TERMS_PER_GROUP)
+            .cloned()
+            .collect();
+        if hits.is_empty() {
+            missing.push(group.clone());
+        } else {
+            matched.insert(group.clone(), hits);
+        }
+    }
+    let group_cov = coverage(matched.len(), profile.skill_groups_for_full as usize);
+
+    let custom: Vec<&String> = profile.custom_skills.iter().filter(|c| !c.trim().is_empty()).collect();
+    let custom_hits: Vec<String> = custom
+        .iter()
+        .filter(|c| has_term(c, text))
+        .map(|c| (*c).clone())
+        .collect();
+    let score = if custom.is_empty() {
+        group_cov
+    } else {
+        let need = custom.len().min(profile.custom_skills_for_full as usize);
+        let custom_cov = coverage(custom_hits.len(), need);
+        if profile.skill_groups.is_empty() {
+            custom_cov
+        } else {
+            (group_cov + custom_cov) / 2.0
+        }
+    };
+
+    SkillMatch {
+        score,
+        matched,
+        missing,
+        custom_hits,
+    }
+}
+
+/// `hits / max(1, need)`, capped at 1.
+#[allow(clippy::cast_precision_loss)] // counts are tiny
+fn coverage(hits: usize, need: usize) -> f64 {
+    (hits as f64 / need.max(1) as f64).min(1.0)
 }
 
 #[cfg(test)]
@@ -104,5 +186,101 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(role_score("anything at all", &p), 0.0);
+    }
+
+    /// Skill groups from `(name, terms)` pairs.
+    fn groups(gs: &[(&str, &[&str])]) -> BTreeMap<String, Vec<String>> {
+        gs.iter()
+            .map(|(g, ts)| (g.to_string(), ts.iter().map(|t| t.to_string()).collect()))
+            .collect()
+    }
+
+    /// Strings from `&str`s.
+    fn strings(xs: &[&str]) -> Vec<String> {
+        xs.iter().map(|s| s.to_string()).collect()
+    }
+
+    /// The job text joins title, company, details and description.
+    #[test]
+    fn job_text_joins_fields() {
+        let job = JobText {
+            title: "PM",
+            company: "UAB Ąžuolas",
+            details: "Vilnius",
+            description: "Jira",
+            url: "https://ignored.example",
+        };
+        assert_eq!(job_text(&job), "pm uab azuolas vilnius jira");
+    }
+
+    /// Group coverage: matched / for_full, capped; ≤4 terms kept per group;
+    /// missing groups listed.
+    #[test]
+    fn skill_score_groups() {
+        let p = ProfileConfig {
+            skill_groups: groups(&[
+                ("Agile", &["scrum", "kanban", "safe", "jira", "confluence"]),
+                ("Data", &["sql", "power bi"]),
+                ("Cloud", &["aws", "azure"]),
+            ]),
+            skill_groups_for_full: 4,
+            ..Default::default()
+        };
+        let text = norm("Scrum, Kanban, SAFe, Jira, Confluence and SQL");
+        let m = skill_score(&text, &p);
+        assert_eq!(m.score, 0.5); // 2 of 4
+        assert_eq!(m.matched["Agile"], strings(&["scrum", "kanban", "safe", "jira"]));
+        assert_eq!(m.matched["Data"], strings(&["sql"]));
+        assert_eq!(m.missing, strings(&["Cloud"]));
+        assert!(m.custom_hits.is_empty());
+
+        // Capped at 1; for_full 0 behaves as 1.
+        let p1 = ProfileConfig {
+            skill_groups_for_full: 0,
+            ..p
+        };
+        assert_eq!(skill_score(&text, &p1).score, 1.0);
+    }
+
+    /// Spec §15 / old suite: custom skills raise the skills score and all 4
+    /// custom hits are found.
+    #[test]
+    fn skill_score_custom_skills() {
+        let job = JobText {
+            title: "IT Service Delivery Manager",
+            details: "Vilnius",
+            description: "Jira, SQL, Power BI, stakeholder management.",
+            ..Default::default()
+        };
+        let text = job_text(&job);
+        let base = skill_score(&text, &ProfileConfig::default());
+        assert_eq!(base.score, 0.0);
+
+        let p = ProfileConfig {
+            custom_skills: strings(&["jira", "sql", "power bi", "stakeholder management"]),
+            ..Default::default()
+        };
+        let boosted = skill_score(&text, &p);
+        assert!(boosted.score > base.score);
+        assert_eq!(boosted.score, 1.0); // custom only (no groups): 4 / min(4, 5)
+        assert_eq!(boosted.custom_hits.len(), 4);
+    }
+
+    /// Both present: the average of group and custom coverage; custom divisor
+    /// is min(count, custom_skills_for_full); blank custom skills ignored.
+    #[test]
+    fn skill_score_average_and_divisor() {
+        let p = ProfileConfig {
+            skill_groups: groups(&[("Agile", &["scrum"]), ("Cloud", &["aws"])]),
+            skill_groups_for_full: 2,
+            custom_skills: strings(&["jira", "sql", "excel", "sap", "tableau", "go", "  ", ""]),
+            custom_skills_for_full: 5,
+            ..Default::default()
+        };
+        let text = norm("Scrum team using Jira, SQL and Excel");
+        let m = skill_score(&text, &p);
+        // groups 1/2 = 0.5; custom 3 / min(6, 5) = 0.6 → 0.55
+        assert!((m.score - 0.55).abs() < 1e-9);
+        assert_eq!(m.custom_hits, strings(&["jira", "sql", "excel"]));
     }
 }

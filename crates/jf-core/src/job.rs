@@ -6,6 +6,8 @@
 pub struct JobText<'a> {
     /// Job title.
     pub title: &'a str,
+    /// Employer name; may be empty.
+    pub company: &'a str,
     /// Short listing details (company, place, salary line, …).
     pub details: &'a str,
     /// Full description from the detail page; may be empty.

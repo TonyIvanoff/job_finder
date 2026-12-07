@@ -442,8 +442,15 @@ Verified: run 47776605977 — all 8 jobs green, incl. the ubuntu AppImage/DEB bu
       `pub(crate) fn any_term(&[String], &str)`. Deliberate deviation: **blank list entries are skipped** —
       `has_term("")` matches any text with a word char (old quirk), so a stray empty entry would hit every job (the
       old app already filtered blank custom skills). 4 tests. jf-core now 97.
-- [ ] **1.6.2** Skill scoring: group coverage + custom coverage averaging, `matched{group→terms≤4}`, `missing`,
+- [x] **1.6.2** Skill scoring: group coverage + custom coverage averaging, `matched{group→terms≤4}`, `missing`,
       `custom_hits` + test (custom skills raise fit and 4 custom hits are found — spec §15)
+      → **Done:** `pub fn job_text(&JobText) -> String` (norm of title + company + details + description; `company`
+      field added to `JobText`) and `pub fn skill_score(&str, &ProfileConfig) -> SkillMatch{score, matched, missing,
+      custom_hits}` in `fit.rs`. Port of the old `analyze` step 2: group coverage = matched / max(1, for_full) capped
+      at 1, ≤4 hit terms per group (list order); non-blank custom skills → custom coverage = hits / max(1, min(count,
+      custom_for_full)) capped, averaged with group coverage (custom alone if no groups). `matched`/`missing` follow
+      the `BTreeMap` key order (config already stores groups that way). Blank terms never hit (shared
+      `term_hits`). 4 tests incl. the spec §15 / old-suite custom-skills case (score rises, 4 hits). jf-core now 101.
 - [ ] **1.6.3** Language (penalty patterns → 0 + flag, bonus → 1.0, else 0.5), seniority (1.0/0.4/0.6), red-flag
       penalties unless role = 1.0, "title-only analysis" flag + tests (red flag; language penalty)
 - [ ] **1.6.4** `analyze(job, cfg) -> Analysis{fit, role, skills, lang, sen, matched, missing, custom_hits, flags}`

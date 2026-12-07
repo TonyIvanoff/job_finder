@@ -140,6 +140,7 @@ mod tests {
             details,
             description,
             url,
+            ..Default::default()
         }
     }
 

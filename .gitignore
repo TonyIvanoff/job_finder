@@ -1,7 +1,6 @@
 # Rust
 /target
 **/*.rs.bk
-/spikes/target
 
 # Frontend
 node_modules/

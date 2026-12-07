@@ -1,7 +1,6 @@
 //! The user-overrides store (`config.json`) — spec §8/§12, plan task 1.1.3.
 //!
-//! `config.json` stores **only the user's overrides** (the old app wrote the
-//! whole merged config; the new spec does not). The file is created only when
+//! `config.json` stores **only the user's overrides**, never the merged config. The file is created only when
 //! the user saves settings — a missing file means "no overrides". Overrides
 //! become the effective settings through [`deep_merge`] over
 //! [`Config::default`], with the REPLACE_WHOLE keys replacing wholesale.
@@ -124,8 +123,7 @@ impl Overrides {
         }
     }
 
-    /// Write the overrides as pretty-printed UTF-8 JSON (two-space indent,
-    /// like the old app). Call **only** when the user saves — nothing else in
+    /// Write the overrides as pretty-printed UTF-8 JSON (two-space indent). Call **only** when the user saves — nothing else in
     /// the app writes the file.
     pub fn save(&self, path: &Path) -> Result<(), OverridesError> {
         let text = serde_json::to_string_pretty(&self.value).map_err(|source| OverridesError::Serialize { source })?;
@@ -152,7 +150,7 @@ impl Overrides {
     }
 
     /// Set a dotted path in the overrides, creating intermediate objects as
-    /// needed (the old app's `setdefault` walk). An intermediate that is not
+    /// needed. An intermediate that is not
     /// an object is replaced by a fresh one. Empty segments are a
     /// [`OverridesError::BadPath`].
     ///
@@ -185,8 +183,7 @@ impl Overrides {
     }
 
     /// The effective settings as a JSON value: [`Config::default`] deep-merged
-    /// with these overrides (spec §8), then the legacy keys mapped — the old
-    /// app's `load_config` compatibility rules (task 1.1.5, see
+    /// with these overrides (spec §8), then the legacy keys mapped (task 1.1.5, see
     /// [`map_legacy_keys`]). This is what `--get` walks.
     pub fn merged(&self) -> Result<Value, OverridesError> {
         let defaults =
@@ -206,31 +203,28 @@ impl Overrides {
 }
 
 /// Parse the value part of a `--set path=value` CLI argument (spec §12, task
-/// 1.1.6): **JSON first, else the raw string** — the old app's `cfg_set`
-/// (`json.loads(raw)`, `ValueError` → `raw`). The caller splits `path=value`
+/// 1.1.6): **JSON first, else the raw string**. The caller splits `path=value`
 /// on the first `=` (the clap CLI, task 8.1).
 ///
 /// `"3000"` → number, `"true"` → bool, `"[\"a\"]"` → array,
 /// `"{\"min\": 100}"` → object, `"\"quoted\""` → the string `quoted` (a
 /// JSON string loses its quotes), and anything unparseable (`linkedin`,
-/// `1.2.3`, `""`) → string. Strict JSON throughout: `NaN`/`Infinity` —
-/// which Python's `json` accepted — fall back to strings here. `"null"` →
-/// JSON null, stored as-is: deep-merge keeps a nested null at its path (the
-/// old app's `None` replaced too), so the typed config rejects it like any
+/// `1.2.3`, `""`) → string. Strict JSON throughout: `NaN`/`Infinity`
+/// fall back to strings here. `"null"` →
+/// JSON null, stored as-is: deep-merge keeps a nested null at its path, so the typed config rejects it like any
 /// other schema violation — there is no reset-to-default semantics.
 pub fn parse_set_value(raw: &str) -> Value {
     serde_json::from_str(raw).unwrap_or_else(|_| Value::String(raw.to_owned()))
 }
 
-/// Apply the old app's `load_config` compatibility mappings to the merged
+/// Apply the legacy-key compatibility mappings to the merged
 /// settings in place (spec §4/§8, task 1.1.5). `overrides` is the raw user
 /// map:
 ///
 /// - `min_salary` (the v1/v2 flat salary floor) → `salary.min`, but only
 ///   when the overrides hold **no** `salary` key at all — a partial or
-///   `null` `salary` override counts as present, mirroring the old
-///   `"salary" not in user`. The old app also required a truthy value;
-///   `0` maps onto the default floor anyway, so "is a number" suffices.
+///   `null` `salary` override counts as present. Any number
+///   maps (`0` equals the default floor anyway).
 /// - `delay_seconds` (the legacy base pause) → `rate.interval_seconds`, but
 ///   only when **larger** than the effective rate: the polite-crawling
 ///   invariant never lets a setting lower the pause, so the legacy value can
@@ -343,8 +337,7 @@ mod tests {
         let text = fs::read_to_string(&path).unwrap();
         assert!(text.contains("Jūra ėjimas")); // UTF-8, not \u-escaped
         assert!(!text.contains("\\u"));
-        // Only overrides are written — defaults stay out of the file (the
-        // change from the old app, which saved the merged config).
+        // Only overrides are written — defaults stay out of the file .
         assert!(!text.contains("ui_lang"));
         assert!(!text.contains("ahp_matrix"));
         // Round-trip: reloading yields the same overrides.
@@ -362,7 +355,7 @@ mod tests {
         assert_eq!(fs::read_to_string(&path).unwrap(), "{\n  \"min_score\": 0.7\n}");
         overrides.set("min_score", json!(0.8)).unwrap();
         assert_eq!(
-            // still the old file until saved again
+            // still the previous file until saved again
             fs::read_to_string(&path).unwrap(),
             "{\n  \"min_score\": 0.7\n}"
         );
@@ -422,8 +415,7 @@ mod tests {
 
     #[test]
     fn legacy_min_salary_maps_to_salary_min_only_without_salary_override() {
-        // v1/v2 flat floor → salary.min (old app: `user.get("min_salary")
-        // and "salary" not in user`).
+        // Legacy flat floor → salary.min, only when no `salary` override.
         let mut overrides = Overrides::new();
         overrides.set("min_salary", json!(2000)).unwrap();
         let config = overrides.config().unwrap();
@@ -448,7 +440,7 @@ mod tests {
         null_salary.set("min_salary", json!(2000)).unwrap();
         null_salary.set("salary", json!(null)).unwrap();
         // `salary: null` counts as present for the rule — and deep-merge
-        // takes an explicit null as a value (old-app semantics), so the
+        // takes an explicit null as a value, so the
         // typed config surfaces the null as a schema violation instead of a
         // mapped floor.
         assert!(matches!(null_salary.config(), Err(OverridesError::Invalid { .. })));
@@ -472,7 +464,7 @@ mod tests {
             slower.merged().unwrap().get("rate").unwrap().get("interval_seconds"),
             Some(&json!(serde_json::from_str::<Value>("10.0").unwrap())) // f64-backed, see above
         );
-        // Smaller — e.g. the old app's own 1.2 default — stays unused.
+        // Smaller — e.g. 1.2 s — stays unused.
         let mut faster = Overrides::new();
         faster.set("delay_seconds", json!(1.2)).unwrap();
         assert_eq!(faster.config().unwrap().rate.interval_seconds, 4.0);
@@ -490,7 +482,7 @@ mod tests {
 
     #[test]
     fn parse_set_value_is_json_first_else_string() {
-        // JSON first (old app's cfg_set: `json.loads(raw)` except → raw).
+        // JSON first, else the raw string.
         assert_eq!(parse_set_value("3000"), json!(3000));
         assert_eq!(parse_set_value("1.5"), json!(1.5));
         assert_eq!(parse_set_value("true"), json!(true));
@@ -505,7 +497,7 @@ mod tests {
         assert_eq!(parse_set_value("1.2.3"), json!("1.2.3"));
         assert_eq!(parse_set_value(""), json!(""));
         assert_eq!(parse_set_value("  "), json!("  "));
-        // Strict JSON: NaN/Infinity (Python-isms) are strings here.
+        // Strict JSON: NaN/Infinity are strings here.
         assert_eq!(parse_set_value("NaN"), json!("NaN"));
         // Surrounding whitespace is fine for both parsers.
         assert_eq!(parse_set_value(" 3000 "), json!(3000));
@@ -521,7 +513,7 @@ mod tests {
             overrides.config().unwrap().keywords,
             vec!["a".to_string(), "b".to_string()]
         );
-        // A null value is stored as-is (old deep-merge: None replaced), so
+        // A null value is stored as-is, so
         // the typed config surfaces it as a schema violation — no reset.
         overrides.set("salary.min", parse_set_value("null")).unwrap();
         assert!(matches!(overrides.config(), Err(OverridesError::Invalid { .. })));

@@ -1,5 +1,5 @@
 //! Evaluation of a collected job pool (spec §5 step 7, §6, §6.6; plan task
-//! 1.7.3; the old app's `evaluate`): fit, salary, location, TOPSIS score,
+//! 1.7.3): fit, salary, location, TOPSIS score,
 //! filters, new/recent marks and the shown list. No network, no clock.
 
 use crate::config::{Config, Criterion, Region};
@@ -46,7 +46,7 @@ pub enum DropReason {
 }
 
 impl DropReason {
-    /// The stored drop reason (the old app's `j["drop"]`).
+    /// The stored drop reason (English; translated at display time).
     pub fn text(&self) -> String {
         match self {
             Self::RemoteOnlyFor(geo) => format!("remote only for: {geo}"),
@@ -57,7 +57,7 @@ impl DropReason {
 }
 
 /// The evaluation of one pool job. Scores a filter stopped short of are
-/// `None` (the old app left them unset).
+/// `None`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct EvaluatedJob<T> {
     /// Fit analysis (done for every job, even dropped ones).
@@ -123,9 +123,9 @@ fn default_ahp() -> Ahp {
     }
 }
 
-/// Evaluate a collected pool (spec §6, task 1.7.3; the old `evaluate`).
+/// Evaluate a collected pool (spec §6, task 1.7.3).
 ///
-/// For every job, in the old order: fit analysis → salary (the source's own,
+/// For every job, in this order: fit analysis → salary (the source's own,
 /// else parsed from details + title) converted to monthly gross → salary
 /// filter (`salary out of range` / `salary not stated`) → location: remote-EU
 /// eligibility (`remote only for: …` under `strict_eu_eligibility`, else

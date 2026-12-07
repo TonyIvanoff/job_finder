@@ -1,5 +1,4 @@
-//! Read queries for the UI and the engine (spec §11, plan tasks 2.6–2.8; the
-//! old app's `server.py` queries).
+//! Read queries for the UI and the engine (spec §11, plan tasks 2.6–2.8).
 
 use crate::{Store, StoreError};
 use rusqlite::{OptionalExtension, Row, params};
@@ -88,8 +87,7 @@ pub(crate) const RESULT_JOB_COLS: &str = "r.run_id, r.job_id, r.score, r.fit, r.
     r.sal_net, r.shown, r.is_new, r.drop_reason, r.region, r.geo, r.analysis,
     j.title, j.company, j.url, j.site, j.details, j.first_seen, j.last_seen";
 
-/// Read a [`RESULT_JOB_COLS`] row. NULL text columns read as empty strings
-/// (the old app wrote `None` for some of them).
+/// Read a [`RESULT_JOB_COLS`] row. NULL text columns read as empty strings.
 pub(crate) fn result_with_job(r: &Row<'_>) -> rusqlite::Result<ResultWithJob> {
     let text = |i: usize| -> rusqlite::Result<String> { Ok(r.get::<_, Option<String>>(i)?.unwrap_or_default()) };
     Ok(ResultWithJob {
@@ -151,8 +149,8 @@ pub struct Totals {
     pub runs_total: i64,
 }
 
-/// The data behind the header, stats cards and Scans/Sources tabs (old
-/// `api_summary`, minus app state).
+/// The data behind the header, stats cards and Scans/Sources tabs (app state
+/// excluded).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Summary {
     /// The last 30 runs of any status, newest first.
@@ -198,8 +196,7 @@ pub struct CachedDetail {
     pub salary_json: Option<String>,
 }
 
-/// A job collected by a run, with everything a rescore needs (old
-/// `rescore`'s row).
+/// A job collected by a run, with everything a rescore needs.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RunJob {
     /// Job id.
@@ -230,7 +227,7 @@ pub struct RunJob {
 
 impl Store {
     /// Every job ever shown, each with its latest shown result, best score
-    /// first (old `api_history`).
+    /// first.
     pub fn history(&self) -> Result<Vec<HistoryRow>, StoreError> {
         let latest = self.latest_done_run()?.unwrap_or(0);
         let mut stmt = self.conn.prepare(&format!(
@@ -365,7 +362,7 @@ impl Store {
         Ok(points.collect::<Result<_, _>>()?)
     }
 
-    /// The newest run with status `done`, if any (old `latest_run_id`).
+    /// The newest run with status `done`, if any.
     pub fn latest_done_run(&self) -> Result<Option<i64>, StoreError> {
         Ok(self
             .conn
@@ -389,8 +386,7 @@ impl Store {
             .optional()?)
     }
 
-    /// The shown results of a run with their jobs, new first, then best score
-    /// (old `api_results`).
+    /// The shown results of a run with their jobs, new first, then best score.
     pub fn run_results(&self, run_id: i64) -> Result<Vec<ResultWithJob>, StoreError> {
         let mut stmt = self.conn.prepare(&format!(
             "SELECT {RESULT_JOB_COLS} FROM results r JOIN jobs j ON j.id = r.job_id

@@ -1,5 +1,5 @@
 //! Typed configuration model — the single source of truth for every setting
-//! (spec §3.1, §4, §6, §8; old app's `DEFAULT_CONFIG`).
+//! (spec §3.1, §4, §6, §8).
 //!
 //! Design (CLAUDE.md "Code"):
 //!
@@ -13,9 +13,9 @@
 //! - Open dictionaries (FX rates, per-host pauses, skill groups, red flags,
 //!   detail caps) are `BTreeMap`s keyed by strings — they grow with user data,
 //!   not with the code. `BTreeMap` keeps `config.json` output deterministic.
-//! - Legacy keys (`delay_seconds`, `min_salary`) are accepted so old config
+//! - Legacy keys (`delay_seconds`, `min_salary`) are accepted so legacy config
 //!   files load; their mapping happens at load time (tasks 1.1.3, 1.1.5).
-//! - Unknown keys are ignored (the old app kept them too), so a config written
+//! - Unknown keys are ignored, so a config written
 //!   by a future version still loads.
 
 use std::collections::BTreeMap;
@@ -89,8 +89,7 @@ pub enum Site {
 }
 
 impl Site {
-    /// All built-in sources in the default order (spec §3.1; the old app's
-    /// `DEFAULT_CONFIG["sites"]` lists exactly these, in this order).
+    /// All built-in sources in the default order (spec §3.1).
     pub const ALL: [Site; 10] = [
         Site::Linkedin,
         Site::Cvbankas,
@@ -218,8 +217,7 @@ pub struct ProfileConfig {
     pub red_flag_penalty: f64,
 }
 
-/// The full application configuration (spec §3.1, §4, §6, §8; the old app's
-/// `DEFAULT_CONFIG`).
+/// The full application configuration (spec §3.1, §4, §6, §8).
 ///
 /// `config.json` stores **only user overrides** and is written only when the
 /// user saves something; the effective config is
@@ -299,19 +297,19 @@ pub struct Config {
     pub profile: ProfileConfig,
 
     // ---- Legacy keys (accepted; mapped at load time by `map_legacy_keys`) ----
-    /// Old pause setting, superseded by `rate.interval_seconds` (spec §4):
+    /// Legacy pause setting, superseded by `rate.interval_seconds` (spec §4):
     /// accepted but unused unless larger than the effective rate, so it can
     /// only make crawling more polite, never less.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub delay_seconds: Option<f64>,
-    /// Old flat salary floor (v1/v2 configs): mapped to `salary.min` at load
+    /// Legacy flat salary floor: mapped to `salary.min` at load
     /// when the overrides contain no `salary` key.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub min_salary: Option<f64>,
 }
 
 // ---------------------------------------------------------------------------
-// Default tables (spec §3.1, §4, §6; the old app's DEFAULT_CONFIG)
+// Default tables (spec §3.1, §4, §6)
 // ---------------------------------------------------------------------------
 
 /// Default location stems for LT jobs (spec §6.4).
@@ -360,8 +358,8 @@ const DEF_SENIORITY_GOOD: [&str; 9] = [
     "vyr",
 ];
 
-/// Default seniority "low" words (spec §6.2 seniority). Faithful to the old
-/// taxonomy, including its duplicated "specialist" entry.
+/// Default seniority "low" words (spec §6.2 seniority). The duplicated
+/// "specialist" entry is harmless.
 const DEF_SENIORITY_LOW: [&str; 9] = [
     "specialist",
     "agent",
@@ -517,14 +515,14 @@ impl Default for Config {
 // ---------------------------------------------------------------------------
 
 /// Dictionary keys whose override replaces the default map wholesale instead
-/// of merging recursively (spec §8; the old app's `REPLACE_WHOLE`). Checked at
+/// of merging recursively (spec §8). Checked at
 /// **every** depth, which is what replaces the nested `profile.skill_groups`
 /// and `profile.title_red_flags` maps as well.
 const REPLACE_WHOLE: &[&str] = &["skill_groups", "title_red_flags", "max_details_per_site"];
 
 /// Deep-merge `overrides` over `defaults` (both JSON values).
 ///
-/// Mirrors the old app's `deep_merge` (spec §8: dictionary keys
+/// Deep merge (spec §8: dictionary keys
 /// `skill_groups`, `title_red_flags`, `max_details_per_site` "replace the
 /// default instead of merging"):
 ///
@@ -535,8 +533,7 @@ const REPLACE_WHOLE: &[&str] = &["skill_groups", "title_red_flags", "max_details
 ///   not an addition to the default one.
 /// - Type mismatches and keys missing from `defaults` take the override value.
 /// - Keys only present in `defaults` survive.
-/// - `overrides` of `null` counts as "no overrides" (the old app treated
-///   `None` like `{}`); any other non-object wins wholesale.
+/// - `overrides` of `null` counts as "no overrides"; any other non-object wins wholesale.
 ///
 /// Neither input is mutated.
 pub fn deep_merge(defaults: &Value, overrides: &Value) -> Value {
@@ -613,7 +610,7 @@ mod tests {
         assert_eq!(d.fx_to_eur.get("EUR"), Some(&1.0));
         assert_eq!(d.fx_to_eur.get("USD"), Some(&0.86));
         assert_eq!(d.fx_to_eur.len(), 10);
-        // Spec §6.5 thresholds, ranking and the old-app constants.
+        // Spec §6.5 thresholds and ranking constants.
         assert_eq!(d.min_score, 0.5);
         assert_eq!(d.min_fit, 0.4);
         assert_eq!(d.new_window_hours, 24);
@@ -699,7 +696,7 @@ mod tests {
 
     #[test]
     fn legacy_keys_are_accepted() {
-        // Old configs may carry `delay_seconds` and `min_salary`; the struct
+        // Legacy configs may carry `delay_seconds` and `min_salary`; the struct
         // accepts them (their mapping happens at load time, tasks 1.1.3/1.1.5).
         let mut value = serde_json::to_value(Config::default()).expect("serialise");
         value["delay_seconds"] = json!(1.2);
@@ -715,8 +712,7 @@ mod tests {
 
     #[test]
     fn unknown_keys_are_ignored() {
-        // The old app kept unknown keys in the merged config; a config written
-        // by a future version must still load.
+        // A config written by a future version must still load.
         let mut value = serde_json::to_value(Config::default()).expect("serialise");
         value["some_future_key"] = json!(5);
         let cfg: Config = serde_json::from_value(value).expect("deserialise");
@@ -807,7 +803,7 @@ mod tests {
     #[test]
     fn deep_merge_handles_null_and_non_object_overrides() {
         let defaults = json!({"a": 1});
-        // Null overrides count as "no overrides" (the old app: `over or {}`).
+        // Null overrides count as "no overrides" .
         assert_eq!(deep_merge(&defaults, &Value::Null), defaults);
         // Empty-object overrides leave the defaults untouched.
         assert_eq!(deep_merge(&defaults, &json!({})), defaults);

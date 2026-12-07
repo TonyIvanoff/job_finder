@@ -12,10 +12,10 @@ use unicode_normalization::{UnicodeNormalization, char::canonical_combining_clas
 /// `Vadovė` normalises to a form where `vadov` matches from the start of a
 /// word (`vadove`).
 ///
-/// An exact mirror of the old app's `norm` (Python `unicodedata`): NFKD →
+/// NFKD →
 /// drop every character with a non-zero canonical combining class → `.lower()`,
 /// in that order. `unicode-normalization`'s `char::canonical_combining_class`
-/// is the same UCD table Python reads, so no approximation is needed; every
+/// is read from the Unicode Character Database, so every
 /// diacritic that matters in LT/EN/RU job text (`ė į ū š ž č`, `ё й`) is
 /// stripped, and `İ` (U+0130) normalises to a plain `i` because its dot-above
 /// decomposes into a mark that is dropped before lowercasing.
@@ -28,7 +28,7 @@ pub fn norm(text: &str) -> String {
 }
 
 /// Word character for the boundary rules: a letter, digit or `_` — the
-/// practical LT/EN/RU subset of Python/regex `\w`. Combining marks never
+/// practical LT/EN/RU subset of regex `\w`. Combining marks never
 /// reach this check: [`norm`] already stripped them from both sides.
 fn is_word_char(c: char) -> bool {
     c.is_alphanumeric() || c == '_'
@@ -37,8 +37,7 @@ fn is_word_char(c: char) -> bool {
 /// Term match (spec §6.1, plan task 1.2.2): the term matches **from the start
 /// of a word**; terms of **≤3 chars must match a whole word** (`sla` ≠
 /// `slack`). Both sides are normalised with [`norm`] first, so `vadov` matches
-/// `Vadovė`. The old app normalised at the call sites (`has(norm(t), text)`,
-/// jobscan.py `has`); normalising here keeps the function self-contained, and
+/// `Vadovė`. Normalising here keeps the function self-contained, and
 /// [`norm`] is idempotent, so a hot loop may pre-normalise the text once and
 /// still pass it in.
 ///
@@ -46,14 +45,14 @@ fn is_word_char(c: char) -> bool {
 /// crate has no look-behind — the same infrastructure serves [`has_term_cv`]).
 /// "Word start" = position 0 or a non-word char before; "whole word" = end of
 /// text or a non-word char after. Empty term: matches only when the text
-/// contains a word character — the old app's `\b` + `\b` pattern quirk.
+/// contains a word character (a `\b`…`\b` word-boundary semantic).
 pub fn has_term(term: &str, text: &str) -> bool {
     match_term(term, text, false)
 }
 
 /// CV-text term match (spec §6.1, plan task 1.2.3): [`has_term`] **plus** the
-/// char before the term must not be `+`, `#` or `.` either — the old app's
-/// cvparse.py `has` look-behind `(?<![\w+#.])`. Glued tokens therefore never
+/// char before the term must not be `+`, `#` or `.` either — the
+/// look-behind `(?<![\w+#.])`, written as explicit checks. Glued tokens therefore never
 /// count: `net` does not hit `.net` or `asp.net`, `android` does not hit
 /// `ios+android`. A hyphen is not glue (`objective-c` still hits `c`), and the
 /// block is on the left only: `c` hits `c#` at the start of the token. The CV
@@ -88,17 +87,16 @@ fn match_term(term: &str, text: &str, cv: bool) -> bool {
 }
 
 /// The CV rule's extra left-glue characters (spec §6.1, task 1.2.3): `+`, `#`,
-/// `.` — the old cvparse.py look-behind `(?<![\w+#.])` excludes these on top
-/// of word chars. Its `\w` class includes digits and `_`, broader than the
-/// spec's "letter, `+`, `#` or `.`"; the old code is the reference (plan
-/// task 1.2.3).
+/// `.` — excluded on top of word chars. Its `\w` class includes digits and `_`, broader than the
+/// spec's "letter, `+`, `#` or `.`" — a deliberate choice (plan
+/// task 1.2.3) so `2fa`-style glued tokens never count.
 fn cv_glue(c: char) -> bool {
     matches!(c, '+' | '#' | '.')
 }
 
 /// Words from a job URL's path (plan task 1.2.4): the URL's **path** with
-/// every run of `-`, `/` and digits replaced by a single space, stripped —
-/// the old app's `slug_words`. Feeds the title fallback ("words from the URL
+/// every run of `-`, `/` and digits replaced by a single space, stripped.
+/// Feeds the title fallback ("words from the URL
 /// slug", spec §4) and the match text `title + " " + slug_words(url)`
 /// (spec §6.2 role), so the case is preserved here and [`norm`] folds it
 /// later. Dots survive: `joboffers.php` stays one word.
@@ -119,20 +117,17 @@ pub fn slug_words(url: &str) -> String {
     out
 }
 
-/// A slug separator: `-`, `/` or a digit — the old `[-/\d]+` character class.
-/// Python's `\d` is Unicode `Nd`; `char::is_numeric` (the std Numeric property,
-/// `Nd` ∪ `No` ∪ `Nl`) is the closest std predicate and splits at least
-/// everywhere the old class did — job-site URLs are ASCII, so the extra
+/// A slug separator: `-`, `/` or a digit. `char::is_numeric` (the std Numeric property,
+/// `Nd` ∪ `No` ∪ `Nl`) is the closest std predicate and covers every
+/// Unicode digit — job-site URLs are ASCII, so the extra
 /// categories never occur in practice.
 fn is_slug_separator(c: char) -> bool {
     matches!(c, '-' | '/') || c.is_numeric()
 }
 
-/// The path component of `url`, mirroring `urllib.parse.urlparse(url).path`
-/// for the absolute http(s) URLs job sites produce: the part after the
+/// The path component of `url`, for the absolute http(s) URLs job sites produce: the part after the
 /// authority, cut at the first `?` or `#`. A URL without `://` is taken whole
-/// up to `?`/`#` — what urlparse does for scheme-less strings (its `scheme:`
-/// form never occurs in job links).
+/// up to `?`/`#` (a bare `scheme:` form never occurs in job links).
 fn url_path(url: &str) -> &str {
     let path_src = match url.split_once("://") {
         // Absolute URL: the path starts at the first '/' after the authority;
@@ -141,7 +136,7 @@ fn url_path(url: &str) -> &str {
             Some(i) => &after[i..],
             None => return "",
         },
-        // Scheme-less string: urlparse treats the whole string as the path.
+        // Scheme-less string: the whole string is the path.
         None => url,
     };
     let cut = path_src.find(['?', '#']).unwrap_or(path_src.len());
@@ -241,8 +236,8 @@ mod tests {
         assert!(has_term("Ёлка", "елка")); // the term side too
     }
 
-    /// Empty term: the old app's `\b` + `\b` pattern only matched when the
-    /// text had a word boundary — i.e. at least one word character.
+    /// Empty term: matches only when the
+    /// text has a word boundary — i.e. at least one word character.
     #[test]
     fn has_term_with_empty_term() {
         assert!(!has_term("", ""));
@@ -251,8 +246,7 @@ mod tests {
         assert!(has_term("", "a b"));
     }
 
-    /// The CV rule's extra left block (spec §6.1, task 1.2.3; old cvparse.py
-    /// `has` look-behind `(?<![\w+#.])`): a term preceded by `.`, `+` or `#`
+    /// The CV rule's extra left block (spec §6.1, task 1.2.3): a term preceded by `.`, `+` or `#`
     /// is glued to the token before it and does not match — while the job rule
     /// accepts the same position. The empty term keeps the `\b`+`\b` quirk.
     #[test]
@@ -269,7 +263,7 @@ mod tests {
         assert!(!has_term_cv("", "---"));
     }
 
-    /// The C-family taxonomy terms of the old app (`c#`, `.net`, `c++`): the
+    /// C-family taxonomy terms (`c#`, `.net`, `c++`): the
     /// block is on the LEFT only — a term at the start of `c#` matches, and the
     /// whole-word tail looks only at the char after the term.
     #[test]
@@ -282,8 +276,7 @@ mod tests {
         assert!(!has_term_cv("sla", "i-slack")); // whole-word tail still applies
     }
 
-    /// Both sides normalise in the CV rule too — the old callers did
-    /// `has(norm(t), tn)` at the call site.
+    /// Both sides normalise in the CV rule too.
     #[test]
     fn has_term_cv_normalises_both_sides() {
         assert!(has_term_cv("vadov", "Vadovė"));
@@ -291,8 +284,8 @@ mod tests {
         assert!(has_term_cv("елка", "ЁЛКА"));
     }
 
-    /// Slug words feed the title fallback and the match text `title + slug`
-    /// (the old callers): path separators and digit runs become spaces, dots
+    /// Slug words feed the title fallback and the match text `title + slug`:
+    /// path separators and digit runs become spaces, dots
     /// and letters survive, case is preserved for [`norm`] later.
     #[test]
     fn slug_words_splits_path_separators_and_digits() {
@@ -313,8 +306,8 @@ mod tests {
         assert_eq!(slug_words("https://x.lt/joboffers.php?keyword=x"), "joboffers.php"); // dots survive
     }
 
-    /// Empty or absent paths yield ""; a scheme-less string is taken whole
-    /// (what urlparse does); Unicode digit runs split like ASCII ones.
+    /// Empty or absent paths yield ""; a scheme-less string is taken whole;
+    /// Unicode digit runs split like ASCII ones.
     #[test]
     fn slug_words_edge_cases() {
         assert_eq!(slug_words("https://cv.lt/"), "");

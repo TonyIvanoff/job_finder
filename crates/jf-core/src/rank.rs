@@ -4,7 +4,7 @@
 //! Pure functions only — no I/O, no clock.
 
 /// Saaty's random consistency index by matrix size n (index = n); sizes
-/// without an entry (n > 8) report CR 0, like the old app.
+/// without an entry (n > 8) report CR 0.
 const RANDOM_INDEX: [f64; 9] = [0.0, 0.0, 0.0, 0.58, 0.90, 1.12, 1.24, 1.32, 1.41];
 
 /// A matrix is consistent enough when its CR is below this (spec §6.5).
@@ -31,13 +31,13 @@ impl Ahp {
     }
 }
 
-/// AHP weights from a pairwise-comparison matrix (spec §6.5, task 1.7.1; the
-/// old `ahp_weights`): geometric mean of each row, normalised; λmax =
+/// AHP weights from a pairwise-comparison matrix (spec §6.5, task 1.7.1):
+/// geometric mean of each row, normalised; λmax =
 /// mean over i of (M·w)ᵢ / wᵢ; CI and CR from the RI table.
 ///
 /// Returns `None` for an empty or non-square matrix or one with an entry that
-/// is not a finite positive number — the old app would have crashed or
-/// produced NaN weights.
+/// is not a finite positive number, instead of producing NaN
+/// weights.
 pub fn ahp_weights<R: AsRef<[f64]>>(matrix: &[R]) -> Option<Ahp> {
     let n = matrix.len();
     let valid = n > 0
@@ -81,14 +81,14 @@ pub fn ahp_weights<R: AsRef<[f64]>>(matrix: &[R]) -> Option<Ahp> {
     })
 }
 
-/// Absolute TOPSIS score (spec §6.5, task 1.7.2; the old `topsis_abs`):
+/// Absolute TOPSIS score (spec §6.5, task 1.7.2):
 /// fixed reference points — ideal 1 and anti-ideal 0 on every criterion — so
 /// scores are comparable between scans. With weighted Euclidean distances
 /// d⁺ = ‖w·(1 − x)‖ and d⁻ = ‖w·x‖, `score = d⁻ / (d⁺ + d⁻)`; 1.0 is the
 /// ideal job. Returns 0.0 when both distances are 0 (all weights 0).
 ///
 /// `values` and `weights` pair up by position; extra entries on either side
-/// are ignored (the old `zip`). Criterion values are expected in 0–1.
+/// are ignored. Criterion values are expected in 0–1.
 pub fn topsis_abs(values: &[f64], weights: &[f64]) -> f64 {
     let (dp2, dn2) = values.iter().zip(weights).fold((0.0, 0.0), |(dp, dn), (x, w)| {
         (dp + (w * (1.0 - x)).powi(2), dn + (w * x).powi(2))
@@ -104,7 +104,7 @@ mod tests {
     use super::*;
     use crate::config::Config;
 
-    /// Spec §15 / old suite: the default matrix gives weights summing to 1,
+    /// Spec §15: the default matrix gives weights summing to 1,
     /// ≈ 57.1 / 28.6 / 14.3 %, and is consistent.
     #[test]
     fn ahp_default_matrix() {
@@ -168,7 +168,7 @@ mod tests {
         assert!(ahp_weights(&[[1.0, f64::INFINITY], [0.0, 1.0]]).is_none());
     }
 
-    /// Spec §15 / old suite: bounds 1 and 0.
+    /// Spec §15: bounds 1 and 0.
     #[test]
     fn topsis_bounds() {
         let w = [0.5, 0.3, 0.2];

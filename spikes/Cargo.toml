@@ -1,6 +1,0 @@
-# Throwaway spike crates for Phase 0.2 (plan.md). Excluded from the main
-# workspace; outcomes are recorded in the plan's Decision log, the code is
-# not carried forward.
-[workspace]
-resolver = "2"
-members = ["s1-pdf", "s2-close-guard", "s3-notify", "s4-tray", "s5-datadir", "s6-single-instance"]

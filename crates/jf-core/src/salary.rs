@@ -4,7 +4,7 @@
 //!
 //! Pure functions only — no I/O, no clock — so salary parsing behaves
 //! identically on every OS. Regexes are compiled once and cached in `LazyLock`
-//! statics, mirroring the old app's module-level `re.compile`.
+//! statics.
 
 use crate::config::{Config, SalaryConfig};
 use crate::text::{compile, norm};
@@ -14,12 +14,12 @@ use std::sync::LazyLock;
 
 // ---- patterns (constant strings, compiled once below) -----------------------
 
-/// The old app's `SAL_PRE`: a `€` prefix, then a number, then an optional
+/// Prefix form: a `€` prefix, then a number, then an optional
 /// `-`/`–` range with a second number.
 const SAL_PRE_RE: &str = r"€\s*(\d[\d\s]{2,7})(?:\s*[-–]\s*€?\s*(\d[\d\s]{2,7}))?";
 
-/// The old app's `SAL_SUF`: a number (with optional range), then a `€`/`eur`
-/// suffix. Case-insensitive, like the old `re.I`.
+/// Suffix form: a number (with optional range), then a `€`/`eur`
+/// suffix. Case-insensitive.
 const SAL_SUF_RE: &str = r"(?i)(\d[\d\s]{2,6})\s*(?:[-–]\s*(\d[\d\s]{2,6}))?\s*(?:€|eur)";
 
 /// Thousands separators: a digit, then `.`/`,`, then exactly 3 digits — the
@@ -40,13 +40,12 @@ const YEAR_PERIOD_RE: &str = r"/\s*(yr|year)|per year|metin";
 /// Hour-period keywords: "/h", "/val", "per hour", "valand".
 const HOUR_PERIOD_RE: &str = r"/\s*(h|val)|per hour|valand";
 
-/// "neatskaičius" (not net) blocks the net detection, like the old code.
+/// "neatskaičius" (not net) blocks the net detection.
 const NOT_NET: &str = "neatskaic";
 
 // ---- cached regexes -------------------------------------------------------
 
-// The old app compiles each pattern once at module load. Mirror that with
-// `LazyLock` statics so the compile cost is paid at most once.
+// Each pattern is compiled at most once, on first use.
 
 /// Cached `€`-prefix salary pattern (`SAL_PRE_RE`).
 static SAL_PRE: LazyLock<Regex> = LazyLock::new(|| compile(SAL_PRE_RE));
@@ -90,14 +89,14 @@ pub enum SalaryPeriod {
 /// (and not "neatskaičius") and period.
 ///
 /// Returns `None` if no salary is found. The returned [`RawSalary`] has
-/// `currency: None` — text-parsed matches are always `€`/`eur` tokens, and the
-/// old app's `to_monthly_gross` defaults to EUR when the currency is absent.
+/// `currency: None` — text-parsed matches are always `€`/`eur` tokens, and
+/// [`to_monthly_gross`] defaults to EUR when the currency is absent.
 pub fn parse_salary(text: &str) -> Option<RawSalary> {
     // Preprocess: drop thousands separators, then drop two-digit decimals.
     let t = THOUSANDS.replace_all(text, "$1$2");
     let t = DECIMALS.replace_all(&t, "$1");
 
-    // Search SAL_PRE first, then SAL_SUF (the old code's `or` semantics).
+    // Search SAL_PRE first, then SAL_SUF.
     let m = SAL_PRE.captures(&t).or_else(|| SAL_SUF.captures(&t))?;
 
     // Extract the numbers: strip whitespace, parse as u32.
@@ -112,7 +111,7 @@ pub fn parse_salary(text: &str) -> Option<RawSalary> {
     // Net detection: "neatskaic" blocks, then check for net keywords.
     let net = !ctx.contains(NOT_NET) && NET_KEYWORDS.is_match(&ctx);
 
-    // Period detection: year → hour → month (the old code's precedence).
+    // Period detection: year → hour → month (first match wins).
     let period = if YEAR_PERIOD.is_match(&ctx) {
         SalaryPeriod::Year
     } else if HOUR_PERIOD.is_match(&ctx) {
@@ -140,7 +139,7 @@ const YEARLY_GUESS_ABOVE: f64 = 15_000.0;
 /// Currency assumed when an API gives none (spec §6.3: "default USD").
 const DEFAULT_API_CURRENCY: &str = "USD";
 
-/// Read a salary amount from an API JSON field (the old app's `_num`).
+/// Read a salary amount from an API JSON field.
 ///
 /// Numbers are taken as-is; strings have `,` removed (`"50,000"`) and are
 /// parsed as decimals. Only finite values above zero count — zero, negatives,
@@ -154,8 +153,7 @@ pub fn api_number(v: &Value) -> Option<f64> {
     (n.is_finite() && n > 0.0).then_some(n)
 }
 
-/// Build a salary from API fields (spec §6.3, task 1.4.2; the old app's
-/// `mk_sal`).
+/// Build a salary from API fields (spec §6.3, task 1.4.2).
 ///
 /// `min`/`max` are raw JSON values read with [`api_number`]. A missing bound
 /// copies the other one; both missing → `None`. Period: contains "hour" →
@@ -195,7 +193,7 @@ pub fn from_api(min: &Value, max: &Value, period: Option<&str>, currency: Option
 }
 
 /// Truncate a positive finite amount to whole units, saturating at `u32::MAX`
-/// (the old `int(x)`; absurd amounts are rejected later by the 300–60 000
+/// (absurd amounts are rejected later by the 300–60 000
 /// monthly range check).
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
 fn to_whole(x: f64) -> u32 {
@@ -226,10 +224,9 @@ pub struct MonthlyGross {
     pub net: bool,
 }
 
-/// Convert a parsed salary to monthly gross EUR (spec §6.3, task 1.4.3; the
-/// old app's `to_monthly_gross`).
+/// Convert a parsed salary to monthly gross EUR (spec §6.3, task 1.4.3).
 ///
-/// Steps, in the old app's order:
+/// Steps, in order:
 /// 1. Currency (absent → EUR, matched case-insensitively) through
 ///    `cfg.fx_to_eur`; an unknown currency gives `None`.
 /// 2. Year ÷ 12, hour × 168. A "monthly" amount still above 15 000 **after**
@@ -238,7 +235,7 @@ pub struct MonthlyGross {
 /// 4. Only a low bound within 300–60 000 €/month is accepted; the high bound
 ///    is not range-checked but is raised to at least the low bound.
 ///
-/// Rounding is half-to-even, like Python's `round`.
+/// Rounding is half-to-even.
 pub fn to_monthly_gross(raw: &RawSalary, cfg: &Config) -> Option<MonthlyGross> {
     let currency = raw.currency.as_deref().unwrap_or("EUR").to_uppercase();
     let fx = *cfg.fx_to_eur.get(&currency)?;
@@ -263,7 +260,7 @@ pub fn to_monthly_gross(raw: &RawSalary, cfg: &Config) -> Option<MonthlyGross> {
     })
 }
 
-/// Round to whole EUR, half to even (Python's `round`), saturating at
+/// Round to whole EUR, half to even, saturating at
 /// `u32::MAX` (the high bound is not range-checked).
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
 fn round_eur(x: f64) -> u32 {
@@ -283,7 +280,7 @@ pub enum SalaryDrop {
 }
 
 impl SalaryDrop {
-    /// The stored drop reason (the old app's `j["drop"]` text).
+    /// The stored drop reason (English; translated at display time).
     pub fn key(self) -> &'static str {
         match self {
             Self::OutOfRange => "salary out of range",
@@ -315,7 +312,7 @@ pub fn salary_filter(sal: Option<&MonthlyGross>, cfg: &SalaryConfig) -> Result<(
 }
 
 /// The salary criterion score in 0–1 (spec §6.3, task 1.4.4):
-/// `(mid − min) / (target − min)` clamped, with the old app's divisor floor of
+/// `(mid − min) / (target − min)` clamped, with a divisor floor of
 /// 1; 1.0 whenever `target ≤ min`; `unknown_score` with no salary.
 ///
 /// Call it only for jobs that passed [`salary_filter`].
@@ -331,16 +328,16 @@ pub fn salary_score(sal: Option<&MonthlyGross>, cfg: &SalaryConfig) -> f64 {
     ((mid - cfg.min) / span).clamp(0.0, 1.0)
 }
 
-/// Remove whitespace and parse as u32 (the old code's `int(re.sub(r"\s", "", …))`).
+/// Remove whitespace and parse as u32.
 fn parse_number(s: &str) -> Option<u32> {
     let digits: String = s.chars().filter(|c| !c.is_whitespace()).collect();
     digits.parse().ok()
 }
 
-/// The ±80-char context window around a match (the old code's
-/// `t[max(0, m.start() - 80): m.end() + 80]`), then normalised.
+/// The ±80-char context window around a match, counted in
+/// characters, then normalised.
 ///
-/// Python slices by character; the regex crate gives BYTE offsets. Convert via
+/// The regex crate gives BYTE offsets. Convert via
 /// character counting, clamp, and reconstruct.
 fn context_window(text: &str, match_start: usize, match_end: usize) -> String {
     // Convert byte offsets to character offsets.
@@ -380,7 +377,7 @@ mod tests {
 
     use super::*;
 
-    /// The spec §6.3 examples and the old test cases.
+    /// The spec §6.3 examples.
     #[test]
     fn parse_salary_formats() {
         // "4 200 - 5 500 €/mėn." → 4200–5500
@@ -443,7 +440,7 @@ mod tests {
     }
 
     /// Decimals are dropped: the two digits after the separator are removed,
-    /// keeping only the integer part (the old code's behavior).
+    /// keeping only the integer part.
     #[test]
     fn parse_salary_decimals_dropped() {
         // "12,50" → "12" (decimal part dropped).
@@ -456,7 +453,7 @@ mod tests {
 
         // A single digit left after stripping (e.g. "4,00" → "4") is too short
         // for SAL_SUF's `\d[\d\s]{2,6}` (needs ≥3 digit/space chars), so no
-        // salary is found — the old code's behavior.
+        // salary is found.
         assert!(parse_salary("4,00 EUR").is_none());
     }
 
@@ -474,7 +471,7 @@ mod tests {
         assert_eq!(sal.hi, 5000);
     }
 
-    /// En dash (–) is accepted as a range separator, like the old code.
+    /// En dash (–) is accepted as a range separator.
     #[test]
     fn parse_salary_en_dash() {
         let sal = parse_salary("4000 – 5000 EUR").expect("salary");
@@ -482,7 +479,7 @@ mod tests {
         assert_eq!(sal.hi, 5000);
     }
 
-    /// Case-insensitive matching for "eur" (the old code's `re.I`).
+    /// Case-insensitive matching for "eur".
     #[test]
     fn parse_salary_case_insensitive() {
         for input in ["5000 eur", "5000 EUR", "5000 Eur"] {
@@ -609,7 +606,7 @@ mod tests {
         }
     }
 
-    /// The spec §15 / old-suite cases: net "į rankas" × 1.65, and a yearly
+    /// The spec §15 cases: net "į rankas" × 1.65, and a yearly
     /// EUR range ÷ 12.
     #[test]
     fn to_monthly_gross_spec_cases() {
@@ -704,7 +701,7 @@ mod tests {
         assert_eq!(conv(5000, 4000).map(|m| (m.lo, m.hi)), Some((5000, 5000)));
     }
 
-    /// Half-to-even rounding, like Python's `round`.
+    /// Half-to-even rounding.
     #[test]
     fn to_monthly_gross_rounds_half_to_even() {
         let cfg = Config {
@@ -790,7 +787,7 @@ mod tests {
         assert_eq!(salary_score(Some(&gross(1000, 1000)), &limits(999.5, 1000.0, 0.0)), 0.5);
     }
 
-    /// End to end, mirroring the old scan loop and the spec §15 kinds of
+    /// End to end over the spec §15 kinds of
     /// salary: hourly, yearly, net, unknown currency, out of range.
     #[test]
     fn salary_pipeline_cases() {

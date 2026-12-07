@@ -16,7 +16,7 @@ and remote-EU job boards, matches every job against your uploaded CV, and ranks 
 | File | Purpose |
 |---|---|
 | [`CROSS_PLATFORM_SPEC.md`](CROSS_PLATFORM_SPEC.md) | Source of truth for behaviour: every rule, number, default, regex and edge case. |
-| [`plan.md`](plan.md) | Implementation plan, phase-by-phase progress and the Decision log. |
+| [`plan.md`](plan.md) | Decisions, status and open tasks. |
 | [`CLAUDE.md`](CLAUDE.md) | Guidance for AI-assisted development: invariants, stack, commands, rules. |
 | [`CHANGELOG.md`](CHANGELOG.md) | User-visible changes per release. |
 
@@ -39,5 +39,4 @@ See the Commands section of [`CLAUDE.md`](CLAUDE.md) for the full list.
 
 ## Status
 
-Pre-alpha. Phase 0 (repository, tooling, spikes) is complete; the core logic (`jf-core`) is next.
-Work is tracked task by task in [`plan.md`](plan.md).
+Pre-alpha, macOS first. Core logic and storage are done; networking is in progress. See [`plan.md`](plan.md).

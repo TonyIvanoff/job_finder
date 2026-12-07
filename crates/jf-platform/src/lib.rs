@@ -16,8 +16,8 @@ pub mod constants {
     /// Bundle identifier (placeholder; final before first release).
     pub const BUNDLE_ID: &str = "app.jobfinder.desktop";
 
-    /// Data-folder name — deliberately *not* `LT_Job_Scanner`, so the old
-    /// app's data folder is never touched (plan D4).
+    /// Data-folder name — must differ from the folder name in spec §2.1 (plan
+    /// D4).
     pub const DATA_FOLDER_NAME: &str = "JobFinder";
 
     /// Environment variable that overrides the data folder location.
@@ -58,8 +58,8 @@ mod tests {
     }
 
     #[test]
-    fn data_folder_name_differs_from_old_app() {
-        // The old app's folder must never be touched (plan D4).
+    fn data_folder_name_differs_from_spec_name() {
+        // Must differ from the spec §2.1 folder name (plan D4).
         assert_ne!(constants::DATA_FOLDER_NAME, "LT_Job_Scanner");
     }
 }

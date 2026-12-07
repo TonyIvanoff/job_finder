@@ -39,12 +39,12 @@ fn cut(s: &str, max: usize) -> &str {
 }
 
 impl Store {
-    /// Insert or refresh jobs in one transaction (spec §2.3; the old scan's
+    /// Insert or refresh jobs in one transaction (spec §2.3,
     /// `INSERT … ON CONFLICT`). New rows get `first_seen = last_seen = now`.
     /// Existing rows get `last_seen = now`; their stored `description`,
     /// `salary_json` and `fetched_at` are kept when already set, otherwise
     /// filled from this collection. Listing fields (title, company, …) keep
-    /// their first-seen values, like the old app. `fetched_at = now` marks a
+    /// their first-seen values. `fetched_at = now` marks a
     /// job collected with a description.
     pub fn upsert_jobs(&mut self, jobs: &[JobRow<'_>], now: &str) -> Result<(), StoreError> {
         let tx = self.conn.transaction()?;

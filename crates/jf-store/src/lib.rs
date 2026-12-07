@@ -18,8 +18,7 @@ use std::time::Duration;
 /// scheduled scan in another process) before failing with `SQLITE_BUSY`.
 const BUSY_TIMEOUT: Duration = Duration::from_secs(10);
 
-/// Schema v1 (spec §2.3), column for column as the old app's tables (its
-/// later-added `description`/`salary_json`/`fetched_at` folded in).
+/// Schema v1 (spec §2.3), column for column.
 ///
 /// - `jobs`: one row per job ever seen; `salary_json` is the raw salary tuple,
 ///   `description` the cached full text (≤ 12 000 chars).

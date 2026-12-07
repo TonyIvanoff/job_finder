@@ -33,7 +33,7 @@ pub struct ResultRow<'a> {
     pub analysis_json: &'a str,
 }
 
-/// Round to 4 decimals, as the old app stored scores.
+/// Round to 4 decimals (stored precision of scores).
 fn round4(x: f64) -> f64 {
     (x * 10_000.0).round() / 10_000.0
 }
@@ -198,7 +198,7 @@ mod tests {
     }
 
     /// The bulk insert is atomic: a failing row leaves nothing behind. The
-    /// same job twice in one run replaces (old `INSERT OR REPLACE`).
+    /// same job twice in one run replaces (`INSERT OR REPLACE`).
     #[test]
     fn bulk_insert_is_atomic() {
         let (_dir, mut store) = store();

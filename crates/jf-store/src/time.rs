@@ -1,6 +1,5 @@
 //! Timestamps as stored in the database (spec §2.3): ISO-8601 local time with
-//! seconds and no offset, e.g. `2026-12-07T14:05:09` — the old app's
-//! `datetime.now().isoformat(timespec="seconds")`. Strings of this one fixed
+//! seconds and no offset, e.g. `2026-12-07T14:05:09`. Strings of this one fixed
 //! format sort chronologically, so they compare directly.
 
 use chrono::{Local, NaiveDateTime};

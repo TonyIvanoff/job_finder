@@ -11,14 +11,14 @@ use regex::Regex;
 use std::collections::BTreeMap;
 
 /// The text the title-based rules read: the title plus the URL slug words,
-/// normalised (the old `analyze`'s `title`). Slugs often carry the full role
+/// normalised. Slugs often carry the full role
 /// name when the visible title is shortened.
 pub fn title_text(job: &JobText<'_>) -> String {
     norm(&format!("{} {}", job.title, slug_words(job.url)))
 }
 
 /// The text the skill and language rules read: title, company, details and
-/// the full description, normalised (the old `analyze`'s `text`).
+/// the full description, normalised.
 pub fn job_text(job: &JobText<'_>) -> String {
     norm(&[job.title, job.company, job.details, job.description].join(" "))
 }
@@ -27,7 +27,7 @@ pub fn job_text(job: &JobText<'_>) -> String {
 /// [`has_term`])?
 ///
 /// Blank terms are skipped: `has_term("")` matches any text with a word
-/// character (an old-app quirk), so one stray empty list entry would
+/// character, so one stray empty list entry would
 /// otherwise hit every job.
 pub(crate) fn any_term(terms: &[String], text: &str) -> bool {
     terms.iter().any(|t| term_hits(t, text))
@@ -147,7 +147,7 @@ pub enum FitFlag {
 }
 
 impl FitFlag {
-    /// The stored flag text (the old app's flag strings).
+    /// The stored flag text (English; translated at display time).
     pub fn text(&self) -> String {
         match self {
             Self::LanguageRequired(lang) => format!("language required: {lang}"),
@@ -168,7 +168,7 @@ const LEVEL_BEFORE_LANG: &str =
 const REQUIREMENT_AFTER_LANG: &str = r"\w*[\s-]+(speaking|language|kalb|speaker|required)";
 
 /// The penalty-language patterns, compiled once per profile and reused for
-/// every job (the old `lang_penalty_hit`).
+/// every job.
 #[derive(Debug, Clone)]
 pub struct LanguageRules {
     /// Normalised language → its two requirement patterns, in list order.
@@ -177,8 +177,7 @@ pub struct LanguageRules {
 
 impl LanguageRules {
     /// Compile the patterns for `profile.language_penalty`. Blank entries are
-    /// skipped; the language text is regex-escaped (the old app inserted it
-    /// raw), and an entry whose pattern still fails to compile is skipped
+    /// skipped; the language text is regex-escaped, and an entry whose pattern still fails to compile is skipped
     /// rather than aborting the scan.
     pub fn new(profile: &ProfileConfig) -> Self {
         let penalty = profile
@@ -248,7 +247,7 @@ pub fn red_flags(title: &str, profile: &ProfileConfig, role: f64) -> Vec<FitFlag
 }
 
 /// Whether only title-level fields can be analysed: the job has no
-/// description (the old `not job.get("description")`).
+/// description.
 pub fn is_title_only(job: &JobText<'_>) -> bool {
     job.description.is_empty()
 }
@@ -274,7 +273,7 @@ pub struct Analysis {
     pub missing: Vec<String>,
     /// The user's custom skills found in the job.
     pub custom_hits: Vec<String>,
-    /// Flags, in the old app's order: language, seniority, red flags, title-only.
+    /// Flags, in order: language, seniority, red flags, title-only.
     pub flags: Vec<FitFlag>,
 }
 
@@ -297,7 +296,7 @@ impl<'a> FitAnalyzer<'a> {
         }
     }
 
-    /// Analyse one job (spec §6.2, task 1.6.4; the old `analyze`):
+    /// Analyse one job (spec §6.2, task 1.6.4):
     /// `fit = w.role·role + w.skills·skills + w.language·language +
     /// w.seniority·seniority − red_flag_penalty × red-flag categories hit`,
     /// clamped to 0–1, with weights from `profile.fit_weights`.
@@ -346,7 +345,7 @@ pub fn analyze(job: &JobText<'_>, cfg: &Config) -> Analysis {
 // ---- quick title score (task 1.6.5) ------------------------------------------
 
 /// Quick title score for choosing which detail pages to open (spec §5 step 6,
-/// task 1.6.5; the old `quick_title_score`), on the [`title_text`]: 3 if a
+/// task 1.6.5), on the [`title_text`]: 3 if a
 /// target role matches, +1 for a role word, +1 for a domain word, +1 per
 /// search keyword found. Jobs scoring 0 are not opened; the rest are opened
 /// highest first, up to the per-site caps.
@@ -480,7 +479,7 @@ mod tests {
         assert_eq!(skill_score(&text, &p1).score, 1.0);
     }
 
-    /// Spec §15 / old suite: custom skills raise the skills score and all 4
+    /// Spec §15: custom skills raise the skills score and all 4
     /// custom hits are found.
     #[test]
     fn skill_score_custom_skills() {
@@ -609,7 +608,7 @@ mod tests {
         assert_eq!(FitFlag::TitleOnly.text(), "title-only analysis");
     }
 
-    /// The old suite's job: an IT service delivery manager posting.
+    /// A sample IT service delivery manager posting.
     fn delivery_job() -> JobText<'static> {
         JobText {
             title: "IT Service Delivery Manager",
@@ -620,7 +619,7 @@ mod tests {
         }
     }
 
-    /// Spec §15 / old suite: custom skills raise fit and all 4 are found.
+    /// Spec §15: custom skills raise fit and all 4 are found.
     #[test]
     fn analyze_custom_skills_raise_fit() {
         let mut cfg = Config::default();
@@ -674,7 +673,7 @@ mod tests {
     }
 
     /// Spec §15: a required penalty language zeroes the language component
-    /// and is flagged; flags come in the old order and the fit is clamped.
+    /// and is flagged; flags come in the documented order and the fit is clamped.
     #[test]
     fn analyze_language_penalty_and_flag_order() {
         let cfg = Config::default();

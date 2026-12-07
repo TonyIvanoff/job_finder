@@ -31,7 +31,7 @@ static WORLDWIDE: LazyLock<Regex> = LazyLock::new(|| compile(r"worldwide|anywher
 static EU_TIMEZONE: LazyLock<Regex> = LazyLock::new(|| compile(r"\b(cet|cest|eet|eest)\b|(utc|gmt)\s*\+\s*[0-3]\b"));
 
 /// Can a remote job with this location text be done from Lithuania? (spec
-/// §6.4, task 1.5.1; the old app's `eu_eligibility`.)
+/// §6.4, task 1.5.1.)
 ///
 /// The text is normalised (lowercase, no diacritics) and checked in order:
 /// empty / `?` / `remote` → 0.6; Lithuania / Lietuva / Baltic → 1.0;
@@ -58,13 +58,12 @@ pub fn eu_eligibility(geo: &str) -> Option<f64> {
 /// "first 3 000 chars of description").
 const DESCRIPTION_CHARS: usize = 3000;
 
-/// Location score of a Lithuanian job (spec §6.4, task 1.5.2; the old scan
-/// loop's `s_loc` for non-EU jobs): 1.0 if any `cfg.locations` stem matches
+/// Location score of a Lithuanian job (spec §6.4, task 1.5.2): 1.0 if any `cfg.locations` stem matches
 /// (job word-start rule, [`has_term`]) in the title, details, the first 3 000
 /// characters of the description or the URL; otherwise 0.0.
 ///
 /// The CV city stem is already part of `cfg.locations` (the CV profile patch
-/// puts it there). An empty list scores every job 1.0, like the old app.
+/// puts it there). An empty list scores every job 1.0.
 pub fn lt_location_score(job: &JobText<'_>, cfg: &Config) -> f64 {
     if cfg.locations.is_empty() {
         return 1.0;
@@ -82,7 +81,7 @@ pub fn lt_location_score(job: &JobText<'_>, cfg: &Config) -> f64 {
 mod tests {
     use super::*;
 
-    /// The plan / old-suite cases.
+    /// The plan's example cases.
     #[test]
     fn eu_eligibility_spec_cases() {
         assert_eq!(eu_eligibility("Europe"), Some(1.0));
@@ -181,7 +180,7 @@ mod tests {
         assert_eq!(lt_location_score(&job("PM", "", &far, ""), &cfg), 0.0);
     }
 
-    /// An empty stem list scores every job 1.0 (old `not locs`).
+    /// An empty stem list scores every job 1.0.
     #[test]
     fn lt_location_score_empty_list() {
         let cfg = Config {

@@ -281,8 +281,18 @@ Verified: run 47776605977 — all 8 jobs green, incl. the ubuntu AppImage/DEB bu
       jf-core now has 35. Sub-phase **1.1 complete** (1.1.1–1.1.6).
 
 **1.2 Text normalisation and matching** (spec §6.1)
-- [ ] **1.2.1** `norm()`: NFKD, strip combining marks, lowercase (`unicode-normalization`) + tests (`vadovė`↔`vadov`,
+- [x] **1.2.1** `norm()`: NFKD, strip combining marks, lowercase (`unicode-normalization`) + tests (`vadovė`↔`vadov`,
       Cyrillic)
+      → **Done:** `pub fn norm(&str) -> String` in the new `crates/jf-core/src/text.rs` (registered in
+      lib.rs; `unicode-normalization = "0.1"` added to jf-core deps). Exact mirror of the old app's `norm`:
+      `text.chars().nfkd()` → drop chars with non-zero canonical combining class → `to_lowercase()`, in
+      that order. Fidelity win: the crate's `char::canonical_combining_class` is the same UCD table
+      Python's `unicodedata.combining` reads, so no general-category approximation was needed. Gotchas:
+      `UnicodeNormalization` is a trait on `char` iterators (`text.chars().nfkd()`), not an enum with
+      `.normalize()`; `str::starts_with` takes `&String`/`&str`, not `String`. 3 offline tests (LT
+      diacritics + the `vadovė`↔`vadov` prefix relation + decomposed-input equivalence + idempotence;
+      Cyrillic ё/й decompose while Ukrainian і survives; non-marks survive, empty input, `İ` edge).
+      jf-core now has 38.
 - [ ] **1.2.2** `has_term(term, text)`: match at word start. Terms ≤3 chars must match a whole word + tests
       (`sla`≠`slack`)
 - [ ] **1.2.3** `has_term_cv(term, text)`: also not preceded by a letter, `+`, `#` or `.` (no look-behind; explicit

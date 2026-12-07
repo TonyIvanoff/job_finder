@@ -7,3 +7,5 @@
 //!
 //! Time comes in through a `Clock` trait so the limiter is testable without
 //! real sleeping.
+
+pub mod clock;

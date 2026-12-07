@@ -588,11 +588,20 @@ All tests run against a temp DB.
 
 **Acceptance:** repository tests pass on all CI OSes. The schema matches spec §2.3 column for column.
 
+**Status (2026-12-07):** all tasks done; the schema test (2.2) passes and 21 jf-store tests pass locally on macOS.
+**Pending:** the cross-OS half of the acceptance — a manual `gh workflow run ci.yml` (D25) for Windows/Linux.
+
 ---
 
 ### Phase 3 — `jf-net`: polite fetching (parallel with Phase 1/2)
 
-- [ ] **3.1** `Clock` trait (real + fake) for sleeps and now + fake-clock test helpers
+- [x] **3.1** `Clock` trait (real + fake) for sleeps and now + fake-clock test helpers
+      → **Done:** `crates/jf-net/src/clock.rs`: `pub trait Clock: Send + Sync { now() -> tokio::time::Instant; wall() ->
+      DateTime<Utc>; sleep(Duration) -> Sleep }` (boxed future, so `Arc<dyn Clock>` works), `SystemClock`, and
+      `FakeClock::new(wall_start)` with `sleeps()` / `elapsed()`. Design: both sit on **tokio time**, and tests run under
+      a paused runtime (`#[tokio::test(start_paused = true)]`), so sleeps finish instantly but overlap correctly across
+      concurrent tasks (a hand-stepped fake would serialise parallel hosts' sleeps). The fake's wall clock moves with
+      virtual time. New deps: `tokio` (time, sync; dev + macros, rt, test-util), `chrono`. 3 tests.
 - [ ] **3.2** `Fetcher` trait (`get(url) -> Response{status, headers, body}`) + a `reqwest` implementation: rustls +
       `rustls-platform-verifier` (OS trust store, which covers the spec's "TLS fallback"), gzip/brotli, 25 s
       timeout (robots 15 s), desktop UA, `Accept-Language: lt,en;q=0.8`, no cookies, redirects limited

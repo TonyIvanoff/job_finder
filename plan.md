@@ -405,8 +405,16 @@ Verified: run 47776605977 — all 8 jobs green, incl. the ubuntu AppImage/DEB bu
       raised to `lo` but not checked. Rounding is half-to-even (`round_ties_even`) to match Python's `round`.
       5 tests (spec §15 net 2000–2600 → 3300–4290 and yearly 60–72k → 5000–6000; currency/FX/unknown; periods incl.
       the post-FX 15 000 edge; range edges; banker's rounding). jf-core now 81.
-- [ ] **1.4.4** `salary_filter`, `salary_score` (incl. `include_unknown` / `unknown_score`) + tests: every case in
+- [x] **1.4.4** `salary_filter`, `salary_score` (incl. `include_unknown` / `unknown_score`) + tests: every case in
       spec §15 (hour/year/net/unknown currency/out-of-range)
+      → **Done:** `pub fn salary_filter(Option<&MonthlyGross>, &SalaryConfig) -> Result<(), SalaryDrop>` +
+      `pub fn salary_score(Option<&MonthlyGross>, &SalaryConfig) -> f64` + `pub enum SalaryDrop{OutOfRange,NotStated}`
+      (`key()` = the stored English reasons "salary out of range" / "salary not stated") in `salary.rs`. Port of the
+      old scan-loop block: out of range iff `(min > 0 && hi < min) || (max > 0 && lo > max)` (limits inclusive); no
+      salary → `NotStated` unless `include_unknown`. Score = `(mid − min) / max(1, target − min)` clamped 0–1, 1.0 if
+      `target ≤ min`, `unknown_score` with no salary. 4 tests (range edges + 0 = no limit, unknown show/hide, score
+      cases incl. clamping, target ≤ min and the divisor floor, end-to-end hour/year/net/unknown-currency/
+      out-of-range). jf-core now 85. **Sub-phase 1.4 complete.**
 
 **1.5 Location / eligibility** (spec §6.4)
 - [ ] **1.5.1** `eu_eligibility(geo) -> Option<f64>`: the rules and values from spec §6.4, including CET/EET/UTC+0…+3

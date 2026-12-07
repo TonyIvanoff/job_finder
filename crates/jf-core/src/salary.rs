@@ -1,12 +1,12 @@
 //! Salary parsing (spec §6.3): from free text (plan task 1.4.1) and from
 //! job-board API fields (task 1.4.2), then converted to monthly gross EUR
-//! (task 1.4.3).
+//! (task 1.4.3), filtered and scored (task 1.4.4).
 //!
 //! Pure functions only — no I/O, no clock — so salary parsing behaves
 //! identically on every OS. Regexes are compiled once and cached in `LazyLock`
 //! statics, mirroring the old app's module-level `re.compile`.
 
-use crate::config::Config;
+use crate::config::{Config, SalaryConfig};
 use crate::text::norm;
 use regex::Regex;
 use serde_json::Value;
@@ -275,6 +275,67 @@ pub fn to_monthly_gross(raw: &RawSalary, cfg: &Config) -> Option<MonthlyGross> {
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
 fn round_eur(x: f64) -> u32 {
     x.round_ties_even() as u32
+}
+
+// ---- filter and score -------------------------------------------------------
+
+/// Why the salary rule hides a job (spec §6.3). Stored as the English
+/// [`key`](SalaryDrop::key) and translated at display time.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SalaryDrop {
+    /// The range is entirely below `salary.min` or above `salary.max`.
+    OutOfRange,
+    /// No usable salary and `salary.include_unknown` is off.
+    NotStated,
+}
+
+impl SalaryDrop {
+    /// The stored drop reason (the old app's `j["drop"]` text).
+    pub fn key(self) -> &'static str {
+        match self {
+            Self::OutOfRange => "salary out of range",
+            Self::NotStated => "salary not stated",
+        }
+    }
+}
+
+/// The salary filter (spec §6.3, task 1.4.4): hide a job if `hi < min` or
+/// `lo > max` (a limit of 0 means none), or, with no salary, if
+/// `include_unknown` is off.
+///
+/// `sal` is the [`to_monthly_gross`] result; `None` means not stated (or not
+/// convertible, e.g. an unknown currency).
+pub fn salary_filter(sal: Option<&MonthlyGross>, cfg: &SalaryConfig) -> Result<(), SalaryDrop> {
+    match sal {
+        Some(s) => {
+            let below = cfg.min > 0.0 && f64::from(s.hi) < cfg.min;
+            let above = cfg.max > 0.0 && f64::from(s.lo) > cfg.max;
+            if below || above {
+                Err(SalaryDrop::OutOfRange)
+            } else {
+                Ok(())
+            }
+        }
+        None if cfg.include_unknown => Ok(()),
+        None => Err(SalaryDrop::NotStated),
+    }
+}
+
+/// The salary criterion score in 0–1 (spec §6.3, task 1.4.4):
+/// `(mid − min) / (target − min)` clamped, with the old app's divisor floor of
+/// 1; 1.0 whenever `target ≤ min`; `unknown_score` with no salary.
+///
+/// Call it only for jobs that passed [`salary_filter`].
+pub fn salary_score(sal: Option<&MonthlyGross>, cfg: &SalaryConfig) -> f64 {
+    let Some(s) = sal else {
+        return cfg.unknown_score;
+    };
+    if cfg.target <= cfg.min {
+        return 1.0;
+    }
+    let mid = (f64::from(s.lo) + f64::from(s.hi)) / 2.0;
+    let span = (cfg.target - cfg.min).max(1.0);
+    ((mid - cfg.min) / span).clamp(0.0, 1.0)
 }
 
 /// Remove whitespace and parse as u32 (the old code's `int(re.sub(r"\s", "", …))`).
@@ -660,5 +721,109 @@ mod tests {
         // 1001 × 0.5 = 500.5 → 500; 1003 × 0.5 = 501.5 → 502.
         let m = to_monthly_gross(&raw(1001, 1003, false, SalaryPeriod::Month, Some("XXX")), &cfg).expect("in range");
         assert_eq!((m.lo, m.hi), (500, 502));
+    }
+
+    /// A monthly gross range for the filter/score tests.
+    fn gross(lo: u32, hi: u32) -> MonthlyGross {
+        MonthlyGross { lo, hi, net: false }
+    }
+
+    /// A salary config with the given limits (other fields default).
+    fn limits(min: f64, target: f64, max: f64) -> SalaryConfig {
+        SalaryConfig {
+            min,
+            target,
+            max,
+            ..Default::default()
+        }
+    }
+
+    /// Filter: `hi < min` / `lo > max` hide; overlapping ranges and the
+    /// exact limits pass; 0 means no limit.
+    #[test]
+    fn salary_filter_range() {
+        let cfg = limits(2500.0, 3000.0, 6000.0);
+        let f = |lo, hi| salary_filter(Some(&gross(lo, hi)), &cfg);
+        assert_eq!(f(1500, 2400), Err(SalaryDrop::OutOfRange));
+        assert_eq!(f(6100, 7000), Err(SalaryDrop::OutOfRange));
+        assert_eq!(f(2000, 2500), Ok(()), "hi == min passes");
+        assert_eq!(f(6000, 8000), Ok(()), "lo == max passes");
+        assert_eq!(f(2000, 9000), Ok(()), "range spanning both limits passes");
+
+        let open = limits(0.0, 3000.0, 0.0);
+        assert_eq!(salary_filter(Some(&gross(300, 300)), &open), Ok(()));
+        assert_eq!(salary_filter(Some(&gross(60_000, 60_000)), &open), Ok(()));
+        assert_eq!(SalaryDrop::OutOfRange.key(), "salary out of range");
+    }
+
+    /// Unknown salary: shown by default, hidden when `include_unknown` is off.
+    #[test]
+    fn salary_filter_unknown() {
+        assert_eq!(salary_filter(None, &SalaryConfig::default()), Ok(()));
+        let hide = SalaryConfig {
+            include_unknown: false,
+            ..Default::default()
+        };
+        assert_eq!(salary_filter(None, &hide), Err(SalaryDrop::NotStated));
+        assert_eq!(SalaryDrop::NotStated.key(), "salary not stated");
+    }
+
+    /// Score: linear from min to target on the midpoint, clamped; 1.0 when
+    /// target ≤ min; `unknown_score` with no salary.
+    #[test]
+    fn salary_score_cases() {
+        let cfg = limits(2000.0, 3000.0, 0.0);
+        let sc = |lo, hi| salary_score(Some(&gross(lo, hi)), &cfg);
+        assert_eq!(sc(2400, 2600), 0.5);
+        assert_eq!(sc(2000, 2000), 0.0);
+        assert_eq!(sc(1000, 1500), 0.0, "clamped below");
+        assert_eq!(sc(4000, 5000), 1.0, "clamped above");
+
+        // Default config: min 0, target 3000 → 1500 scores 0.5.
+        let d = SalaryConfig::default();
+        assert_eq!(salary_score(Some(&gross(1000, 2000)), &d), 0.5);
+        assert_eq!(salary_score(None, &d), 0.5);
+        let custom = SalaryConfig {
+            unknown_score: 0.3,
+            ..Default::default()
+        };
+        assert_eq!(salary_score(None, &custom), 0.3);
+
+        // target ≤ min → 1.0 for any salary.
+        assert_eq!(salary_score(Some(&gross(500, 500)), &limits(3000.0, 3000.0, 0.0)), 1.0);
+        assert_eq!(salary_score(Some(&gross(500, 500)), &limits(3000.0, 2000.0, 0.0)), 1.0);
+
+        // Divisor floor of 1 when target − min < 1.
+        assert_eq!(salary_score(Some(&gross(1000, 1000)), &limits(999.5, 1000.0, 0.0)), 0.5);
+    }
+
+    /// End to end, mirroring the old scan loop and the spec §15 kinds of
+    /// salary: hourly, yearly, net, unknown currency, out of range.
+    #[test]
+    fn salary_pipeline_cases() {
+        let cfg = Config {
+            salary: limits(2500.0, 4000.0, 0.0),
+            ..Default::default()
+        };
+        let run = |raw: RawSalary| {
+            let m = to_monthly_gross(&raw, &cfg);
+            salary_filter(m.as_ref(), &cfg.salary).map(|()| salary_score(m.as_ref(), &cfg.salary))
+        };
+
+        // Hourly 20 € × 168 = 3360 → (3360 − 2500) / 1500.
+        let s = run(raw(20, 20, false, SalaryPeriod::Hour, None)).expect("hourly kept");
+        assert!((s - 860.0 / 1500.0).abs() < 1e-9);
+        // Yearly 60–72k → 5000–6000 → 1.0.
+        assert_eq!(run(raw(60_000, 72_000, false, SalaryPeriod::Year, None)), Ok(1.0));
+        // Net 2000–2600 → 3300–4290 gross; mid 3795 → 0.86.
+        let s = run(parse_salary("2000 - 2600 € į rankas").expect("salary")).expect("net kept");
+        assert!((s - 1295.0 / 1500.0).abs() < 1e-9);
+        // Unknown currency → no salary → unknown_score (shown by default).
+        assert_eq!(run(raw(3000, 4000, false, SalaryPeriod::Month, Some("JPY"))), Ok(0.5));
+        // Below the minimum → hidden.
+        assert_eq!(
+            run(raw(1500, 2000, false, SalaryPeriod::Month, None)),
+            Err(SalaryDrop::OutOfRange)
+        );
     }
 }

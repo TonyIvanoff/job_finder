@@ -270,7 +270,15 @@ Verified: run 47776605977 — all 8 jobs green, incl. the ubuntu AppImage/DEB bu
       are never rewritten by `save` (overrides only). 2 offline tests pass; jf-core now has 33. Gotcha:
       `Value::from(f64)` is f64-backed (`2000.0`) and `PartialEq`-differs from `json!(2000)`'s integer form —
       assert mapped numbers by parsing through `json!(from_str::<Value>(…))`.
-- [ ] **1.1.6** CLI value parsing for `--set`: JSON first, else string + test
+- [x] **1.1.6** CLI value parsing for `--set`: JSON first, else string + test
+      → **Done:** `parse_set_value(raw) -> Value` in `crates/jf-core/src/overrides.rs` — `serde_json::from_str`,
+      falling back to `Value::String(raw)` on any parse error (the old `cfg_set`: `json.loads(raw)` except
+      `ValueError` → raw; spec §12). Decisions: strict JSON, so `NaN`/`Infinity` (which Python's `json`
+      accepted) become strings; a quoted JSON string loses its quotes (`"\"x\""` → `x`); surrounding whitespace
+      is fine for both parsers; `"null"` → `Value::Null` stored as-is — the old deep-merge's `None` replaced
+      too, so there is no reset-to-default semantics and the typed config surfaces a null leaf as
+      `Invalid`. The `path=value` split on the first `=` stays with the clap CLI (8.1). 2 offline tests pass;
+      jf-core now has 35. Sub-phase **1.1 complete** (1.1.1–1.1.6).
 
 **1.2 Text normalisation and matching** (spec §6.1)
 - [ ] **1.2.1** `norm()`: NFKD, strip combining marks, lowercase (`unicode-normalization`) + tests (`vadovė`↔`vadov`,

@@ -205,6 +205,23 @@ impl Overrides {
     }
 }
 
+/// Parse the value part of a `--set path=value` CLI argument (spec §12, task
+/// 1.1.6): **JSON first, else the raw string** — the old app's `cfg_set`
+/// (`json.loads(raw)`, `ValueError` → `raw`). The caller splits `path=value`
+/// on the first `=` (the clap CLI, task 8.1).
+///
+/// `"3000"` → number, `"true"` → bool, `"[\"a\"]"` → array,
+/// `"{\"min\": 100}"` → object, `"\"quoted\""` → the string `quoted` (a
+/// JSON string loses its quotes), and anything unparseable (`linkedin`,
+/// `1.2.3`, `""`) → string. Strict JSON throughout: `NaN`/`Infinity` —
+/// which Python's `json` accepted — fall back to strings here. `"null"` →
+/// JSON null, stored as-is: deep-merge keeps a nested null at its path (the
+/// old app's `None` replaced too), so the typed config rejects it like any
+/// other schema violation — there is no reset-to-default semantics.
+pub fn parse_set_value(raw: &str) -> Value {
+    serde_json::from_str(raw).unwrap_or_else(|_| Value::String(raw.to_owned()))
+}
+
 /// Apply the old app's `load_config` compatibility mappings to the merged
 /// settings in place (spec §4/§8, task 1.1.5). `overrides` is the raw user
 /// map:
@@ -469,5 +486,44 @@ mod tests {
         assert_eq!(mixed.config().unwrap().rate.interval_seconds, 10.0);
         // The legacy keys stay readable on the typed config.
         assert_eq!(slower.config().unwrap().delay_seconds, Some(10.0));
+    }
+
+    #[test]
+    fn parse_set_value_is_json_first_else_string() {
+        // JSON first (old app's cfg_set: `json.loads(raw)` except → raw).
+        assert_eq!(parse_set_value("3000"), json!(3000));
+        assert_eq!(parse_set_value("1.5"), json!(1.5));
+        assert_eq!(parse_set_value("true"), json!(true));
+        assert_eq!(parse_set_value("false"), json!(false));
+        assert_eq!(parse_set_value("null"), Value::Null);
+        assert_eq!(parse_set_value("[1, 2]"), json!([1, 2]));
+        assert_eq!(parse_set_value("{\"min\": 100}"), json!({"min": 100}));
+        // A JSON string loses its quotes; bare text stays a string.
+        assert_eq!(parse_set_value("\"quoted\""), json!("quoted"));
+        assert_eq!(parse_set_value("linkedin"), json!("linkedin"));
+        // Unparseable → the raw string, verbatim.
+        assert_eq!(parse_set_value("1.2.3"), json!("1.2.3"));
+        assert_eq!(parse_set_value(""), json!(""));
+        assert_eq!(parse_set_value("  "), json!("  "));
+        // Strict JSON: NaN/Infinity (Python-isms) are strings here.
+        assert_eq!(parse_set_value("NaN"), json!("NaN"));
+        // Surrounding whitespace is fine for both parsers.
+        assert_eq!(parse_set_value(" 3000 "), json!(3000));
+    }
+
+    #[test]
+    fn parse_set_value_feeds_the_store() {
+        let mut overrides = Overrides::new();
+        overrides.set("salary.min", parse_set_value("2500")).unwrap();
+        assert_eq!(overrides.config().unwrap().salary.min, 2500.0);
+        overrides.set("keywords", parse_set_value("[\"a\", \"b\"]")).unwrap();
+        assert_eq!(
+            overrides.config().unwrap().keywords,
+            vec!["a".to_string(), "b".to_string()]
+        );
+        // A null value is stored as-is (old deep-merge: None replaced), so
+        // the typed config surfaces it as a schema violation — no reset.
+        overrides.set("salary.min", parse_set_value("null")).unwrap();
+        assert!(matches!(overrides.config(), Err(OverridesError::Invalid { .. })));
     }
 }

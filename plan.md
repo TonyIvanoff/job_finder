@@ -486,7 +486,11 @@ Verified: run 47776605977 — all 8 jobs green, incl. the ubuntu AppImage/DEB bu
       and a future n×n editor both fit. Deviation: empty / non-square / non-finite / ≤0 entries → `None` (old app
       would crash or give NaN). 4 tests (default 57.1/28.6/14.3 % with λ=3, CI=CR=0; inconsistent matrix; n = 1, 2,
       4, 9; invalid inputs). jf-core now 116.
-- [ ] **1.7.2** `topsis_abs(vec, w)` with ideal 1, anti-ideal 0, weighted Euclidean + bounds tests
+- [x] **1.7.2** `topsis_abs(vec, w)` with ideal 1, anti-ideal 0, weighted Euclidean + bounds tests
+      → **Done:** `pub fn topsis_abs(&[f64], &[f64]) -> f64` in `rank.rs` — old `topsis_abs`: d⁺ = ‖w·(1−x)‖,
+      d⁻ = ‖w·x‖, score = d⁻/(d⁺+d⁻), 0.0 when both are 0; pairs by position (old `zip` truncation). 3 tests (spec §15
+      bounds; midpoint 0.5, hand-computed case, weighting/monotonicity, zero weights; all-0.5 job = `min_score`
+      under the default AHP weights). jf-core now 119.
 - [ ] **1.7.3** `evaluate(pool, cfg, seen, now)`: shown/drop_reason (`remote only for: …`, `salary out of range`,
       `salary not stated`, `below threshold`), is_new, recent (`new_window_hours`), sort by score desc, stats + test
 

@@ -81,6 +81,22 @@ pub fn ahp_weights<R: AsRef<[f64]>>(matrix: &[R]) -> Option<Ahp> {
     })
 }
 
+/// Absolute TOPSIS score (spec §6.5, task 1.7.2; the old `topsis_abs`):
+/// fixed reference points — ideal 1 and anti-ideal 0 on every criterion — so
+/// scores are comparable between scans. With weighted Euclidean distances
+/// d⁺ = ‖w·(1 − x)‖ and d⁻ = ‖w·x‖, `score = d⁻ / (d⁺ + d⁻)`; 1.0 is the
+/// ideal job. Returns 0.0 when both distances are 0 (all weights 0).
+///
+/// `values` and `weights` pair up by position; extra entries on either side
+/// are ignored (the old `zip`). Criterion values are expected in 0–1.
+pub fn topsis_abs(values: &[f64], weights: &[f64]) -> f64 {
+    let (dp2, dn2) = values.iter().zip(weights).fold((0.0, 0.0), |(dp, dn), (x, w)| {
+        (dp + (w * (1.0 - x)).powi(2), dn + (w * x).powi(2))
+    });
+    let (dp, dn) = (dp2.sqrt(), dn2.sqrt());
+    if dp + dn > 0.0 { dn / (dp + dn) } else { 0.0 }
+}
+
 #[cfg(test)]
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used)]
@@ -150,5 +166,42 @@ mod tests {
         assert!(ahp_weights(&[[1.0, -2.0], [-0.5, 1.0]]).is_none());
         assert!(ahp_weights(&[[1.0, f64::NAN], [1.0, 1.0]]).is_none());
         assert!(ahp_weights(&[[1.0, f64::INFINITY], [0.0, 1.0]]).is_none());
+    }
+
+    /// Spec §15 / old suite: bounds 1 and 0.
+    #[test]
+    fn topsis_bounds() {
+        let w = [0.5, 0.3, 0.2];
+        assert!((topsis_abs(&[1.0, 1.0, 1.0], &w) - 1.0).abs() < 1e-12);
+        assert!(topsis_abs(&[0.0, 0.0, 0.0], &w).abs() < 1e-12);
+    }
+
+    /// Midpoint, weighting, monotonicity and the degenerate zero-weight case.
+    #[test]
+    fn topsis_values() {
+        let w = [0.5, 0.3, 0.2];
+        // All criteria 0.5 → equidistant → 0.5.
+        assert!((topsis_abs(&[0.5, 0.5, 0.5], &w) - 0.5).abs() < 1e-12);
+        // A hand-computed case: d⁺ = ‖(0.1, 0.15, 0.2)‖, d⁻ = ‖(0.4, 0.15, 0)‖.
+        let dp = (0.1f64.powi(2) + 0.15f64.powi(2) + 0.2f64.powi(2)).sqrt();
+        let dn = (0.4f64.powi(2) + 0.15f64.powi(2)).sqrt();
+        assert!((topsis_abs(&[0.8, 0.5, 0.0], &w) - dn / (dp + dn)).abs() < 1e-12);
+        // The heavier criterion matters more.
+        assert!(topsis_abs(&[1.0, 0.0, 0.0], &w) > topsis_abs(&[0.0, 1.0, 0.0], &w));
+        // Raising any criterion never lowers the score.
+        assert!(topsis_abs(&[0.6, 0.5, 0.5], &w) > topsis_abs(&[0.5, 0.5, 0.5], &w));
+        // All weights zero (or nothing to compare) → 0.
+        assert_eq!(topsis_abs(&[0.7, 0.7], &[0.0, 0.0]), 0.0);
+        assert_eq!(topsis_abs(&[], &[]), 0.0);
+    }
+
+    /// With the default AHP weights, the default thresholds read sensibly:
+    /// an all-0.5 job sits exactly at `min_score`.
+    #[test]
+    fn topsis_with_default_ahp() {
+        let cfg = Config::default();
+        let w = ahp_weights(&cfg.ahp_matrix).expect("valid").weights;
+        assert!((topsis_abs(&[0.5, 0.5, 0.5], &w) - cfg.min_score).abs() < 1e-12);
+        assert!(topsis_abs(&[0.9, 0.5, 1.0], &w) > topsis_abs(&[0.5, 0.9, 1.0], &w));
     }
 }

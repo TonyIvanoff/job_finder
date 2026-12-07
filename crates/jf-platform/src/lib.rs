@@ -38,12 +38,17 @@ pub mod constants {
     /// Name of the user-settings file inside the data folder.
     pub const CONFIG_FILE: &str = "config.json";
 
+    /// Name of the SQLite database inside the data folder (spec §2.2).
+    pub const DB_FILE: &str = "jobs.db";
+
     /// Name of the per-host cooldown file (spec §4).
     pub const COOLDOWN_FILE: &str = "cooldown.json";
 
     /// Name of the settings backup written before a CV profile is applied.
     pub const CONFIG_BACKUP_FILE: &str = "config.backup.json";
 }
+
+pub mod data_dir;
 
 #[cfg(test)]
 mod tests {

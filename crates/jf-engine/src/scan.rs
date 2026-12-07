@@ -25,6 +25,7 @@ use jf_store::{Store, StoreError};
 use serde::Serialize;
 use std::collections::HashSet;
 use std::path::Path;
+use std::sync::{Mutex, PoisonError};
 
 /// Why a scan did not run or could not be saved.
 #[derive(Debug, thiserror::Error)]
@@ -67,8 +68,10 @@ pub enum Phase {
     Save,
 }
 
-/// Progress reported while scanning.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// Progress reported while scanning; serialised for the UI as
+/// `{"kind": "log", "value": "…"}` etc.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(tag = "kind", content = "value", rename_all = "snake_case")]
 pub enum ScanEvent {
     /// A new run row exists.
     Started {
@@ -117,8 +120,9 @@ pub struct ScanOutcome {
 
 /// What a scan works with.
 pub struct ScanEnv<'a> {
-    /// The database.
-    pub store: &'a mut Store,
+    /// The database, shared with the app: locked only briefly (start and
+    /// save), never across a network wait.
+    pub store: &'a Mutex<Store>,
     /// The polite client (with the cooldown store attached).
     pub client: &'a PoliteClient,
     /// Time source.
@@ -135,6 +139,12 @@ impl std::fmt::Debug for ScanEnv<'_> {
             .field("lock_path", &self.lock_path)
             .finish_non_exhaustive()
     }
+}
+
+/// Run `f` with the database locked (a poisoned lock still holds a valid
+/// connection).
+fn db<T>(store: &Mutex<Store>, f: impl FnOnce(&mut Store) -> Result<T, StoreError>) -> Result<T, StoreError> {
+    f(&mut store.lock().unwrap_or_else(PoisonError::into_inner))
 }
 
 /// Stored timestamp for a wall-clock instant (local time, spec §2.3).
@@ -202,10 +212,9 @@ pub async fn run_scan(
     let now = stamp(started);
     let window_start = stamp(started - Duration::hours(i64::from(cfg.new_window_hours)));
     let regions: Vec<&str> = cfg.regions.iter().map(|r| region_str(*r)).collect();
-    let run_id = env.store.create_run(&now, &regions.join(","))?;
+    let run_id = db(env.store, |s| s.create_run(&now, &regions.join(",")))?;
     on(ScanEvent::Started { run_id });
-    let seen = env.store.known_jobs()?;
-    let cached = env.store.cached_details()?;
+    let (seen, cached) = db(env.store, |s| Ok((s.known_jobs()?, s.cached_details()?)))?;
     let known: HashSet<String> = seen.keys().cloned().collect();
 
     // ① Collect, all selected sources in parallel (the limiter serialises
@@ -320,11 +329,11 @@ pub async fn run_scan(
         stats_json: &stats_json,
         sources_json: &sources_json,
     };
-    if let Err(e) = env.store.save_run(&save) {
+    if let Err(e) = db(env.store, |s| s.save_run(&save)) {
         // Best effort: keep the run from looking as if it is still going.
-        let _ = env
-            .store
-            .finish_run(run_id, &finished, RunStatus::Interrupted, &stats_json, &sources_json);
+        let _ = db(env.store, |s| {
+            s.finish_run(run_id, &finished, RunStatus::Interrupted, &stats_json, &sources_json)
+        });
         return Err(e.into());
     }
     if let Some(c) = env.client.cooldowns() {
@@ -447,7 +456,7 @@ mod tests {
     }
 
     /// Run one scan on the rig with `cfg`, collecting events.
-    async fn scan(r: &Rig, store: &mut Store, cfg: &Config) -> (Result<ScanOutcome, ScanError>, Vec<ScanEvent>) {
+    async fn scan(r: &Rig, store: &Mutex<Store>, cfg: &Config) -> (Result<ScanOutcome, ScanError>, Vec<ScanEvent>) {
         let events = Mutex::new(Vec::new());
         let on = |e: ScanEvent| events.lock().unwrap().push(e);
         let lock = r.dir.path().join("scan.lock");
@@ -465,8 +474,8 @@ mod tests {
     #[tokio::test(start_paused = true)]
     async fn offline_scan_end_to_end() {
         let r = rig();
-        let mut store = Store::open(&r.dir.path().join("jobs.db")).unwrap();
-        let (out, events) = scan(&r, &mut store, &cfg()).await;
+        let store = Mutex::new(Store::open(&r.dir.path().join("jobs.db")).unwrap());
+        let (out, events) = scan(&r, &store, &cfg()).await;
         let out = out.unwrap();
 
         let s = out.stats;
@@ -490,43 +499,51 @@ mod tests {
         assert!(events.contains(&ScanEvent::Log("remoteok: 10".into())));
         assert_eq!(events.last(), Some(&ScanEvent::Phase(Phase::Save)));
 
-        let run = store.get_run(out.run_id).unwrap().unwrap();
+        let run = store.lock().unwrap().get_run(out.run_id).unwrap().unwrap();
         assert_eq!((run.status.as_str(), run.regions.as_str()), ("done", "lt,eu"));
         let stats: serde_json::Value = serde_json::from_str(run.stats_json.as_deref().unwrap()).unwrap();
         assert_eq!(stats["raw"], 60);
         let srcs: serde_json::Value = serde_json::from_str(run.sources_json.as_deref().unwrap()).unwrap();
         assert_eq!(srcs[0]["state"]["kind"], "ok");
-        assert_eq!(store.run_jobs(out.run_id).unwrap().len(), 60);
-        assert_eq!(store.known_jobs().unwrap().len(), 60);
-        let cached = store.cached_details().unwrap();
+        assert_eq!(store.lock().unwrap().run_jobs(out.run_id).unwrap().len(), 60);
+        assert_eq!(store.lock().unwrap().known_jobs().unwrap().len(), 60);
+        let cached = store.lock().unwrap().cached_details().unwrap();
         assert_eq!(cached.len(), 10, "Remote OK descriptions cached");
 
         // A second scan: same jobs, none new.
-        let (again, _) = scan(&r, &mut store, &cfg()).await;
+        let (again, _) = scan(&r, &store, &cfg()).await;
         let again = again.unwrap();
         assert_eq!(again.stats.new, 0);
-        assert!(store.run_jobs(again.run_id).unwrap().iter().all(|j| !j.is_new));
+        assert!(
+            store
+                .lock()
+                .unwrap()
+                .run_jobs(again.run_id)
+                .unwrap()
+                .iter()
+                .all(|j| !j.is_new)
+        );
     }
 
     #[tokio::test(start_paused = true)]
     async fn stop_words_regions_and_sites() {
         let r = rig();
-        let mut store = Store::open(&r.dir.path().join("jobs.db")).unwrap();
+        let store = Mutex::new(Store::open(&r.dir.path().join("jobs.db")).unwrap());
         let mut c = cfg();
         c.exclude = vec!["manager".into()];
-        let out = scan(&r, &mut store, &c).await.0.unwrap();
+        let out = scan(&r, &store, &c).await.0.unwrap();
         assert_eq!(out.stats.raw, 60);
         assert!(out.stats.after_exclude < 60, "stop word removed jobs");
 
         let mut c = cfg();
         c.regions = vec![Region::Lt];
-        let out = scan(&r, &mut store, &c).await.0.unwrap();
+        let out = scan(&r, &store, &c).await.0.unwrap();
         assert_eq!(out.sources.len(), 1);
         assert_eq!(out.sources[0].source, "cvbankas");
 
         let mut c = cfg();
         c.sites = vec![jf_core::config::Site::Remoteok];
-        let out = scan(&r, &mut store, &c).await.0.unwrap();
+        let out = scan(&r, &store, &c).await.0.unwrap();
         assert_eq!(
             out.sources.iter().map(|x| x.source.as_str()).collect::<Vec<_>>(),
             ["remoteok"]
@@ -536,14 +553,52 @@ mod tests {
     #[tokio::test(start_paused = true)]
     async fn refuses_without_keywords_or_while_locked() {
         let r = rig();
-        let mut store = Store::open(&r.dir.path().join("jobs.db")).unwrap();
+        let store = Mutex::new(Store::open(&r.dir.path().join("jobs.db")).unwrap());
         let mut c = cfg();
         c.keywords = vec!["  ".into()];
-        assert_eq!(scan(&r, &mut store, &c).await.0.unwrap_err().code(), "NO_KEYWORDS");
+        assert_eq!(scan(&r, &store, &c).await.0.unwrap_err().code(), "NO_KEYWORDS");
 
         let _held = ScanLock::try_acquire(&r.dir.path().join("scan.lock")).unwrap();
-        assert_eq!(scan(&r, &mut store, &cfg()).await.0.unwrap_err().code(), "SCAN_RUNNING");
-        assert_eq!(store.latest_done_run().unwrap(), None, "no run was created");
+        assert_eq!(scan(&r, &store, &cfg()).await.0.unwrap_err().code(), "SCAN_RUNNING");
+        assert_eq!(
+            store.lock().unwrap().latest_done_run().unwrap(),
+            None,
+            "no run was created"
+        );
+    }
+
+    #[test]
+    fn events_serialise_for_the_ui() {
+        let j = |e: &ScanEvent| serde_json::to_string(e).unwrap();
+        assert_eq!(
+            j(&ScanEvent::Started { run_id: 3 }),
+            r#"{"kind":"started","value":{"run_id":3}}"#
+        );
+        assert_eq!(
+            j(&ScanEvent::Phase(Phase::Collect)),
+            r#"{"kind":"phase","value":"collect"}"#
+        );
+        assert_eq!(j(&ScanEvent::Log("x".into())), r#"{"kind":"log","value":"x"}"#);
+    }
+
+    /// The scan future can be spawned on a multi-threaded runtime.
+    #[test]
+    fn scan_future_is_send() {
+        fn assert_send<T: Send>(_: &T) {}
+        let r = rig();
+        let store = Mutex::new(Store::open(&r.dir.path().join("jobs.db")).unwrap());
+        let lock = r.dir.path().join("scan.lock");
+        let on = |_e: ScanEvent| {};
+        let c = cfg();
+        let env = ScanEnv {
+            store: &store,
+            client: &r.client,
+            clock: &r.clock,
+            sources: &r.sources,
+            lock_path: &lock,
+        };
+        let fut = run_scan(&c, env, &on);
+        assert_send(&fut);
     }
 
     #[test]

@@ -82,11 +82,14 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
 - M2 done (`jf-engine`, 5 tests): `lock` (ScanLock on `scan.lock`, fs4), `scan::run_scan` (NO_KEYWORDS → lock →
   run row → parallel collect → stop words → cached descriptions → evaluate → `Store::save_run`, one transaction;
   ScanEvent progress; RunStats). `Site::key` (jf-core); `save_run` + `upsert_jobs_on` (jf-store).
+- M3 done (`src-tauri`, 5 tests; 7.1 `jf-platform::data_dir` pure builder + `resolve`, 4 tests): AppState (shared
+  `Mutex<Store>`, ScanGuard), startup fix-up only when the lock is free, commands `app_info`, `get_scan_state`,
+  `scan_start` (clamped rates, cooldowns, net log → `scan://progress`, `scan://finished`), `get_results`; close
+  guard on CloseRequested + ExitRequested → `ui://close-blocked`. Scan holds the DB lock only at start and save.
 
 ## Open tasks
 
 ### M Thin Mac slice (D30) — after P3, before P4–P9 breadth
-- M3 Minimal shell: data dir, store, `scan_start`, `get_results`, `scan://progress`; close guard (D3).
 - M4 Minimal UI: Scan button, progress line, Results list (title, company, salary, score, link) in EN/LT/RU;
   i18n key-parity test (same keys, no empty values, matching placeholders).
 Acceptance: `cargo tauri dev` on macOS runs a real polite scan and lists ranked jobs. Later phases extend these
@@ -132,7 +135,6 @@ Acceptance: §15 CV test passes; every format extracts with no OS tools.
 Acceptance: deterministic offline scan; order and counters match §5.
 
 ### P7 jf-platform (§9, §13)
-- 7.1 `data_dir(os, env)` pure + runtime wrapper (creates the folder). Tests.
 - 7.2 Scheduler builders for all 3 OSes (pure, tested on Mac): launchd plist + bootstrap/bootout; schtasks
   create/query/delete (no console window); systemd user timer, cron fallback; stable exe path; self-repair at
   startup. Only the macOS path is run for real now (D28).

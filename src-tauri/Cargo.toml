@@ -36,3 +36,8 @@ jf-sources = { path = "../crates/jf-sources" }
 jf-store = { path = "../crates/jf-store" }
 jf-engine = { path = "../crates/jf-engine" }
 jf-platform = { path = "../crates/jf-platform" }
+anyhow = "1.0.105"
+chrono = { version = "0.4.45", default-features = false, features = ["std", "clock"] }
+
+[dev-dependencies]
+tempfile = "3.27.0"

@@ -1,48 +1,35 @@
-//! JobFinder app shell (Phase 0 skeleton).
+//! JobFinder app shell — the thin Mac slice (plan M3, D30).
 //!
-//! Grows into the full command/event surface in Phase 8 (plan.md §2.4):
-//! commands, menus, tray, close guard and the CLI/headless entry. Phase 0
-//! only proves the pipeline end to end: one window, one command, plugins
-//! wired, single-instance focus-on-second-launch.
+//! Startup: data folder → database → interrupted-run fix-up. Commands:
+//! `app_info`, `get_scan_state`, `scan_start`, `get_results`. Events:
+//! `scan://progress`, `scan://finished`, `ui://close-blocked`.
+//!
+//! Close guard (D3, D18): while this process scans, closing the window and
+//! quitting (⌘Q, menu) are refused and the UI is told via
+//! `ui://close-blocked`; the scan finishes and saves. When idle, closing
+//! quits. Menus, tray, CLI and the scheduled path come in P8.
 
-use jf_platform::constants;
-use serde::Serialize;
-use tauri::Manager;
+pub mod commands;
+pub mod state;
 
-/// Basic app information for the UI header / diagnostics.
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct AppInfo {
-    pub name: String,
-    pub version: String,
-    pub identifier: String,
-    pub os: String,
-    /// `Some` when `JOBFINDER_HOME` overrides the data folder.
-    pub data_dir_override: Option<String>,
-}
+use state::AppState;
+use tauri::{Emitter, Manager, RunEvent, WindowEvent};
 
-/// Name, version, bundle id, OS and the `JOBFINDER_HOME` override (if any) —
-/// shown by the UI placeholder header and handy for diagnostics.
-#[tauri::command]
-fn app_info(app: tauri::AppHandle) -> AppInfo {
-    AppInfo {
-        name: constants::PRODUCT_NAME.to_string(),
-        version: app.package_info().version.to_string(),
-        identifier: constants::BUNDLE_ID.to_string(),
-        os: std::env::consts::OS.to_string(),
-        data_dir_override: std::env::var(constants::DATA_DIR_ENV)
-            .ok()
-            .filter(|value| !value.is_empty()),
-    }
+/// Event: a close or quit was refused because a scan is running.
+pub const EV_CLOSE_BLOCKED: &str = "ui://close-blocked";
+
+/// Whether this app is scanning (false before the state exists).
+fn scanning(app: &tauri::AppHandle) -> bool {
+    app.try_state::<AppState>().is_some_and(|s| s.is_scanning())
 }
 
 /// Build and run the Tauri application.
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
         // Second launch: focus (and unminimise) the existing window instead
-        // of starting a copy. The callback also receives the forwarded CLI
-        // args, which Phase 8 uses for `--scheduled` (plan D12, spike S6).
+        // of starting a copy. The forwarded args carry `--scheduled` in P8
+        // (plan D12).
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             if let Some(window) = app.get_webview_window("main") {
                 let _ = window.unminimize();
@@ -52,10 +39,39 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![app_info])
-        .run(tauri::generate_context!())
-        .unwrap_or_else(|error| {
-            eprintln!("error while running JobFinder: {error}");
+        .setup(|app| {
+            let dir = jf_platform::data_dir::resolve()?;
+            app.manage(AppState::open(&dir)?);
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                if scanning(window.app_handle()) {
+                    api.prevent_close();
+                    let _ = window.emit(EV_CLOSE_BLOCKED, ());
+                }
+            }
+        })
+        .invoke_handler(tauri::generate_handler![
+            commands::app_info,
+            commands::get_scan_state,
+            commands::scan_start,
+            commands::get_results,
+        ])
+        .build(tauri::generate_context!());
+    let app = match app {
+        Ok(app) => app,
+        Err(error) => {
+            eprintln!("error while starting JobFinder: {error}");
             std::process::exit(1);
-        });
+        }
+    };
+    app.run(|app, event| {
+        if let RunEvent::ExitRequested { api, .. } = event {
+            if scanning(app) {
+                api.prevent_exit();
+                let _ = app.emit(EV_CLOSE_BLOCKED, ());
+            }
+        }
+    });
 }

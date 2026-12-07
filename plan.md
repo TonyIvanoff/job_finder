@@ -1,6 +1,6 @@
 # JobFinder — Plan
 
-Spec: `CROSS_PLATFORM_SPEC.md` ("§N"). Rules: `CLAUDE.md`. One task at a time; when done, delete it and add one
+Spec: `spec/` ("§N" = `spec/NN-*.md`). Rules: `CLAUDE.md`. One task at a time; when done, delete it and add one
 line to **Status**. A phase is done when its tasks are gone and its acceptance holds.
 
 ## Decisions
@@ -23,6 +23,11 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   "copy from" old files are authored by us.
 - D28 **Mac first.** Build and test on macOS only. Windows/Linux testing happens after the Mac app is complete
   (Phase 12), on those machines, by the user. Keep OS-specific code testable via pure builders.
+- D29 Spec split into `spec/NN-*.md` (one per §, old-app pointers removed); data the old spec only pointed to
+  is authored into `spec/07a-cv-data.md` (task 5.0).
+- D30 Thin Mac slice first (M1–M4 after P3): one LT + one EU source end to end in a bare window, then breadth.
+- D31 Fixtures come from real pages captured once by the user with a dev-only tool (4.0), then anonymised.
+- D32 i18n strings are added with each UI piece; the key-parity test exists from M4 on.
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -77,7 +82,21 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   also after DNS (any address); re-check per fetch; redirects only to public hosts. Tests.
 Acceptance: limiter tests prove the §4 defaults with no real sleeping.
 
+### M Thin Mac slice (D30) — after P3, before P4–P9 breadth
+- M1 Do 4.0 first (real pages). `Job` type + `Source` trait (part of 4.1) and two sources: cvbankas (HTML) + remoteok (JSON API), each
+  with a fixture + snapshot test.
+- M2 Minimal pipeline in jf-engine: lock → run → collect (no detail pages) → evaluate → save in one transaction.
+  Offline test with fake fetcher + fake clock.
+- M3 Minimal shell: data dir, store, `scan_start`, `get_results`, `scan://progress`; close guard (D3).
+- M4 Minimal UI: Scan button, progress line, Results list (title, company, salary, score, link) in EN/LT/RU;
+  i18n key-parity test (same keys, no empty values, matching placeholders).
+Acceptance: `cargo tauri dev` on macOS runs a real polite scan and lists ranked jobs. Later phases extend these
+pieces instead of rebuilding them.
+
 ### P4 jf-sources (§3)
+- 4.0 Dev-only capture tool (`cargo run -p jf-sources --example capture -- <site>`, not shipped): through the
+  real limiter + fetcher, one listing page (+ one detail page) per source → `fixtures/raw/` (gitignored). The
+  user runs it once; we anonymise names/emails/phones and copy to `fixtures/<site>/`. No other traffic.
 - 4.1 `Job` type (id `<site>:<num>`, else first 12 hex of MD5 of key/URL), `Source` trait, URL canonicalisation,
   title from slug words, per-source status (found, requests, status, queued, last error ≤120 chars). Tests.
 - 4.2 Built-in sources per §3.1, each with a hand-written fixture + snapshot test: linkedin/linkedin_eu (step 10,
@@ -94,9 +113,10 @@ Acceptance: every fixture parses (snapshots); §15 portal tests pass; one manual
 - 5.1 Extraction: extension allowlist, ≤10 MB, text ≥200 chars else SCANNED_OR_EMPTY, `.doc` → DOC_UNSUPPORTED;
   PDF (D17), DOCX, ODT, RTF stripper, TXT/MD (BOM, lossy); store as `cv/cv.<ext>` (only latest). One sample CV
   in every format as fixtures. Tests.
-- 5.2 Author constant data from §7.2 (15-group taxonomy with terms, 16 languages, 11 cities + stems, role nouns
-  EN+LT, C-level map, group→query map, penalty pool, Nordic set; record choices in Decisions). Parse: titles
-  (≤12), skills, languages + basic level (30 chars), years from ranges, seniority, city, queries (≤7). §15 test.
+- 5.0 Write `spec/07a-cv-data.md` (data only): 15-group taxonomy with EN + LT stem terms, 16 languages (EN, LT,
+  native names), 11 cities + LT case stems, role nouns EN+LT, C-level map, group→query map (senior/non-senior),
+  penalty pool, Nordic set, basic-level markers. The user reviews it before 5.2.
+- 5.2 Encode §7a as constants. Parse: titles (≤12), skills, languages + basic level (30 chars), years from ranges, seniority, city, queries (≤7). §15 test.
 - 5.3 `build_profile_patch` (§7.3); `cv_profile.json`; apply with edits + backup `config.backup.json`; restore.
   Tests (no junior roles for a senior CV).
 Acceptance: §15 CV test passes; every format extracts with no OS tools.
@@ -152,8 +172,7 @@ run with GUI open shows progress.
 Acceptance: all of §11 reachable without menus; keyboard-only works; usable in all three languages.
 
 ### P10 i18n + a11y (§11.6, §11.7)
-- 10.1 Key-parity check (same keys, no empty values, matching placeholders) as a test.
-- 10.2 A11y pass: labels, aria on tabs/modals/toasts, focus trap, focus ring, reduced motion, VoiceOver check.
+- 10.1 Review LT/RU wording in context (user). 10.2 A11y pass: labels, aria on tabs/modals/toasts, focus trap, focus ring, reduced motion, VoiceOver check.
 
 ### P11 Packaging
 - 11.1 macOS `app` + `dmg`; then Windows `nsis`/`msi` (WebView2 bootstrapper, AUMID), Linux AppImage/deb (+rpm).

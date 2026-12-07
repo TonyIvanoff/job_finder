@@ -15,7 +15,7 @@ and remote-EU job boards, matches every job against your uploaded CV, and ranks 
 
 | File | Purpose |
 |---|---|
-| [`CROSS_PLATFORM_SPEC.md`](CROSS_PLATFORM_SPEC.md) | Source of truth for behaviour: every rule, number, default, regex and edge case. |
+| [`spec/`](spec/README.md) | Source of truth for behaviour, one file per section. |
 | [`plan.md`](plan.md) | Decisions, status and open tasks. |
 | [`CLAUDE.md`](CLAUDE.md) | Guidance for AI-assisted development: invariants, stack, commands, rules. |
 | [`CHANGELOG.md`](CHANGELOG.md) | User-visible changes per release. |

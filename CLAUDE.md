@@ -3,7 +3,7 @@
 **JobFinder**: local, private desktop app (macOS first, later Windows/Linux). Scans Lithuanian and remote-EU job
 boards, matches jobs to the user's CV, ranks with AHP + TOPSIS.
 
-- Behaviour source of truth: `CROSS_PLATFORM_SPEC.md` (read only the § the task needs). Plan + status: `plan.md`.
+- Behaviour source of truth: `spec/` — one file per § (index `spec/README.md`); read only what the task needs. Plan + status: `plan.md`.
 - Work one plan task at a time. When done: delete the task from `plan.md`, add one line to its Status.
 - **From scratch (D27):** never read, search or refer to any other project or folder. Where the spec says
   "copy from" old files, write that data/strings yourself and note choices in plan Decisions.
@@ -56,7 +56,7 @@ checked in Rust. Custom portals: SSRF guard (incl. after DNS) + robots. Uploads 
   user overrides; UI-editable keys via one whitelist.
 - i18n: every user-visible string in all three JSON files; English fallback; stored values are English keys;
   platform-neutral wording.
-- Tests offline; fixtures hand-written; every §15 test exists; test every new pure function.
+- Tests offline; fixtures = anonymised captures (plan 4.0) or hand-written; every §15 test exists; test every new pure function.
 
 ## Process
 Re-read the task's spec § first. Gates: fmt, clippy, test. Bump version + CHANGELOG for user-visible changes.

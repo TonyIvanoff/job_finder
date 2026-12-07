@@ -560,7 +560,12 @@ I/O dependencies. Coverage of `jf-core` ≥ 85 % (cargo-llvm-cov).
       can put jobs + results + finish-run in a single transaction. Old `save_results` details kept: `INSERT OR
       REPLACE`, score/fit rounded to 4 decimals, booleans 0/1, unknown salary → NULLs. 2 tests (round trip;
       atomicity via an aborting trigger + replace semantics). jf-store 14 tests.
-- [ ] **2.6** Queries: latest done run; results of run (+ job join) + tests
+- [x] **2.6** Queries: latest done run; results of run (+ job join) + tests
+      → **Done:** new `crates/jf-store/src/queries.rs`: `RunInfo`, `StoredResult`, `JobListing`, `ResultWithJob` (owned
+      read types; NULL text → "" since the old app wrote NULLs) + `Store::latest_done_run()`, `get_run(id)`,
+      `run_results(run_id)` (shown rows joined with `jobs`, `ORDER BY is_new DESC, score DESC` — old `api_results`).
+      Shared `pub(crate)` row readers `result_with_job` / `run_info` + test helpers (`store`, `add_jobs`, `add_run`)
+      for 2.7–2.8. 2 tests. jf-store 16 tests.
 - [ ] **2.7** Queries: summary (last 30 runs, totals: distinct jobs ever shown, jobs in DB, scans total) and chart
       (last 20 done) + tests
 - [ ] **2.8** Queries: full history (every job ever shown, latest shown result, count of runs matched, present in

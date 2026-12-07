@@ -5,6 +5,7 @@
 //! repositories for jobs, runs and results.
 
 pub mod jobs;
+pub mod queries;
 pub mod results;
 pub mod runs;
 pub mod time;

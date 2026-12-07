@@ -41,12 +41,31 @@ fn is_word_char(c: char) -> bool {
 /// still pass it in.
 ///
 /// Boundary rules are explicit char checks, not regex (CLAUDE.md: the `regex`
-/// crate has no look-behind — the same infrastructure serves `has_term_cv` in
-/// task 1.2.3). "Word start" = position 0 or a non-word char before; "whole
-/// word" = end of text or a non-word char after. Empty term: matches only when
-/// the text contains a word character — the old app's `\b` + `\b` pattern
-/// quirk.
+/// crate has no look-behind — the same infrastructure serves [`has_term_cv`]).
+/// "Word start" = position 0 or a non-word char before; "whole word" = end of
+/// text or a non-word char after. Empty term: matches only when the text
+/// contains a word character — the old app's `\b` + `\b` pattern quirk.
 pub fn has_term(term: &str, text: &str) -> bool {
+    match_term(term, text, false)
+}
+
+/// CV-text term match (spec §6.1, plan task 1.2.3): [`has_term`] **plus** the
+/// char before the term must not be `+`, `#` or `.` either — the old app's
+/// cvparse.py `has` look-behind `(?<![\w+#.])`. Glued tokens therefore never
+/// count: `net` does not hit `.net` or `asp.net`, `android` does not hit
+/// `ios+android`. A hyphen is not glue (`objective-c` still hits `c`), and the
+/// block is on the left only: `c` hits `c#` at the start of the token. The CV
+/// left boundary is a subset of the job rule's, so every [`has_term`] match
+/// with a non-glued left boundary is also a [`has_term_cv`] match.
+pub fn has_term_cv(term: &str, text: &str) -> bool {
+    match_term(term, text, true)
+}
+
+/// Shared implementation of [`has_term`] and [`has_term_cv`]. `cv` adds the
+/// CV left-glue block ([`cv_glue`]) on top of the word-start rule; everything
+/// else — normalisation of both sides, the empty-term quirk, the whole-word
+/// tail for ≤3-char terms — is identical.
+fn match_term(term: &str, text: &str, cv: bool) -> bool {
     let term = norm(term);
     let text = norm(text);
     if term.is_empty() {
@@ -57,10 +76,22 @@ pub fn has_term(term: &str, text: &str) -> bool {
         if !text[i..].starts_with(term.as_str()) {
             return false;
         }
-        let word_start = text[..i].chars().next_back().is_none_or(|c| !is_word_char(c));
+        let free_before = match text[..i].chars().next_back() {
+            None => true,
+            Some(c) => !(is_word_char(c) || cv && cv_glue(c)),
+        };
         let word_end = !whole_word || text[i + term.len()..].chars().next().is_none_or(|c| !is_word_char(c));
-        word_start && word_end
+        free_before && word_end
     })
+}
+
+/// The CV rule's extra left-glue characters (spec §6.1, task 1.2.3): `+`, `#`,
+/// `.` — the old cvparse.py look-behind `(?<![\w+#.])` excludes these on top
+/// of word chars. Its `\w` class includes digits and `_`, broader than the
+/// spec's "letter, `+`, `#` or `.`"; the old code is the reference (plan
+/// task 1.2.3).
+fn cv_glue(c: char) -> bool {
+    matches!(c, '+' | '#' | '.')
 }
 
 #[cfg(test)]
@@ -156,5 +187,45 @@ mod tests {
         assert!(!has_term("", "---"));
         assert!(has_term("", "a"));
         assert!(has_term("", "a b"));
+    }
+
+    /// The CV rule's extra left block (spec §6.1, task 1.2.3; old cvparse.py
+    /// `has` look-behind `(?<![\w+#.])`): a term preceded by `.`, `+` or `#`
+    /// is glued to the token before it and does not match — while the job rule
+    /// accepts the same position. The empty term keeps the `\b`+`\b` quirk.
+    #[test]
+    fn has_term_cv_blocks_glued_terms() {
+        assert!(!has_term_cv("net", ".net developer")); // dot glue
+        assert!(has_term("net", ".net developer")); // the job rule allows it
+        assert!(!has_term_cv("android", "ios+android")); // plus glue
+        assert!(has_term("android", "ios+android"));
+        assert!(!has_term_cv("net", "asp.net")); // letter glue (blocks both)
+        assert!(!has_term_cv("c", "1c")); // digit = word char
+        assert!(has_term_cv("c", "objective-c")); // hyphen is not glue
+        assert!(!has_term_cv("rust", "experiencerust")); // word glue, both rules
+        assert!(has_term_cv("", "a")); // empty-term quirk, unchanged
+        assert!(!has_term_cv("", "---"));
+    }
+
+    /// The C-family taxonomy terms of the old app (`c#`, `.net`, `c++`): the
+    /// block is on the LEFT only — a term at the start of `c#` matches, and the
+    /// whole-word tail looks only at the char after the term.
+    #[test]
+    fn has_term_cv_c_family_edge_cases() {
+        assert!(has_term_cv("c", "c# developer"));
+        assert!(has_term_cv("c", "c++ developer"));
+        assert!(has_term_cv("c#", "c# developer"));
+        assert!(has_term_cv(".net", "c# .net developer"));
+        assert!(!has_term_cv(".net", "asp.net developer")); // preceded by a letter
+        assert!(!has_term_cv("sla", "i-slack")); // whole-word tail still applies
+    }
+
+    /// Both sides normalise in the CV rule too — the old callers did
+    /// `has(norm(t), tn)` at the call site.
+    #[test]
+    fn has_term_cv_normalises_both_sides() {
+        assert!(has_term_cv("vadov", "Vadovė"));
+        assert!(has_term_cv("Vadov", "VADOVĖS"));
+        assert!(has_term_cv("елка", "ЁЛКА"));
     }
 }

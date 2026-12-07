@@ -306,8 +306,18 @@ Verified: run 47776605977 — all 8 jobs green, incl. the ubuntu AppImage/DEB bu
       `\b`+`\b` pattern quirk). 4 tests (word-start incl. multi-word/hyphenated terms, `sla`≠`slack`
       with punctuation/digit neighbours, LT/Cyrillic normalisation on both sides, empty term).
       jf-core now has 42.
-- [ ] **1.2.3** `has_term_cv(term, text)`: also not preceded by a letter, `+`, `#` or `.` (no look-behind; explicit
+- [x] **1.2.3** `has_term_cv(term, text)`: also not preceded by a letter, `+`, `#` or `.` (no look-behind; explicit
       char checks) + tests (`c#`, `.net`, `c++` edge cases)
+      → **Done:** `pub fn has_term_cv(&str, &str) -> bool` in `crates/jf-core/src/text.rs`; `has_term` was
+      refactored onto a shared private `match_term(term, text, cv)` + `cv_glue(c)` (`+`, `#`, `.`) so both
+      rules share one boundary engine. Left boundary = not a word char AND (cv mode) not `+`/`#`/`.` — the
+      old cvparse.py `has` look-behind `(?<![\w+#.])`; its `\w` includes digits and `_`, broader than the
+      spec's "letter", so the old code is the reference. The block is LEFT-only: `c` still hits `c#`/`c++`
+      at a token start; a hyphen is not glue (`objective-c` hits `c`); the whole-word tail, both-sides
+      normalisation and the empty-term quirk are identical to `has_term`. 3 tests (glue blocks with
+      job-rule contrast, C-family taxonomy edge cases `c#`/`.net`/`c++` from the old TAXONOMY, both-sides
+      normalisation). jf-core now has 45. Gotcha: clippy `nonminimal_bool` fires on `!a && !(b && c)` —
+      write `!(a || b && c)`.
 - [ ] **1.2.4** `slug_words(url)` + test
 
 **1.3 Query/skill parser** (spec §8.1)

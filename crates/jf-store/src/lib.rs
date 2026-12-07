@@ -86,6 +86,9 @@ pub enum StoreError {
         /// Highest version this build can migrate to.
         supported: u32,
     },
+    /// No run has this id.
+    #[error("no run with id {0}")]
+    NoSuchRun(i64),
 }
 
 impl StoreError {
@@ -94,6 +97,7 @@ impl StoreError {
         match self {
             Self::Sqlite(_) => "DB_ERROR",
             Self::SchemaTooNew { .. } => "DB_TOO_NEW",
+            Self::NoSuchRun(_) => "DB_NO_RUN",
         }
     }
 }

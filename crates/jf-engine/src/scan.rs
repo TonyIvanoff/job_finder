@@ -1,0 +1,564 @@
+//! The scan pipeline, minimal slice (spec §5; plan M2): pre-check → lock →
+//! run row → ① collect → stop words → cached descriptions → ③ evaluate →
+//! save jobs, results and the finished run in one transaction.
+//!
+//! Detail pages (②), reports and notifications come later (P6); this slice
+//! is what they extend.
+
+use crate::lock::{LockError, ScanLock};
+use chrono::{DateTime, Duration, Local, Utc};
+use jf_core::config::{Config, Region};
+use jf_core::evaluate::{EvaluatedJob, PoolJob, evaluate};
+use jf_core::fit::Analysis;
+use jf_core::job::JobText;
+use jf_core::salary::RawSalary;
+use jf_core::text::has_term;
+use jf_net::clock::Clock;
+use jf_net::retry::PoliteClient;
+use jf_sources::job::Job;
+use jf_sources::source::{CollectCtx, Source, SourceStatus};
+use jf_store::jobs::JobRow;
+use jf_store::results::ResultRow;
+use jf_store::runs::{RunSave, RunStatus};
+use jf_store::time::to_iso;
+use jf_store::{Store, StoreError};
+use serde::Serialize;
+use std::collections::HashSet;
+use std::path::Path;
+
+/// Why a scan did not run or could not be saved.
+#[derive(Debug, thiserror::Error)]
+pub enum ScanError {
+    /// No search queries (spec §5 step 1).
+    #[error("no search queries: upload a CV or set queries in Settings")]
+    NoKeywords,
+    /// Another scan holds the lock.
+    #[error("a scan is already running")]
+    ScanRunning,
+    /// The lock file failed.
+    #[error(transparent)]
+    Lock(LockError),
+    /// The database failed.
+    #[error(transparent)]
+    Store(#[from] StoreError),
+}
+
+impl ScanError {
+    /// Stable error code for the UI.
+    pub fn code(&self) -> &'static str {
+        match self {
+            Self::NoKeywords => "NO_KEYWORDS",
+            Self::ScanRunning => "SCAN_RUNNING",
+            Self::Lock(_) => "LOCK_ERROR",
+            Self::Store(e) => e.code(),
+        }
+    }
+}
+
+/// The scan phases shown in progress (spec §5).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Phase {
+    /// ① Collect listings.
+    Collect,
+    /// ③ Analyse.
+    Analyse,
+    /// Saving.
+    Save,
+}
+
+/// Progress reported while scanning.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ScanEvent {
+    /// A new run row exists.
+    Started {
+        /// Its id.
+        run_id: i64,
+    },
+    /// A phase began.
+    Phase(Phase),
+    /// A live log line.
+    Log(String),
+}
+
+/// Run stats (spec §5 "Run stats").
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize)]
+pub struct RunStats {
+    /// Jobs collected from all sources.
+    pub raw: usize,
+    /// Left after the stop words.
+    pub after_exclude: usize,
+    /// Analysed with a full description.
+    pub analyzed_full: usize,
+    /// Hidden as not open to Lithuania.
+    pub cut_geo: usize,
+    /// Hidden by the salary filter.
+    pub cut_salary: usize,
+    /// Hidden below the thresholds.
+    pub cut_score: usize,
+    /// Shown.
+    pub shown: usize,
+    /// Shown and never seen before.
+    pub new: usize,
+    /// Shown and first seen within the "New" window.
+    pub recent: usize,
+}
+
+/// A finished scan.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ScanOutcome {
+    /// The run id.
+    pub run_id: i64,
+    /// Its stats.
+    pub stats: RunStats,
+    /// Per-source status.
+    pub sources: Vec<SourceStatus>,
+}
+
+/// What a scan works with.
+pub struct ScanEnv<'a> {
+    /// The database.
+    pub store: &'a mut Store,
+    /// The polite client (with the cooldown store attached).
+    pub client: &'a PoliteClient,
+    /// Time source.
+    pub clock: &'a dyn Clock,
+    /// Available sources; the config picks which run.
+    pub sources: &'a [Box<dyn Source>],
+    /// `scan.lock` in the data folder.
+    pub lock_path: &'a Path,
+}
+
+impl std::fmt::Debug for ScanEnv<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ScanEnv")
+            .field("lock_path", &self.lock_path)
+            .finish_non_exhaustive()
+    }
+}
+
+/// Stored timestamp for a wall-clock instant (local time, spec §2.3).
+fn stamp(t: DateTime<Utc>) -> String {
+    to_iso(t.with_timezone(&Local).naive_local())
+}
+
+/// The stored region name.
+fn region_str(r: Region) -> &'static str {
+    match r {
+        Region::Lt => "lt",
+        Region::Eu => "eu",
+    }
+}
+
+/// Whether a stop word hits the job's title, company, details or URL (spec §5
+/// step 4).
+pub fn excluded(job: &Job, exclude: &[String]) -> bool {
+    if exclude.is_empty() {
+        return false;
+    }
+    let text = format!("{} {} {} {}", job.title, job.company, job.details, job.url);
+    exclude.iter().any(|t| !t.trim().is_empty() && has_term(t, &text))
+}
+
+/// The stored analysis JSON (spec §2.3 `results.analysis`).
+pub fn analysis_json(a: &Analysis) -> String {
+    serde_json::json!({
+        "matched": a.matched,
+        "missing": a.missing,
+        "flags": a.flags.iter().map(|f| f.text()).collect::<Vec<_>>(),
+        "custom": a.custom_hits,
+        "role": a.role,
+        "skills": a.skills,
+        "lang": a.language,
+        "sen": a.seniority,
+    })
+    .to_string()
+}
+
+/// The sources the config selects: enabled site, selected region.
+fn selected<'s>(cfg: &Config, sources: &'s [Box<dyn Source>]) -> Vec<&'s dyn Source> {
+    sources
+        .iter()
+        .map(AsRef::as_ref)
+        .filter(|s| cfg.regions.contains(&s.region()) && cfg.sites.iter().any(|site| site.key() == s.key()))
+        .collect()
+}
+
+/// Run a scan.
+pub async fn run_scan(
+    cfg: &Config,
+    env: ScanEnv<'_>,
+    on: &(dyn Fn(ScanEvent) + Send + Sync),
+) -> Result<ScanOutcome, ScanError> {
+    if cfg.keywords.iter().all(|k| k.trim().is_empty()) {
+        return Err(ScanError::NoKeywords);
+    }
+    let _lock = ScanLock::try_acquire(env.lock_path).map_err(|e| match e {
+        LockError::Busy => ScanError::ScanRunning,
+        other => ScanError::Lock(other),
+    })?;
+
+    let started = env.clock.wall();
+    let now = stamp(started);
+    let window_start = stamp(started - Duration::hours(i64::from(cfg.new_window_hours)));
+    let regions: Vec<&str> = cfg.regions.iter().map(|r| region_str(*r)).collect();
+    let run_id = env.store.create_run(&now, &regions.join(","))?;
+    on(ScanEvent::Started { run_id });
+    let seen = env.store.known_jobs()?;
+    let cached = env.store.cached_details()?;
+    let known: HashSet<String> = seen.keys().cloned().collect();
+
+    // ① Collect, all selected sources in parallel (the limiter serialises
+    // each host).
+    on(ScanEvent::Phase(Phase::Collect));
+    let keywords: Vec<String> = cfg
+        .keywords
+        .iter()
+        .map(|k| k.trim().to_string())
+        .filter(|k| !k.is_empty())
+        .collect();
+    let log = |line: String| on(ScanEvent::Log(line));
+    let ctx = CollectCtx {
+        client: env.client,
+        keywords: &keywords,
+        pages_per_keyword: cfg.pages_per_keyword,
+        stop_when_only_known: cfg.stop_paging_when_no_new,
+        known: &known,
+        log: &log,
+    };
+    let chosen = selected(cfg, env.sources);
+    let collected = futures_util::future::join_all(chosen.iter().map(|s| s.collect(&ctx))).await;
+
+    let mut stats = RunStats::default();
+    let mut sources = Vec::new();
+    let mut pool: Vec<(Job, Region)> = Vec::new();
+    let mut ids = HashSet::new();
+    for (src, c) in chosen.iter().zip(collected) {
+        stats.raw += c.jobs.len();
+        for mut job in c.jobs {
+            if excluded(&job, &cfg.exclude) || !ids.insert(job.id.clone()) {
+                continue;
+            }
+            // Reuse a cached description (spec §5 step 5).
+            if job.description.is_none() {
+                if let Some(d) = cached.get(&job.id) {
+                    job.description = Some(d.description.clone());
+                    if job.salary.is_none() {
+                        job.salary = d
+                            .salary_json
+                            .as_deref()
+                            .and_then(|s| serde_json::from_str::<RawSalary>(s).ok());
+                    }
+                }
+            }
+            pool.push((job, src.region()));
+        }
+        sources.push(c.status);
+    }
+    stats.after_exclude = pool.len();
+    stats.analyzed_full = pool.iter().filter(|(j, _)| j.description.is_some()).count();
+
+    // ③ Analyse.
+    on(ScanEvent::Phase(Phase::Analyse));
+    let pool_jobs: Vec<PoolJob<'_>> = pool
+        .iter()
+        .map(|(j, region)| PoolJob {
+            id: &j.id,
+            region: *region,
+            geo: &j.geo,
+            text: JobText {
+                title: &j.title,
+                company: &j.company,
+                details: &j.details,
+                description: j.description.as_deref().unwrap_or(""),
+                url: &j.url,
+            },
+            salary: j.salary.as_ref(),
+        })
+        .collect();
+    let eval = evaluate(&pool_jobs, cfg, &seen, &now, &window_start);
+    stats.cut_geo = eval.stats.cut_geo;
+    stats.cut_salary = eval.stats.cut_salary;
+    stats.cut_score = eval.stats.cut_score;
+    stats.shown = eval.stats.shown;
+    stats.new = eval.stats.new;
+    stats.recent = eval.stats.recent;
+
+    // Save everything in one transaction.
+    on(ScanEvent::Phase(Phase::Save));
+    let salary_json: Vec<Option<String>> = pool.iter().map(|(j, _)| j.salary_json()).collect();
+    let drops: Vec<Option<String>> = eval.jobs.iter().map(|e| e.drop.as_ref().map(|d| d.text())).collect();
+    let analyses: Vec<String> = eval.jobs.iter().map(|e| analysis_json(&e.analysis)).collect();
+    let job_rows: Vec<JobRow<'_>> = pool
+        .iter()
+        .zip(&salary_json)
+        .map(|((j, _), sal)| JobRow {
+            id: &j.id,
+            site: &j.site,
+            url: &j.url,
+            title: &j.title,
+            company: &j.company,
+            details: &j.details,
+            description: j.description.as_deref(),
+            salary_json: sal.as_deref(),
+        })
+        .collect();
+    let result_rows: Vec<ResultRow<'_>> = pool
+        .iter()
+        .zip(&eval.jobs)
+        .zip(drops.iter().zip(&analyses))
+        .map(|(((j, region), e), (drop, analysis))| result_row(j, *region, e, drop.as_deref(), analysis))
+        .collect();
+    let stats_json = serde_json::to_string(&stats).unwrap_or_else(|_| "{}".into());
+    let sources_json = serde_json::to_string(&sources).unwrap_or_else(|_| "[]".into());
+    let finished = stamp(env.clock.wall());
+    let save = RunSave {
+        run_id,
+        finished: &finished,
+        jobs: &job_rows,
+        results: &result_rows,
+        stats_json: &stats_json,
+        sources_json: &sources_json,
+    };
+    if let Err(e) = env.store.save_run(&save) {
+        // Best effort: keep the run from looking as if it is still going.
+        let _ = env
+            .store
+            .finish_run(run_id, &finished, RunStatus::Interrupted, &stats_json, &sources_json);
+        return Err(e.into());
+    }
+    if let Some(c) = env.client.cooldowns() {
+        let _ = c.save();
+    }
+    Ok(ScanOutcome { run_id, stats, sources })
+}
+
+/// One result row.
+fn result_row<'a>(
+    job: &'a Job,
+    region: Region,
+    e: &EvaluatedJob<String>,
+    drop: Option<&'a str>,
+    analysis: &'a str,
+) -> ResultRow<'a> {
+    ResultRow {
+        job_id: &job.id,
+        score: e.score.unwrap_or(0.0),
+        fit: e.analysis.fit,
+        sal_lo: e.salary.map(|s| s.lo),
+        sal_hi: e.salary.map(|s| s.hi),
+        sal_net: e.salary.map(|s| s.net),
+        shown: e.drop.is_none(),
+        is_new: e.is_new,
+        drop_reason: drop,
+        region: region_str(region),
+        geo: &job.geo,
+        analysis_json: analysis,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used)]
+
+    use super::*;
+    use chrono::TimeZone;
+    use jf_net::clock::FakeClock;
+    use jf_net::fetch::{FetchError, FetchFuture, Fetcher, Response};
+    use jf_net::limiter::{FixedJitter, Limiter, RateLimits};
+    use jf_net::retry::RetryPolicy;
+    use jf_sources::sites::cvbankas::{self, Cvbankas};
+    use jf_sources::sites::remoteok::{self, RemoteOk};
+    use std::collections::HashMap;
+    use std::sync::{Arc, Mutex};
+
+    /// Serves the captured fixtures by URL.
+    struct Fixtures {
+        /// URL → body.
+        pages: HashMap<String, String>,
+    }
+
+    impl Fetcher for Fixtures {
+        fn get<'a>(&'a self, url: &'a str, _t: std::time::Duration) -> FetchFuture<'a> {
+            let r = self
+                .pages
+                .get(url)
+                .map(|b| Response {
+                    status: 200,
+                    body: b.clone(),
+                    ..Default::default()
+                })
+                .ok_or_else(|| FetchError::Network(format!("not served: {url}")));
+            Box::pin(async move { r })
+        }
+    }
+
+    /// Everything a test scan needs.
+    struct Rig {
+        /// Temp data folder.
+        dir: tempfile::TempDir,
+        /// Fake clock.
+        clock: FakeClock,
+        /// Polite client over the fixtures.
+        client: PoliteClient,
+        /// The two M1 sources.
+        sources: Vec<Box<dyn Source>>,
+    }
+
+    /// A rig serving the cvbankas listing for "manager" and the Remote OK feed.
+    fn rig() -> Rig {
+        let clock = FakeClock::new(Utc.with_ymd_and_hms(2026, 12, 8, 9, 0, 0).unwrap());
+        let pages = HashMap::from([
+            (
+                cvbankas::listing_url("manager", 0),
+                include_str!("../../../fixtures/cvbankas/listing.html").to_string(),
+            ),
+            (
+                remoteok::FEED_URL.to_string(),
+                include_str!("../../../fixtures/remoteok/listing.json").to_string(),
+            ),
+        ]);
+        let limiter = Arc::new(Limiter::new(
+            RateLimits::default(),
+            Arc::new(clock.clone()),
+            Arc::new(FixedJitter(0.0)),
+        ));
+        let client = PoliteClient::new(
+            Arc::new(Fixtures { pages }),
+            limiter,
+            Arc::new(clock.clone()),
+            RetryPolicy::default(),
+        );
+        Rig {
+            dir: tempfile::tempdir().unwrap(),
+            clock,
+            client,
+            sources: vec![Box::new(Cvbankas), Box::new(RemoteOk)],
+        }
+    }
+
+    /// A config scanning "manager", one page per keyword.
+    fn cfg() -> Config {
+        Config {
+            keywords: vec!["manager".into()],
+            pages_per_keyword: 1,
+            ..Config::default()
+        }
+    }
+
+    /// Run one scan on the rig with `cfg`, collecting events.
+    async fn scan(r: &Rig, store: &mut Store, cfg: &Config) -> (Result<ScanOutcome, ScanError>, Vec<ScanEvent>) {
+        let events = Mutex::new(Vec::new());
+        let on = |e: ScanEvent| events.lock().unwrap().push(e);
+        let lock = r.dir.path().join("scan.lock");
+        let env = ScanEnv {
+            store,
+            client: &r.client,
+            clock: &r.clock,
+            sources: &r.sources,
+            lock_path: &lock,
+        };
+        let out = run_scan(cfg, env, &on).await;
+        (out, events.into_inner().unwrap())
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn offline_scan_end_to_end() {
+        let r = rig();
+        let mut store = Store::open(&r.dir.path().join("jobs.db")).unwrap();
+        let (out, events) = scan(&r, &mut store, &cfg()).await;
+        let out = out.unwrap();
+
+        let s = out.stats;
+        assert_eq!((s.raw, s.after_exclude, s.analyzed_full), (60, 60, 10));
+        assert_eq!(
+            s.shown + s.cut_geo + s.cut_salary + s.cut_score,
+            60,
+            "funnel adds up: {s:?}"
+        );
+        assert_eq!(s.new, s.shown, "first scan: every shown job is new");
+        assert_eq!(
+            out.sources
+                .iter()
+                .map(|x| (x.source.as_str(), x.found))
+                .collect::<Vec<_>>(),
+            [("cvbankas", 50), ("remoteok", 10)]
+        );
+
+        assert_eq!(events[0], ScanEvent::Started { run_id: out.run_id });
+        assert!(events.contains(&ScanEvent::Log("cvbankas «manager» page 1: 50".into())));
+        assert!(events.contains(&ScanEvent::Log("remoteok: 10".into())));
+        assert_eq!(events.last(), Some(&ScanEvent::Phase(Phase::Save)));
+
+        let run = store.get_run(out.run_id).unwrap().unwrap();
+        assert_eq!((run.status.as_str(), run.regions.as_str()), ("done", "lt,eu"));
+        let stats: serde_json::Value = serde_json::from_str(run.stats_json.as_deref().unwrap()).unwrap();
+        assert_eq!(stats["raw"], 60);
+        let srcs: serde_json::Value = serde_json::from_str(run.sources_json.as_deref().unwrap()).unwrap();
+        assert_eq!(srcs[0]["state"]["kind"], "ok");
+        assert_eq!(store.run_jobs(out.run_id).unwrap().len(), 60);
+        assert_eq!(store.known_jobs().unwrap().len(), 60);
+        let cached = store.cached_details().unwrap();
+        assert_eq!(cached.len(), 10, "Remote OK descriptions cached");
+
+        // A second scan: same jobs, none new.
+        let (again, _) = scan(&r, &mut store, &cfg()).await;
+        let again = again.unwrap();
+        assert_eq!(again.stats.new, 0);
+        assert!(store.run_jobs(again.run_id).unwrap().iter().all(|j| !j.is_new));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn stop_words_regions_and_sites() {
+        let r = rig();
+        let mut store = Store::open(&r.dir.path().join("jobs.db")).unwrap();
+        let mut c = cfg();
+        c.exclude = vec!["manager".into()];
+        let out = scan(&r, &mut store, &c).await.0.unwrap();
+        assert_eq!(out.stats.raw, 60);
+        assert!(out.stats.after_exclude < 60, "stop word removed jobs");
+
+        let mut c = cfg();
+        c.regions = vec![Region::Lt];
+        let out = scan(&r, &mut store, &c).await.0.unwrap();
+        assert_eq!(out.sources.len(), 1);
+        assert_eq!(out.sources[0].source, "cvbankas");
+
+        let mut c = cfg();
+        c.sites = vec![jf_core::config::Site::Remoteok];
+        let out = scan(&r, &mut store, &c).await.0.unwrap();
+        assert_eq!(
+            out.sources.iter().map(|x| x.source.as_str()).collect::<Vec<_>>(),
+            ["remoteok"]
+        );
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn refuses_without_keywords_or_while_locked() {
+        let r = rig();
+        let mut store = Store::open(&r.dir.path().join("jobs.db")).unwrap();
+        let mut c = cfg();
+        c.keywords = vec!["  ".into()];
+        assert_eq!(scan(&r, &mut store, &c).await.0.unwrap_err().code(), "NO_KEYWORDS");
+
+        let _held = ScanLock::try_acquire(&r.dir.path().join("scan.lock")).unwrap();
+        assert_eq!(scan(&r, &mut store, &cfg()).await.0.unwrap_err().code(), "SCAN_RUNNING");
+        assert_eq!(store.latest_done_run().unwrap(), None, "no run was created");
+    }
+
+    #[test]
+    fn stop_word_rule() {
+        let j = Job::new("a", "1", "https://a.lt/jaunesnysis-vadovas/1", "Vadovas").company("Acme");
+        assert!(excluded(&j, &["jaunesn".into()]), "URL slug counts");
+        assert!(excluded(&j, &["vadov".into()]), "word-start stem");
+        assert!(
+            !excluded(&j, &["acm".into()]),
+            "≤3 chars must be a whole word (spec §6.1)"
+        );
+        assert!(
+            !excluded(&j, &["cme".into(), " ".into()]),
+            "mid-word and blank terms never hit"
+        );
+        assert!(!excluded(&j, &[]));
+    }
+}

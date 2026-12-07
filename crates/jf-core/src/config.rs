@@ -102,6 +102,22 @@ impl Site {
         Site::Remoteok,
         Site::Wwr,
     ];
+
+    /// The source key, as in `config.json` and job ids (`linkedin_eu`, …).
+    pub fn key(self) -> &'static str {
+        match self {
+            Site::Linkedin => "linkedin",
+            Site::Cvbankas => "cvbankas",
+            Site::Cvonline => "cvonline",
+            Site::Cvmarket => "cvmarket",
+            Site::Cvlt => "cvlt",
+            Site::LinkedinEu => "linkedin_eu",
+            Site::Jobicy => "jobicy",
+            Site::Himalayas => "himalayas",
+            Site::Remoteok => "remoteok",
+            Site::Wwr => "wwr",
+        }
+    }
 }
 
 /// A user's own job portal (spec §3.2). Limits, enforced by validation
@@ -587,6 +603,9 @@ mod tests {
         assert_eq!(d.regions, vec![Region::Lt, Region::Eu]);
         assert_eq!(d.sites, Site::ALL.to_vec());
         assert_eq!(d.sites.len(), 10);
+        for s in Site::ALL {
+            assert_eq!(serde_json::to_value(s).unwrap(), serde_json::json!(s.key()));
+        }
         assert_eq!(d.criteria, vec![Criterion::Fit, Criterion::Salary, Criterion::Location]);
         // Spec §4 polite-fetch defaults.
         assert_eq!(d.rate.interval_seconds, 4.0);

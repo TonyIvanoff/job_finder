@@ -5,3 +5,5 @@
 //! CSV/HTML reports (spec §10) and notification text (spec §9).
 
 pub mod i18n;
+pub mod lock;
+pub mod scan;

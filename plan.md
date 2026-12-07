@@ -79,12 +79,13 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   title, JobSet), `source` (Source trait, CollectCtx, SourceStatus/State, fetch_page, collect_paged/collect_once
   with §4 paging stops), `html` (text_chunks[_skipping], html_to_text, fix_mojibake), sites `cvbankas` (skips the
   salary-calculator widget) + `remoteok` (repairs double-encoded UTF-8). RawSalary is serde (salary_json).
+- M2 done (`jf-engine`, 5 tests): `lock` (ScanLock on `scan.lock`, fs4), `scan::run_scan` (NO_KEYWORDS → lock →
+  run row → parallel collect → stop words → cached descriptions → evaluate → `Store::save_run`, one transaction;
+  ScanEvent progress; RunStats). `Site::key` (jf-core); `save_run` + `upsert_jobs_on` (jf-store).
 
 ## Open tasks
 
 ### M Thin Mac slice (D30) — after P3, before P4–P9 breadth
-- M2 Minimal pipeline in jf-engine: lock → run → collect (no detail pages) → evaluate → save in one transaction.
-  Offline test with fake fetcher + fake clock.
 - M3 Minimal shell: data dir, store, `scan_start`, `get_results`, `scan://progress`; close guard (D3).
 - M4 Minimal UI: Scan button, progress line, Results list (title, company, salary, score, link) in EN/LT/RU;
   i18n key-parity test (same keys, no empty values, matching placeholders).

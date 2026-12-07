@@ -1,7 +1,7 @@
 //! The `jobs` table (spec §2.3, plan task 2.3): one row per job ever seen.
 
 use crate::{Store, StoreError};
-use rusqlite::params;
+use rusqlite::{Connection, params};
 
 /// Longest stored title, in characters.
 pub const MAX_TITLE: usize = 200;
@@ -48,9 +48,18 @@ impl Store {
     /// job collected with a description.
     pub fn upsert_jobs(&mut self, jobs: &[JobRow<'_>], now: &str) -> Result<(), StoreError> {
         let tx = self.conn.transaction()?;
-        {
-            let mut stmt = tx.prepare(
-                "INSERT INTO jobs(id, site, url, title, company, details, first_seen, last_seen,
+        upsert_jobs_on(&tx, jobs, now)?;
+        tx.commit()?;
+        Ok(())
+    }
+}
+
+/// [`Store::upsert_jobs`] on an open connection or transaction; the caller
+/// owns the transaction.
+pub(crate) fn upsert_jobs_on(conn: &Connection, jobs: &[JobRow<'_>], now: &str) -> Result<(), StoreError> {
+    {
+        let mut stmt = conn.prepare(
+            "INSERT INTO jobs(id, site, url, title, company, details, first_seen, last_seen,
                                   description, salary_json, fetched_at)
                  VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7, ?8, ?9, ?10)
                  ON CONFLICT(id) DO UPDATE SET
@@ -58,27 +67,25 @@ impl Store {
                      description = COALESCE(jobs.description, excluded.description),
                      salary_json = COALESCE(jobs.salary_json, excluded.salary_json),
                      fetched_at = COALESCE(jobs.fetched_at, excluded.fetched_at)",
-            )?;
-            for j in jobs {
-                let description = j.description.filter(|d| !d.is_empty()).map(|d| cut(d, MAX_DESCRIPTION));
-                let fetched_at = description.map(|_| now);
-                stmt.execute(params![
-                    j.id,
-                    j.site,
-                    j.url,
-                    cut(j.title, MAX_TITLE),
-                    cut(j.company, MAX_COMPANY),
-                    cut(j.details, MAX_DETAILS),
-                    now,
-                    description,
-                    j.salary_json,
-                    fetched_at,
-                ])?;
-            }
+        )?;
+        for j in jobs {
+            let description = j.description.filter(|d| !d.is_empty()).map(|d| cut(d, MAX_DESCRIPTION));
+            let fetched_at = description.map(|_| now);
+            stmt.execute(params![
+                j.id,
+                j.site,
+                j.url,
+                cut(j.title, MAX_TITLE),
+                cut(j.company, MAX_COMPANY),
+                cut(j.details, MAX_DETAILS),
+                now,
+                description,
+                j.salary_json,
+                fetched_at,
+            ])?;
         }
-        tx.commit()?;
-        Ok(())
     }
+    Ok(())
 }
 
 #[cfg(test)]

@@ -532,7 +532,11 @@ I/O dependencies. Coverage of `jf-core` ≥ 85 % (cargo-llvm-cov).
       `chrono 0.4` (clock, no defaults), `thiserror`; dev `tempfile`. `MIGRATIONS` is empty until 2.2. 7 tests
       (WAL + timeout, incremental migrations, rollback of a failed migration, newer schema refused, files deletable
       after `close`, ISO helpers).
-- [ ] **2.2** Schema v1 exactly as spec §2.3: `jobs`, `runs`, `results` (PK `(run_id, job_id)`, index `job_id`)
+- [x] **2.2** Schema v1 exactly as spec §2.3: `jobs`, `runs`, `results` (PK `(run_id, job_id)`, index `job_id`)
+      → **Done:** `SCHEMA_V1` = `MIGRATIONS[0]` in `jf-store/src/lib.rs`: the old app's tables column for column and
+      with its declared types (`description`/`salary_json`/`fetched_at`, which the old app `ALTER`ed in later, are
+      inline), `results` PK `(run_id, job_id)`, `ix_results_job`, `runs.id` AUTOINCREMENT. 1 test comparing
+      `PRAGMA table_info` names + types for all three tables, the PK, the index and autoincrement. jf-store 8 tests.
 - [ ] **2.3** Upsert job: update `last_seen`; keep existing `description`/`salary_json`/`fetched_at` if set;
       truncation limits (title 200, company 120, details 400, description 12 000) + test
 - [ ] **2.4** Runs: create `running`, finish with `done` + stats + sources JSON, mark `interrupted` + test

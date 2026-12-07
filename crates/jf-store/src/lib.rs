@@ -14,9 +14,59 @@ use std::time::Duration;
 /// scheduled scan in another process) before failing with `SQLITE_BUSY`.
 const BUSY_TIMEOUT: Duration = Duration::from_secs(10);
 
+/// Schema v1 (spec §2.3), column for column as the old app's tables (its
+/// later-added `description`/`salary_json`/`fetched_at` folded in).
+///
+/// - `jobs`: one row per job ever seen; `salary_json` is the raw salary tuple,
+///   `description` the cached full text (≤ 12 000 chars).
+/// - `runs`: scan history; `regions` like `lt,eu` or `rescore`; `status`
+///   `running` | `done` | `interrupted`; `stats`/`sources` are JSON.
+/// - `results`: one row per run × job; `analysis` is JSON.
+const SCHEMA_V1: &str = "
+CREATE TABLE jobs(
+    id TEXT PRIMARY KEY,
+    site TEXT,
+    url TEXT,
+    title TEXT,
+    company TEXT,
+    details TEXT,
+    first_seen TEXT,
+    last_seen TEXT,
+    description TEXT,
+    salary_json TEXT,
+    fetched_at TEXT
+);
+CREATE TABLE runs(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    started TEXT,
+    finished TEXT,
+    regions TEXT,
+    status TEXT,
+    stats TEXT,
+    sources TEXT
+);
+CREATE TABLE results(
+    run_id INTEGER,
+    job_id TEXT,
+    score REAL,
+    fit REAL,
+    sal_lo INTEGER,
+    sal_hi INTEGER,
+    sal_net INTEGER,
+    shown INTEGER,
+    is_new INTEGER,
+    drop_reason TEXT,
+    region TEXT,
+    geo TEXT,
+    analysis TEXT,
+    PRIMARY KEY(run_id, job_id)
+);
+CREATE INDEX ix_results_job ON results(job_id);
+";
+
 /// Schema migrations, in order: entry `i` upgrades `user_version` `i` → `i + 1`.
 /// Changes are **additive only** (new tables/columns with defaults; CLAUDE.md).
-const MIGRATIONS: &[&str] = &[];
+const MIGRATIONS: &[&str] = &[SCHEMA_V1];
 
 /// Errors from the store.
 #[derive(Debug, thiserror::Error)]
@@ -201,5 +251,94 @@ mod tests {
         std::fs::remove_file(&path).unwrap();
         let leftovers: Vec<_> = std::fs::read_dir(dir.path()).unwrap().collect();
         assert!(leftovers.is_empty(), "{leftovers:?}");
+    }
+
+    /// Column names and declared types of a table, in order.
+    fn columns(store: &Store, table: &str) -> Vec<(String, String)> {
+        let mut stmt = store.conn.prepare(&format!("PRAGMA table_info({table})")).unwrap();
+        stmt.query_map([], |r| Ok((r.get(1)?, r.get(2)?)))
+            .unwrap()
+            .map(Result::unwrap)
+            .collect()
+    }
+
+    /// Spec §2.3 / plan acceptance: schema v1 matches column for column, with
+    /// the results PK and the job_id index.
+    #[test]
+    fn schema_v1_matches_spec() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = Store::open(&dir.path().join("jobs.db")).unwrap();
+        assert_eq!(store.user_version().unwrap(), 1);
+
+        let t = |pairs: &[(&str, &str)]| -> Vec<(String, String)> {
+            pairs.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect()
+        };
+        assert_eq!(
+            columns(&store, "jobs"),
+            t(&[
+                ("id", "TEXT"),
+                ("site", "TEXT"),
+                ("url", "TEXT"),
+                ("title", "TEXT"),
+                ("company", "TEXT"),
+                ("details", "TEXT"),
+                ("first_seen", "TEXT"),
+                ("last_seen", "TEXT"),
+                ("description", "TEXT"),
+                ("salary_json", "TEXT"),
+                ("fetched_at", "TEXT"),
+            ])
+        );
+        assert_eq!(
+            columns(&store, "runs"),
+            t(&[
+                ("id", "INTEGER"),
+                ("started", "TEXT"),
+                ("finished", "TEXT"),
+                ("regions", "TEXT"),
+                ("status", "TEXT"),
+                ("stats", "TEXT"),
+                ("sources", "TEXT"),
+            ])
+        );
+        assert_eq!(
+            columns(&store, "results"),
+            t(&[
+                ("run_id", "INTEGER"),
+                ("job_id", "TEXT"),
+                ("score", "REAL"),
+                ("fit", "REAL"),
+                ("sal_lo", "INTEGER"),
+                ("sal_hi", "INTEGER"),
+                ("sal_net", "INTEGER"),
+                ("shown", "INTEGER"),
+                ("is_new", "INTEGER"),
+                ("drop_reason", "TEXT"),
+                ("region", "TEXT"),
+                ("geo", "TEXT"),
+                ("analysis", "TEXT"),
+            ])
+        );
+
+        // PK (run_id, job_id): a duplicate pair is rejected.
+        let insert = "INSERT INTO results(run_id, job_id) VALUES (1, 'a:1')";
+        store.conn.execute(insert, []).unwrap();
+        assert!(store.conn.execute(insert, []).is_err());
+        // Index on results.job_id.
+        let ix: String = store
+            .conn
+            .query_row(
+                "SELECT sql FROM sqlite_master WHERE type = 'index' AND name = 'ix_results_job'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert!(ix.contains("results(job_id)"));
+        // runs.id autoincrements.
+        store
+            .conn
+            .execute("INSERT INTO runs(status) VALUES ('done')", [])
+            .unwrap();
+        assert_eq!(store.conn.last_insert_rowid(), 1);
     }
 }

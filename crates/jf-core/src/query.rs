@@ -4,8 +4,8 @@
 //! (max 60): [`split_items`] (task 1.3.1) splits the raw text into items,
 //! [`parse_queries`] (task 1.3.2) collapses spaces, dedupes case-insensitively,
 //! truncates each item to 60 chars, caps the list at the max and raises the
-//! preview warnings `UNCLOSED_QUOTE` / `OVER_MAX`. The display form
-//! (multi-word items in quotes) is task 1.3.3.
+//! preview warnings `UNCLOSED_QUOTE` / `OVER_MAX`, and [`display`] (task
+//! 1.3.3) renders items back as field text (multi-word items in quotes).
 //!
 //! Pure functions only — no I/O, no clock (CLAUDE.md "Code").
 
@@ -149,6 +149,33 @@ pub fn parse_queries(text: &str, max: usize) -> ParsedQueries {
         total,
         warnings,
     }
+}
+
+/// Render items back as field text (spec §8.1 "Display back", task 1.3.3) —
+/// the old app's `formatKeywords`
+/// (`list.map(k => /\s/.test(k) ? `"${k}"` : k).join(" ")`): an item
+/// containing whitespace is wrapped in **straight** quotes, single-word items
+/// stay bare, items are joined with single spaces.
+///
+/// "Whitespace" is [`is_whitespace_like`], matching the module's notion (JS's
+/// `\s`). Items from [`parse_queries`] are already collapsed, so the only
+/// whitespace they can contain is a single space; the check stays a whitespace
+/// test to mirror the old code and behave sanely on hand-built lists.
+///
+/// No escaping: parsed items never contain a straight `"` (every closer set
+/// includes it), so a quoted item always re-parses to itself.
+pub fn display(items: &[String]) -> String {
+    items
+        .iter()
+        .map(|k| {
+            if k.chars().any(is_whitespace_like) {
+                format!("\"{k}\"")
+            } else {
+                k.clone()
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 /// The characters that close a phrase opened by `c`, or `None` when `c` does
@@ -421,5 +448,26 @@ mod tests {
     fn warning_codes_are_stable() {
         assert_eq!(QueryWarning::UnclosedQuote.code(), "UNCLOSED_QUOTE");
         assert_eq!(QueryWarning::OverMax.code(), "OVER_MAX");
+    }
+
+    /// Multi-word items get wrapped in straight quotes, single-word items stay
+    /// bare; items join with single spaces (old `formatKeywords`). An empty
+    /// list renders as the empty string.
+    #[test]
+    fn display_quotes_multi_word_items() {
+        let items = vec!["rust".to_string(), "it project manager".to_string(), "dev".to_string()];
+        assert_eq!(display(&items), "rust \"it project manager\" dev");
+        assert_eq!(display(&[]), "");
+    }
+
+    /// Round trip: `display` output re-parses to the same items — the field
+    /// text stays faithful across parse → display → parse (spec §8.1 "Display
+    /// back"). Also covers the quoted-phrase path end to end.
+    #[test]
+    fn display_round_trips_through_parse() {
+        let parsed = parse_queries("rust, \"it project manager\", dev", 25);
+        let shown = display(&parsed.items);
+        assert_eq!(shown, "rust \"it project manager\" dev");
+        assert_eq!(parse_queries(&shown, 25).items, parsed.items);
     }
 }

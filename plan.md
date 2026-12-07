@@ -362,7 +362,15 @@ Verified: run 47776605977 — all 8 jobs green, incl. the ubuntu AppImage/DEB bu
       unclosed note first). 7 tests (mixed separators + collapse/trim, dedupe incl. the >60-char key
       subtlety, 60-char truncation with LT diacritics, cap + total + boundary, unclosed warning, both
       warnings in order, stable codes). jf-core now 61.
-- [ ] **1.3.3** `display()`: multi-word items in quotes + test
+- [x] **1.3.3** `display()`: multi-word items in quotes + test
+      → **Done:** `pub fn display(&[String]) -> String` in `query.rs` — the old app's
+      `formatKeywords`: an item containing whitespace (`is_whitespace_like`, the module's JS-`\s`
+      notion) is wrapped in **straight** quotes, single-word items stay bare, joined with single
+      spaces. Takes a plain list (the old call sites pass config lists, e.g.
+      `formatKeywords(c.keywords)`), not `ParsedQueries`. No escaping: parsed items never contain a
+      straight `"` (every closer set includes it), so a quoted item always re-parses to itself —
+      covered by a parse → display → parse round-trip test. 2 tests (quoting/joining + empty list,
+      round trip). jf-core now 63. **Sub-phase 1.3 complete.**
 
 **1.4 Salary** (spec §6.3)
 - [ ] **1.4.1** `parse_salary(text) -> Option<RawSalary{lo,hi,net,period,currency}>`: ranges, `Nuo`, thousands

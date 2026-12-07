@@ -200,19 +200,28 @@ macOS). CI is green. Each spike has a recorded outcome.
 → **Met locally:** `cargo tauri build` produced a working `JobFinder.app` + DMG; all gates green (fmt, clippy
 `-D warnings`, `cargo test --workspace`, `npm run check`, `npm test`, eslint, prettier); every spike has a
 recorded outcome (D17–D23). The CI matrix runs on first push (repo has no commits yet).
+→ **CI fix (2026-12-07):** the first push ran red — the `build` job never ran `npm ci` (so `npm run build` →
+exit 127) and both macOS labels were retired (`macos-14` Nov 2026, `macos-13` Dec 2025). Fixed in
+`.github/workflows/ci.yml`: `npm ci` added to the `build` job; labels `macos-14`→`macos-15`,
+`macos-13`→`macos-26-intel`.
 
 ---
 
 ### Phase 1 — `jf-core`: pure domain logic (parallel with Phase 2/3)
 
 **1.1 Config model** (spec §8, old `DEFAULT_CONFIG`)
-- [ ] **1.1.1** Typed `Config` struct (serde) with every key and default from spec §3.1, §4, §6, §8 and the old
+- [x] **1.1.1** Typed `Config` struct (serde) with every key and default from spec §3.1, §4, §6, §8 and the old
       `DEFAULT_CONFIG`: keywords, exclude, locations, sites, ui_lang, regions, custom_sources, linkedin_*, wwr_feeds,
       strict_eu_eligibility, fx_to_eur, pages_per_keyword, max_details, max_details_per_site, new_window_hours, rate.*,
       linkedin_combine_keywords, stop_paging_when_no_new, min_score, min_fit, salary.*, criteria, ahp_matrix,
       profile.* (target_roles, role_words, it_words, skill_groups, skill_groups_for_full, custom_skills,
       custom_skills_for_full, language_bonus, language_penalty, seniority_good/low, title_red_flags, fit_weights,
       red_flag_penalty) + serde round-trip test
+      → **Done:** `crates/jf-core/src/config.rs` — typed `Config` + nested structs, closed sets as serde enums
+      (`Site`/`Region`/`UiLang`/`Criterion`, lowercase keys), open dictionaries as `BTreeMap` (deterministic JSON);
+      `Default` impls are the single source of truth for every default; legacy `delay_seconds`/`min_salary` accepted.
+      7 offline tests pass (round-trip, spec-table spot-checks, enum key strings, legacy keys, unknown keys,
+      partial-override fill).
 - [ ] **1.1.2** `deep_merge(defaults: Value, overrides: Value)` with the REPLACE_WHOLE keys `skill_groups`,
       `title_red_flags`, `max_details_per_site` + tests
 - [ ] **1.1.3** Overrides store: load `config.json` (missing = no overrides), `set(path, value)`, `get(path)`, and

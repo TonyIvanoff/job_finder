@@ -8,3 +8,5 @@
 //! Invariant (CLAUDE.md "Code"): **no I/O, no clock, no globals** — time comes
 //! in through a `Clock` trait and HTTP through a `Fetcher` trait, so every
 //! function here is unit-testable on any OS.
+
+pub mod config;

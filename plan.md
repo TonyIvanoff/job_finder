@@ -546,8 +546,13 @@ I/O dependencies. Coverage of `jf-core` ≥ 85 % (cargo-llvm-cov).
       description comes with the row; an empty description counts as none. Limits `MAX_TITLE` 200 / `MAX_COMPANY`
       120 / `MAX_DETAILS` 400 / `MAX_DESCRIPTION` 12 000, cut by **characters**. The store keeps `salary_json`
       opaque (the engine serialises the raw salary). 2 tests. jf-store 10 tests.
-- [ ] **2.4** Runs: create `running`, finish with `done` + stats + sources JSON, mark `interrupted` + test
+- [x] **2.4** Runs: create `running`, finish with `done` + stats + sources JSON, mark `interrupted` + test
       (interrupted marking)
+      → **Done:** `crates/jf-store/src/runs.rs`: `pub enum RunStatus{Running, Done, Interrupted}` (`as_str()`),
+      `Store::create_run(started, regions) -> id` (status `running`), `finish_run(id, finished, status, stats_json,
+      sources_json) -> bool` (false = unknown id; status is a parameter, like the old `save_results(status=…)`),
+      `mark_interrupted() -> count` (status only, no invented end time; to be called only while holding the scan
+      lock). Stats/sources stay opaque JSON text (engine-owned types). 2 tests. jf-store 12 tests.
 - [ ] **2.5** Results: bulk insert in one transaction + test
 - [ ] **2.6** Queries: latest done run; results of run (+ job join) + tests
 - [ ] **2.7** Queries: summary (last 30 runs, totals: distinct jobs ever shown, jobs in DB, scans total) and chart

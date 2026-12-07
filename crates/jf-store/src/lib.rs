@@ -5,6 +5,7 @@
 //! repositories for jobs, runs and results.
 
 pub mod jobs;
+pub mod runs;
 pub mod time;
 
 use rusqlite::{Connection, OpenFlags};

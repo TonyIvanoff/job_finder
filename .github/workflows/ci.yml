@@ -1,5 +1,9 @@
 # CI matrix for JobFinder (plan.md Phase 0.1).
 #
+# MANUAL ONLY (decision D25, 2026-12-07): the per-task gates run locally
+# (fmt, clippy, cargo test, npm check/test) — pushes no longer trigger runs.
+# The matrix is kept for on-demand cross-OS verification: `gh workflow run ci.yml`.
+#
 # Jobs:
 #   lint-test  — fmt, clippy, cargo test, npm check/test on all four OSes.
 #   build      — `cargo tauri build` per OS so the window-opening acceptance
@@ -8,9 +12,7 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 env:
   CARGO_TERM_COLOR: always

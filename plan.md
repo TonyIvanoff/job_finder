@@ -40,6 +40,7 @@ previous phase's criteria are met (phases marked "parallel" are the exception).
 | D22 | Scheduled-scan handoff (S6) | Second launch forwards `args` + `cwd` into the running instance's single-instance callback, which focuses/unminimises the window. | Verified: `--scheduled --site=cv` arrives in the callback — the D12 mechanism works. |
 | D23 | Spike workspace | `spikes/` is a separate virtual workspace pinned to `tauri = "=2.11.6"` (the app's version). | `tauri = "2"` resolves to 2.13.0, whose callback signatures differ (setup/run arity); keep spikes on the app's exact version. |
 | D24 | Task granularity | Phases are split into small numbered tasks (e.g. `1.4.3`), each sized for one focused work session. Boxes are ticked per task; a phase ends when all its tasks are ticked and its acceptance criteria are met. | Requested 2026-12-06 so progress lands in small, reviewable pieces instead of whole phases. |
+| D25 | CI/CD location | **Local only.** Per-task gates (fmt, clippy, test) run on the dev machine; the GitHub Actions matrix (`ci.yml`) stays but is triggered manually (`workflow_dispatch`) — pushes no longer run CI. | Requested 2026-12-07. Cross-OS acceptance criteria (Phases 2/7/11) can still be verified by dispatching the workflow when needed. |
 
 Open items to settle before the first public release (they don't block development):
 - [ ] Final product name and bundle identifier

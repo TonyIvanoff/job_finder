@@ -63,21 +63,13 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
 - P2 done (`jf-store`, 21 tests): open (WAL, migrations on user_version), close, ISO time helpers, schema v1,
   upsert_jobs, runs (create/finish/mark_interrupted), insert_results (+ `insert_results_on` for one transaction),
   queries (latest_done_run, get_run, run_results, summary, chart, history, known_jobs, cached_details, run_jobs).
-- P3 partly (`jf-net`): `clock` (Clock, SystemClock, FakeClock on paused tokio time), `fetch` (Fetcher,
-  ReqwestFetcher: OS trust store, desktop UA, Accept-Language, 25 s/15 s timeouts, 5 redirects, 10 MB cap), `limiter`
-  (Limiter/Permit, RateLimits, host_key, Jitter: pause counted from the previous request's end).
-  `retry` (PoliteClient: limiter + back-off 30/90 s or Retry-After, → `PoliteError::Cooldown{until}`).
-  `cooldown` (CooldownStore: `cooldown.json`, prune, subdomains, atomic save; PoliteClient skips cooled hosts →
-  `Paused`/PAUSED_UNTIL and records give-ups), `events` (NetEvent → log lines, NetLog sink), `clamp`
-  (clamp_rate: rate settings never less polite than defaults, legacy delay only slows, warnings), `robots` (`*` groups, RFC 9309
-  longest match, 4xx = allow, 5xx = disallow; RobotsChecker caches per origin).
+- P3 done (`jf-net`, 59 tests): `clock` (Clock, SystemClock, FakeClock), `fetch` (Fetcher, ReqwestFetcher: OS
+  trust store, desktop headers, timeouts, 10 MB cap; `for_portals` with SSRF guard), `limiter` (per-host pause +
+  jitter, one in flight per host), `retry` (PoliteClient: back-off 30/90 s or Retry-After → cooldown),
+  `cooldown` (cooldown.json), `events` (log lines), `clamp` (rate settings ≥ defaults), `robots` (RFC 9309, `*`),
+  `ssrf` (public-only check, PublicOnlyDns, redirect hops).
 
 ## Open tasks
-
-### P3 jf-net (§4)
-- 3.8 `check_portal_url`: http/https only; reject localhost, `*.local`, private/loopback/link-local/ULA v4+v6,
-  also after DNS (any address); re-check per fetch; redirects only to public hosts. Tests.
-Acceptance: limiter tests prove the §4 defaults with no real sleeping.
 
 ### M Thin Mac slice (D30) — after P3, before P4–P9 breadth
 - M1 Do 4.0 first (real pages). `Job` type + `Source` trait (part of 4.1) and two sources: cvbankas (HTML) + remoteok (JSON API), each

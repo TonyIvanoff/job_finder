@@ -8,7 +8,10 @@
 use std::collections::BTreeMap;
 use std::future::Future;
 use std::pin::Pin;
+use std::sync::Arc;
 use std::time::Duration;
+
+use crate::ssrf::{HostResolver, PublicOnlyDns, SsrfError, check_url_syntax, redirect_allowed};
 
 /// Desktop browser User-Agent sent with every request (spec §4).
 pub const USER_AGENT: &str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 \
@@ -100,12 +103,49 @@ pub trait Fetcher: Send + Sync {
 pub struct ReqwestFetcher {
     /// The shared client.
     client: reqwest::Client,
+    /// Portal mode: refuse non-public URLs before sending (spec §3.2).
+    ssrf_guard: bool,
 }
 
 impl ReqwestFetcher {
-    /// Build the client. Installs rustls's `ring` crypto provider as the
+    /// Build the client for built-in sources. Installs rustls's `ring` crypto provider as the
     /// process default if none is installed yet.
     pub fn new() -> Result<Self, FetchError> {
+        let client = Self::builder()
+            .redirect(reqwest::redirect::Policy::limited(MAX_REDIRECTS))
+            .build()
+            .map_err(|e| FetchError::Network(e.to_string()))?;
+        Ok(Self {
+            client,
+            ssrf_guard: false,
+        })
+    }
+
+    /// The client for custom portals (spec §3.2): the initial URL and every
+    /// redirect hop must pass [`check_url_syntax`], and every connection
+    /// resolves through [`PublicOnlyDns`], so only public addresses are ever
+    /// contacted. No proxy, so the resolver always applies.
+    pub fn for_portals(resolver: Arc<dyn HostResolver>) -> Result<Self, FetchError> {
+        let policy = reqwest::redirect::Policy::custom(|attempt| {
+            match redirect_allowed(attempt.url().as_str(), attempt.previous().len(), MAX_REDIRECTS + 1) {
+                Ok(()) => attempt.follow(),
+                Err(msg) => attempt.error(msg),
+            }
+        });
+        let client = Self::builder()
+            .redirect(policy)
+            .dns_resolver(Arc::new(PublicOnlyDns::new(resolver)))
+            .no_proxy()
+            .build()
+            .map_err(|e| FetchError::Network(e.to_string()))?;
+        Ok(Self {
+            client,
+            ssrf_guard: true,
+        })
+    }
+
+    /// The shared builder: crypto provider, User-Agent, Accept-Language.
+    fn builder() -> reqwest::ClientBuilder {
         // Err only means a provider is already installed — fine either way.
         // `ring` is deprecated in rustls 0.23.48 only for lacking post-quantum
         // key exchange; it builds without a C toolchain on every target, unlike
@@ -117,17 +157,16 @@ impl ReqwestFetcher {
             reqwest::header::ACCEPT_LANGUAGE,
             reqwest::header::HeaderValue::from_static(ACCEPT_LANGUAGE),
         );
-        let client = reqwest::Client::builder()
+        reqwest::Client::builder()
             .user_agent(USER_AGENT)
             .default_headers(headers)
-            .redirect(reqwest::redirect::Policy::limited(MAX_REDIRECTS))
-            .build()
-            .map_err(|e| FetchError::Network(e.to_string()))?;
-        Ok(Self { client })
     }
 
     /// The request itself, without the overall timeout.
     async fn fetch(&self, url: &str, timeout: Duration) -> Result<Response, FetchError> {
+        if self.ssrf_guard {
+            check_url_syntax(url).map_err(|e| FetchError::BadUrl(e.to_string()))?;
+        }
         let mut resp = self.client.get(url).timeout(timeout).send().await.map_err(map_error)?;
         let status = resp.status().as_u16();
         let mut headers: BTreeMap<String, String> = BTreeMap::new();
@@ -167,13 +206,27 @@ impl Fetcher for ReqwestFetcher {
 
 /// Map a reqwest error onto [`FetchError`].
 fn map_error(e: reqwest::Error) -> FetchError {
-    if e.is_timeout() {
+    if let Some(ssrf) = find_ssrf(&e) {
+        FetchError::BadUrl(ssrf.to_string())
+    } else if e.is_timeout() {
         FetchError::Timeout
     } else if e.is_builder() {
         FetchError::BadUrl(e.to_string())
     } else {
         FetchError::Network(e.to_string())
     }
+}
+
+/// An [`SsrfError`] anywhere in an error's source chain.
+fn find_ssrf<'a>(e: &'a (dyn std::error::Error + 'static)) -> Option<&'a SsrfError> {
+    let mut cur = Some(e);
+    while let Some(err) = cur {
+        if let Some(s) = err.downcast_ref::<SsrfError>() {
+            return Some(s);
+        }
+        cur = err.source();
+    }
+    None
 }
 
 /// Decode a body by the `charset` parameter of its `Content-Type` (unknown or
@@ -334,5 +387,43 @@ mod tests {
         assert_eq!(decode("ąž".as_bytes(), None), "ąž");
         assert_eq!(decode("ąž".as_bytes(), Some("text/html; charset=bogus")), "ąž");
         assert_eq!(decode(b"a\xFFb", None), "a\u{FFFD}b");
+    }
+
+    /// A resolver sending every name to loopback (DNS rebinding).
+    struct Rebind;
+
+    impl HostResolver for Rebind {
+        fn lookup(&self, _host: &str) -> crate::ssrf::LookupFuture {
+            Box::pin(async { Ok(vec!["127.0.0.1".parse().unwrap()]) })
+        }
+    }
+
+    /// Portal mode refuses a private IP literal before connecting.
+    #[tokio::test]
+    async fn portal_refuses_private_literal() {
+        let (base, req) = serve_once(raw("200 OK", &[], b"secret")).await;
+        let f = ReqwestFetcher::for_portals(Arc::new(Rebind)).unwrap();
+        assert_eq!(f.get(&base, PAGE_TIMEOUT).await.unwrap_err().code(), "BAD_URL");
+        assert_eq!(
+            f.get("http://localhost/", PAGE_TIMEOUT).await.unwrap_err().code(),
+            "BAD_URL"
+        );
+        req.abort();
+    }
+
+    /// Portal mode refuses a public-looking name that resolves to loopback,
+    /// at connection time.
+    #[tokio::test]
+    async fn portal_refuses_rebinding() {
+        let (base, req) = serve_once(raw("200 OK", &[], b"secret")).await;
+        let port = base.rsplit(':').next().unwrap();
+        let f = ReqwestFetcher::for_portals(Arc::new(Rebind)).unwrap();
+        let err = f
+            .get(&format!("http://jobs.example.com:{port}/"), PAGE_TIMEOUT)
+            .await
+            .unwrap_err();
+        assert_eq!(err.code(), "BAD_URL", "{err:?}");
+        assert!(!req.is_finished(), "no connection was made");
+        req.abort();
     }
 }

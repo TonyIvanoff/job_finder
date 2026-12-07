@@ -16,3 +16,4 @@ pub mod fetch;
 pub mod limiter;
 pub mod retry;
 pub mod robots;
+pub mod ssrf;

@@ -519,9 +519,19 @@ I/O dependencies. Coverage of `jf-core` ≥ 85 % (cargo-llvm-cov).
 
 ### Phase 2 — `jf-store`: SQLite (parallel with Phase 1/3)
 
-- [ ] **2.1** Open `jobs.db` in WAL mode with `busy_timeout`; migration runner keyed on `PRAGMA user_version`;
+- [x] **2.1** Open `jobs.db` in WAL mode with `busy_timeout`; migration runner keyed on `PRAGMA user_version`;
       ISO-8601 local-time helpers with seconds (`chrono::Local`); explicit `close()` so reset can delete the file on
       Windows + tests
+      → **Done:** `crates/jf-store/src/lib.rs`: `Store::open(&Path)` (read-write+create, `busy_timeout` 10 s,
+      `journal_mode = WAL`, then migrate), private `migrate` over `MIGRATIONS: &[&str]` (entry i = `user_version`
+      i → i+1; each migration + its version bump in one transaction; a file newer than the build →
+      `StoreError::SchemaTooNew`), `user_version()`, `close(self)`; `StoreError{Sqlite, SchemaTooNew}` with stable
+      `code()`s `DB_ERROR` / `DB_TOO_NEW`. `crates/jf-store/src/time.rs`: `to_iso` / `from_iso` / `now_iso` with the
+      fixed `%Y-%m-%dT%H:%M:%S` format (old `isoformat(timespec="seconds")`; such strings sort chronologically,
+      which is what `jf_core::evaluate`'s generic timestamp relies on). New deps: `rusqlite 0.40` (bundled),
+      `chrono 0.4` (clock, no defaults), `thiserror`; dev `tempfile`. `MIGRATIONS` is empty until 2.2. 7 tests
+      (WAL + timeout, incremental migrations, rollback of a failed migration, newer schema refused, files deletable
+      after `close`, ISO helpers).
 - [ ] **2.2** Schema v1 exactly as spec §2.3: `jobs`, `runs`, `results` (PK `(run_id, job_id)`, index `job_id`)
 - [ ] **2.3** Upsert job: update `last_seen`; keep existing `description`/`salary_json`/`fetched_at` if set;
       truncation limits (title 200, company 120, details 400, description 12 000) + test

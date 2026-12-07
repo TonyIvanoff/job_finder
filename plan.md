@@ -553,7 +553,13 @@ I/O dependencies. Coverage of `jf-core` ≥ 85 % (cargo-llvm-cov).
       sources_json) -> bool` (false = unknown id; status is a parameter, like the old `save_results(status=…)`),
       `mark_interrupted() -> count` (status only, no invented end time; to be called only while holding the scan
       lock). Stats/sources stay opaque JSON text (engine-owned types). 2 tests. jf-store 12 tests.
-- [ ] **2.5** Results: bulk insert in one transaction + test
+- [x] **2.5** Results: bulk insert in one transaction + test
+      → **Done:** `crates/jf-store/src/results.rs`: `pub struct ResultRow<'a>{job_id, score, fit, sal_lo, sal_hi,
+      sal_net, shown, is_new, drop_reason, region, geo, analysis_json}` + `Store::insert_results(&mut self, run_id,
+      &[ResultRow])` (one transaction, all or nothing), built on `pub(crate) insert_results_on(&Connection, …)` so 6.6
+      can put jobs + results + finish-run in a single transaction. Old `save_results` details kept: `INSERT OR
+      REPLACE`, score/fit rounded to 4 decimals, booleans 0/1, unknown salary → NULLs. 2 tests (round trip;
+      atomicity via an aborting trigger + replace semantics). jf-store 14 tests.
 - [ ] **2.6** Queries: latest done run; results of run (+ job join) + tests
 - [ ] **2.7** Queries: summary (last 30 runs, totals: distinct jobs ever shown, jobs in DB, scans total) and chart
       (last 20 done) + tests

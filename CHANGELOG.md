@@ -12,3 +12,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); the project 
   `jf-engine`, `jf-platform` and the `src-tauri` app shell (binary `jobfinder`); Svelte 5 + TypeScript
   frontend under `ui/`; shared `i18n/` tables (en/lt/ru) with loaders for Rust and the UI; app constants
   module; CI workflow for macOS (arm64 + x64), Windows and Linux.
+- First working slice (Mac): press **Scan** to search cvbankas.lt and Remote OK with the queries in
+  `config.json`; live progress, results list (title, company, salary, score, link, "new" badge) in
+  English, Lithuanian and Russian. The window can't be closed while a scan runs; the scan finishes and saves.

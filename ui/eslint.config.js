@@ -1,6 +1,7 @@
 import js from '@eslint/js';
 import svelte from 'eslint-plugin-svelte';
 import tseslint from 'typescript-eslint';
+import globals from 'globals';
 
 export default tseslint.config(
   { ignores: ['dist/', 'node_modules/', 'src/lib/bindings/'] },
@@ -15,6 +16,10 @@ export default tseslint.config(
         parser: tseslint.parser,
       },
     },
+  },
+  {
+    // The UI runs in the webview: browser globals (setInterval, document, …).
+    languageOptions: { globals: globals.browser },
   },
   {
     rules: {

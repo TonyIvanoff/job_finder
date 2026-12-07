@@ -1,7 +1,7 @@
 //! JobFinder app shell — the thin Mac slice (plan M3, D30).
 //!
 //! Startup: data folder → database → interrupted-run fix-up. Commands:
-//! `app_info`, `get_scan_state`, `scan_start`, `get_results`. Events:
+//! `app_info`, `get_scan_state`, `scan_start`, `get_results`, `open_target`. Events:
 //! `scan://progress`, `scan://finished`, `ui://close-blocked`.
 //!
 //! Close guard (D3, D18): while this process scans, closing the window and
@@ -57,6 +57,7 @@ pub fn run() {
             commands::get_scan_state,
             commands::scan_start,
             commands::get_results,
+            commands::open_target,
         ])
         .build(tauri::generate_context!());
     let app = match app {

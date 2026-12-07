@@ -30,7 +30,8 @@ pub const EV_PROGRESS: &str = "scan://progress";
 pub const EV_FINISHED: &str = "scan://finished";
 
 /// An error as the UI sees it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, ts_rs::TS)]
+#[ts(export)]
 pub struct CmdError {
     /// Stable code, translated by the UI.
     pub code: String,
@@ -49,8 +50,9 @@ impl CmdError {
 }
 
 /// Basic app information for the UI header / diagnostics.
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export)]
 pub struct AppInfo {
     /// Product name.
     pub name: String,
@@ -77,7 +79,8 @@ pub fn app_info(app: AppHandle) -> AppInfo {
 }
 
 /// Whether a scan is running (here or in another process).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ts_rs::TS)]
+#[ts(export)]
 pub struct ScanState {
     /// This window's process is scanning.
     pub scanning: bool,
@@ -97,9 +100,11 @@ pub fn get_scan_state(state: State<'_, AppState>) -> ScanState {
 }
 
 /// How a scan ended, sent as [`EV_FINISHED`].
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, ts_rs::TS)]
+#[ts(export)]
 pub struct Finished {
     /// The run id, if the scan saved.
+    #[ts(type = "number | null")]
     pub run_id: Option<i64>,
     /// Shown jobs.
     pub shown: usize,
@@ -202,8 +207,36 @@ async fn scan(
     run_scan(cfg, env, &emit).await.map_err(|e| CmdError::new(e.code(), e))
 }
 
+/// A URL the UI may open: absolute `http`/`https` with a host, nothing else
+/// (CLAUDE.md "Security": checked in Rust).
+pub fn checked_url(url: &str) -> Result<tauri::Url, CmdError> {
+    let u = tauri::Url::parse(url.trim()).map_err(|e| CmdError::new("BAD_URL", e))?;
+    if !matches!(u.scheme(), "http" | "https") || u.host_str().is_none_or(str::is_empty) {
+        return Err(CmdError::new("BAD_URL", format!("not an http(s) URL: {url}")));
+    }
+    Ok(u)
+}
+
+/// Open something outside the app. Kinds: `url` (a job link, http/https
+/// only). Data-folder targets (folder, latest report, config) come with
+/// task 7.3.
+#[tauri::command]
+pub fn open_target(app: AppHandle, kind: String, url: Option<String>) -> Result<(), CmdError> {
+    use tauri_plugin_opener::OpenerExt;
+    match kind.as_str() {
+        "url" => {
+            let u = checked_url(url.as_deref().unwrap_or_default())?;
+            app.opener()
+                .open_url(u.as_str(), None::<&str>)
+                .map_err(|e| CmdError::new("OPEN_FAILED", e))
+        }
+        other => Err(CmdError::new("BAD_TARGET", format!("unknown target kind: {other}"))),
+    }
+}
+
 /// One result for the Results list.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, ts_rs::TS)]
+#[ts(export)]
 pub struct ResultItem {
     /// Job id.
     pub job_id: String,
@@ -234,9 +267,11 @@ pub struct ResultItem {
 }
 
 /// The shown results of a run.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, ts_rs::TS)]
+#[ts(export)]
 pub struct Results {
     /// The run, or `None` before the first completed scan.
+    #[ts(type = "number | null")]
     pub run_id: Option<i64>,
     /// Shown jobs, best score first.
     pub items: Vec<ResultItem>,
@@ -332,6 +367,25 @@ mod tests {
             items.iter().map(|i| i.job_id.as_str()).collect::<Vec<_>>(),
             ["2", "1", "4"]
         );
+    }
+
+    #[test]
+    fn only_http_urls_open() {
+        assert_eq!(
+            checked_url(" https://www.cvbankas.lt/x/1-2 ").unwrap().as_str(),
+            "https://www.cvbankas.lt/x/1-2"
+        );
+        assert!(checked_url("http://remoteok.com/remote-jobs/a").is_ok());
+        for bad in [
+            "file:///etc/passwd",
+            "javascript:alert(1)",
+            "mailto:a@b.lt",
+            "/relative",
+            "",
+            "https://",
+        ] {
+            assert_eq!(checked_url(bad).unwrap_err().code, "BAD_URL", "{bad}");
+        }
     }
 
     #[test]

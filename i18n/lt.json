@@ -1,7 +1,38 @@
 {
-  "app": {},
-  "errors": {},
+  "app": {
+    "subtitle": "darbo paieška: Lietuva + nuotolinis darbas Europoje",
+    "language": "Kalba"
+  },
+  "errors": {
+    "NO_KEYWORDS": "Dar nėra paieškos užklausų. Įkelkite CV arba nurodykite užklausas nustatymuose.",
+    "SCAN_RUNNING": "Paieška jau vyksta.",
+    "CONFIG_ERROR": "Nepavyko perskaityti nustatymų failo.",
+    "BAD_URL": "Šios nuorodos atidaryti negalima.",
+    "unknown": "Įvyko klaida ({code})."
+  },
   "notifications": {},
   "menu": {},
-  "reset": {}
+  "reset": {},
+  "scan": {
+    "start": "Ieškoti",
+    "running": "Ieškoma…",
+    "done": "Tinkamų skelbimų: {shown}, naujų: {new}",
+    "phase": {
+      "collect": "① Renkami skelbimai",
+      "analyse": "③ Analizuojama",
+      "save": "Išsaugomi rezultatai"
+    },
+    "other_process": "Paieška jau vyksta kitame lange arba fone.",
+    "close_blocked": "Vyksta paieška. Langas užsidarys tik jai pasibaigus ir išsaugojus rezultatus."
+  },
+  "results": {
+    "title": "Rezultatai",
+    "none_yet": "Dar neieškota. Spauskite „Ieškoti“.",
+    "empty": "Paskutinėje paieškoje tinkamų skelbimų nerasta.",
+    "salary_unknown": "atlyginimas nenurodytas",
+    "score": "įvertis {score}",
+    "new": "nauja",
+    "open": "Atidaryti",
+    "approx": "perskaičiuota iš atlyginimo į rankas"
+  }
 }

@@ -86,13 +86,15 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   `Mutex<Store>`, ScanGuard), startup fix-up only when the lock is free, commands `app_info`, `get_scan_state`,
   `scan_start` (clamped rates, cooldowns, net log → `scan://progress`, `scan://finished`), `get_results`; close
   guard on CloseRequested + ExitRequested → `ui://close-blocked`. Scan holds the DB lock only at start and save.
+- M4 done (`ui/`, vitest 12): App.svelte (Scan, phase + last log lines, results list, language switch,
+  close-blocked notice), `format.ts` (salary/score/error code), i18n parity test; ts-rs bindings via
+  `.cargo/config.toml` (`cargo test` writes `ui/src/lib/bindings/`, i64 as `number`); `open_target` kind `url`
+  (http/https checked in Rust; opener plugin not exposed to the page); ESLint browser globals.
 
 ## Open tasks
 
 ### M Thin Mac slice (D30) — after P3, before P4–P9 breadth
-- M4 Minimal UI: Scan button, progress line, Results list (title, company, salary, score, link) in EN/LT/RU;
-  i18n key-parity test (same keys, no empty values, matching placeholders).
-Acceptance: `cargo tauri dev` on macOS runs a real polite scan and lists ranked jobs. Later phases extend these
+Acceptance (open: live check by the user): `cargo tauri dev` on macOS runs a real polite scan and lists ranked jobs. Later phases extend these
 pieces instead of rebuilding them.
 
 ### P4 jf-sources (§3)

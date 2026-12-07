@@ -1,7 +1,38 @@
 {
-  "app": {},
-  "errors": {},
+  "app": {
+    "subtitle": "job search: Lithuania + remote in Europe",
+    "language": "Language"
+  },
+  "errors": {
+    "NO_KEYWORDS": "No search queries yet. Upload a CV or set queries in Settings.",
+    "SCAN_RUNNING": "A scan is already running.",
+    "CONFIG_ERROR": "The settings file could not be read.",
+    "BAD_URL": "This link can't be opened.",
+    "unknown": "Something went wrong ({code})."
+  },
   "notifications": {},
   "menu": {},
-  "reset": {}
+  "reset": {},
+  "scan": {
+    "start": "Scan",
+    "running": "Scanning…",
+    "done": "{shown} matching jobs, {new} new",
+    "phase": {
+      "collect": "① Collecting listings",
+      "analyse": "③ Analysing",
+      "save": "Saving results"
+    },
+    "other_process": "A scan is running in another window or in the background.",
+    "close_blocked": "A scan is running. The window will close only after it finishes and saves the results."
+  },
+  "results": {
+    "title": "Results",
+    "none_yet": "No scan yet. Press Scan to search.",
+    "empty": "No matching jobs in the last scan.",
+    "salary_unknown": "salary not stated",
+    "score": "score {score}",
+    "new": "new",
+    "open": "Open",
+    "approx": "converted from take-home pay"
+  }
 }

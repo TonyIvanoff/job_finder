@@ -1,0 +1,4 @@
+# ts-rs writes the UI's TypeScript bindings here when `cargo test` runs
+# (CLAUDE.md stack: ts-rs → ui/src/lib/bindings/).
+[env]
+TS_RS_EXPORT_DIR = { value = "ui/src/lib/bindings", relative = true }

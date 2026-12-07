@@ -57,8 +57,9 @@ impl ScanError {
 }
 
 /// The scan phases shown in progress (spec §5).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export)]
 pub enum Phase {
     /// ① Collect listings.
     Collect,
@@ -70,12 +71,14 @@ pub enum Phase {
 
 /// Progress reported while scanning; serialised for the UI as
 /// `{"kind": "log", "value": "…"}` etc.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, ts_rs::TS)]
 #[serde(tag = "kind", content = "value", rename_all = "snake_case")]
+#[ts(export)]
 pub enum ScanEvent {
     /// A new run row exists.
     Started {
         /// Its id.
+        #[ts(type = "number")]
         run_id: i64,
     },
     /// A phase began.

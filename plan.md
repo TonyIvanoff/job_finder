@@ -537,8 +537,15 @@ I/O dependencies. Coverage of `jf-core` ≥ 85 % (cargo-llvm-cov).
       with its declared types (`description`/`salary_json`/`fetched_at`, which the old app `ALTER`ed in later, are
       inline), `results` PK `(run_id, job_id)`, `ix_results_job`, `runs.id` AUTOINCREMENT. 1 test comparing
       `PRAGMA table_info` names + types for all three tables, the PK, the index and autoincrement. jf-store 8 tests.
-- [ ] **2.3** Upsert job: update `last_seen`; keep existing `description`/`salary_json`/`fetched_at` if set;
+- [x] **2.3** Upsert job: update `last_seen`; keep existing `description`/`salary_json`/`fetched_at` if set;
       truncation limits (title 200, company 120, details 400, description 12 000) + test
+      → **Done:** `crates/jf-store/src/jobs.rs`: `pub struct JobRow<'a>{id, site, url, title, company, details,
+      description: Option<&str>, salary_json: Option<&str>}` + `Store::upsert_jobs(&mut self, &[JobRow], now)` — one
+      transaction, the old `INSERT … ON CONFLICT(id) DO UPDATE SET last_seen, description/salary_json/fetched_at =
+      COALESCE(existing, new)`; listing fields keep their first-seen values (old behaviour); `fetched_at = now` iff a
+      description comes with the row; an empty description counts as none. Limits `MAX_TITLE` 200 / `MAX_COMPANY`
+      120 / `MAX_DETAILS` 400 / `MAX_DESCRIPTION` 12 000, cut by **characters**. The store keeps `salary_json`
+      opaque (the engine serialises the raw salary). 2 tests. jf-store 10 tests.
 - [ ] **2.4** Runs: create `running`, finish with `done` + stats + sources JSON, mark `interrupted` + test
       (interrupted marking)
 - [ ] **2.5** Results: bulk insert in one transaction + test

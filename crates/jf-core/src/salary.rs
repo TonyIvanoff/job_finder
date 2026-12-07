@@ -65,7 +65,8 @@ static HOUR_PERIOD: LazyLock<Regex> = LazyLock::new(|| compile(HOUR_PERIOD_RE));
 // ---- public types ---------------------------------------------------------
 
 /// A parsed salary: range, net/gross flag, period, and optional currency.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// Serialised as the job's `salary_json` (spec §2.3).
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct RawSalary {
     pub lo: u32,
     pub hi: u32,
@@ -75,7 +76,8 @@ pub struct RawSalary {
 }
 
 /// The period a salary is expressed in.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum SalaryPeriod {
     Month,
     Year,

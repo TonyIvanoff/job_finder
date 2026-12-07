@@ -1,0 +1,814 @@
+---
+source: crates/jf-sources/src/sites/cvbankas.rs
+expression: jobs
+---
+[
+  {
+    "id": "cvbankas:1-14198416",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/rinkodaros-ir-turinio-kurimo-specialistas-e-kaune/1-14198416",
+    "title": "Rinkodaros ir turinio kūrimo specialistas (-ė)",
+    "company": "MB „TYLOS PROJEKTAI“",
+    "details": "1600-2600 · €/mėn. · Į rankas · Kaune · prieš 2 val.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 1600,
+      "hi": 2600,
+      "net": true,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14197510",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/product-group-manager-vilniuje/1-14197510",
+    "title": "PRODUCT GROUP MANAGER",
+    "company": "UAB „Jungent Lietuva“",
+    "details": "3800-4000 · €/mėn. · Neatskaičius mokesčių · Vilniuje · prieš 3 d.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 3800,
+      "hi": 4000,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14195676",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/brand-manager-darbas-namuose/1-14195676",
+    "title": "Brand manager",
+    "company": "Belief Water OÜ",
+    "details": "Nuo 2500 · €/mėn. · Neatskaičius mokesčių · Darbas namuose · prieš 6 d.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 2500,
+      "hi": 2500,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-13784457",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/investment-transition-manager-vilniuje/1-13784457",
+    "title": "Investment Transition Manager",
+    "company": "Citco Group of Companies",
+    "details": "3300-4500 · €/mėn. · Neatskaičius mokesčių · Vilniuje · prieš 10 val.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 3300,
+      "hi": 4500,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14040256",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/sales-manager-vilniuje/1-14040256",
+    "title": "Sales Manager",
+    "company": "Blue sky technics, UAB",
+    "details": "1200-2200 · €/mėn. · Į rankas · Vilniuje · prieš 5 d.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 1200,
+      "hi": 2200,
+      "net": true,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14104515",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/relationship-manager-vilniuje/1-14104515",
+    "title": "Relationship Manager",
+    "company": "BIGBANK AS filialas",
+    "details": "Vilniuje · prieš 5 d.",
+    "geo": "",
+    "description": null,
+    "salary": null
+  },
+  {
+    "id": "cvbankas:1-14117026",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/vice-president-crisis-management-vilniuje/1-14117026",
+    "title": "Vice President - Crisis Management",
+    "company": "Citco Group of Companies",
+    "details": "4500-5830 · €/mėn. · Neatskaičius mokesčių · Vilniuje · prieš 6 d.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 4500,
+      "hi": 5830,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-13799155",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/hr-manager-gotalent-vilniuje/1-13799155",
+    "title": "HR Manager | GOtalent",
+    "company": "cargoGO įmonių grupė",
+    "details": "2100-3000 · €/mėn. · Neatskaičius mokesčių · Vilniuje · prieš 6 d.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 2100,
+      "hi": 3000,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14117730",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/sales-manager-balkan-markets-telematics-vilniuje/1-14117730",
+    "title": "Sales Manager (Balkan Markets) | Telematics",
+    "company": "„Teltonikos“ įmonių grupė",
+    "details": "2150-3000 · €/mėn. · Neatskaičius mokesčių · Vilniuje · prieš 11 d.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 2150,
+      "hi": 3000,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-13759373",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/sales-manager-b2b-telematics-vilniuje/1-13759373",
+    "title": "Sales Manager (B2B) | Telematics",
+    "company": "„Teltonikos“ įmonių grupė",
+    "details": "2150-3000 · €/mėn. · Neatskaičius mokesčių · Vilniuje · prieš 11 d.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 2150,
+      "hi": 3000,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14044522",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/sales-manager-czech-slovak-or-hungarian-speaking-telematics-vilniuje/1-14044522",
+    "title": "Sales Manager (Czech, Slovak or Hungarian Speaking) | Telematics",
+    "company": "„Teltonikos“ įmonių grupė",
+    "details": "13-18 · €/val. · Į rankas · Vilniuje · prieš 11 d.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 18,
+      "hi": 18,
+      "net": true,
+      "period": "hour",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14103367",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/sales-manager-caucasus-market-telematics-vilniuje/1-14103367",
+    "title": "Sales Manager (CAUCASUS Market) | Telematics",
+    "company": "„Teltonikos“ įmonių grupė",
+    "details": "Vilniuje · prieš 11 d.",
+    "geo": "",
+    "description": null,
+    "salary": null
+  },
+  {
+    "id": "cvbankas:1-13098224",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/business-development-manager-klaipedoje/1-13098224",
+    "title": "Business Development Manager",
+    "company": "Donslita, UAB",
+    "details": "1500-2000 · €/mėn. · Į rankas · Klaipėdoje · prieš 13 d.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 1500,
+      "hi": 2000,
+      "net": true,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-13906284",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/transporto-vadybininkas-e-transport-manager-cargogo-logistics-vilniuje/1-13906284",
+    "title": "Transporto vadybininkas (-ė) | Transport Manager | cargoGO Logistics",
+    "company": "cargoGO įmonių grupė",
+    "details": "2450-5500 · €/mėn. · Neatskaičius mokesčių · Vilniuje · prieš 17 d.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 2450,
+      "hi": 5500,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-13745739",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/ekspedicijos-vadybininkas-e-forwarding-manager-cargogo-logistics-vilniuje/1-13745739",
+    "title": "Ekspedicijos vadybininkas (-ė) | Forwarding Manager | cargoGO Logistics",
+    "company": "cargoGO įmonių grupė",
+    "details": "2000-5500 · €/mėn. · Neatskaičius mokesčių · Vilniuje · prieš 17 d.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 2000,
+      "hi": 5500,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14115838",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/product-marketing-manager-vilniuje/1-14115838",
+    "title": "Product Marketing Manager",
+    "company": "AS Inbank filialas",
+    "details": "3300-4000 · €/mėn. · Neatskaičius mokesčių · Vilniuje · prieš 19 d.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 3300,
+      "hi": 4000,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14088825",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/export-manager-vilniuje/1-14088825",
+    "title": "Export Manager",
+    "company": "Indigroup Recruitment",
+    "details": "3000-4000 · €/mėn. · Neatskaičius mokesčių · Vilniuje · prieš 21 d.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 3000,
+      "hi": 4000,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-13659081",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/sales-manager-work-from-home-darbas-namuose/1-13659081",
+    "title": "SALES MANAGER (WORK FROM HOME)",
+    "company": "UAB „LANDE LT“",
+    "details": "Nuo 1200 · €/mėn. · Į rankas · Darbas namuose · Liko 5 dienos",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 1200,
+      "hi": 1200,
+      "net": true,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14019758",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/purchasing-manager-ems-and-electronics-supply-vilniuje/1-14019758",
+    "title": "Purchasing manager (EMS and Electronics supply)",
+    "company": "Kongsberg NanoAvionics, UAB",
+    "details": "2500-3200 · €/mėn. · Neatskaičius mokesčių · Vilniuje · Liko 5 dienos",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 2500,
+      "hi": 3200,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14089529",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/klientu-pardavimu-vadybininkas-e-key-account-manager-kaune/1-14089529",
+    "title": "Klientų/pardavimų vadybininkas (-ė) (Key Account Manager)",
+    "company": "NORDIAN group",
+    "details": "2500-3800 · €/mėn. · Neatskaičius mokesčių · Kaune · Liko 5 dienos",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 2500,
+      "hi": 3800,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-12479435",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/customer-support-manager-aviation-vilniuje/1-12479435",
+    "title": "Customer Support Manager (Aviation)",
+    "company": "Right direction aero, MB",
+    "details": "1600-2000 · €/mėn. · Į rankas · Vilniuje · Liko 3 dienos",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 1600,
+      "hi": 2000,
+      "net": true,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-13953580",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/business-development-manager-vilniuje/1-13953580",
+    "title": "Business Development Manager",
+    "company": "Kongsberg NanoAvionics, UAB",
+    "details": "3400-5000 · €/mėn. · Neatskaičius mokesčių · Vilniuje · Liko 1 diena",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 3400,
+      "hi": 5000,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14096121",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/supervisor-senior-corporate-administrator-corporate-secretarial-vilniuje/1-14096121",
+    "title": "Supervisor - Senior Corporate Administrator - Corporate Secretarial",
+    "company": "Citco Group of Companies",
+    "details": "2660-3580 · €/mėn. · Neatskaičius mokesčių · Vilniuje · Liko 7 dienos",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 2660,
+      "hi": 3580,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14198376",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/manager-invoice-to-pay-vilniuje/1-14198376",
+    "title": "Manager, Invoice to Pay",
+    "company": "UAB „Outokumpu Stainless“",
+    "details": "5870-6965 · €/mėn. · Neatskaičius mokesčių · Vilniuje · prieš 6 val.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 5870,
+      "hi": 6965,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14198290",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/it-service-manager-vilniuje/1-14198290",
+    "title": "IT Service Manager",
+    "company": "AB Artea bankas",
+    "details": "Vilniuje · prieš 8 val.",
+    "geo": "",
+    "description": null,
+    "salary": null
+  },
+  {
+    "id": "cvbankas:1-14198256",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/customer-care-manager-vilniuje/1-14198256",
+    "title": "Customer Care Manager",
+    "company": "Girteka įmonių grupė",
+    "details": "1930-2420 · €/mėn. · Neatskaičius mokesčių · Vilniuje · prieš 8 val.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 1930,
+      "hi": 2420,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14198190",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/quality-laboratory-engineer-kaune/1-14198190",
+    "title": "Quality Laboratory Engineer",
+    "company": "UAB „Axioma Metering“",
+    "details": "2000-2500 · €/mėn. · Neatskaičius mokesčių · Kaune · prieš 9 val.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 2000,
+      "hi": 2500,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14198166",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/performance-talent-partner-vilniuje/1-14198166",
+    "title": "Performance & Talent Partner",
+    "company": "AB Artea bankas",
+    "details": "Vilniuje · prieš 9 val.",
+    "geo": "",
+    "description": null,
+    "salary": null
+  },
+  {
+    "id": "cvbankas:1-14112944",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/store-manager-f-m-in-ccc-vilnius-outlet-vilniuje/1-14112944",
+    "title": "Store Manager (f/m) in CCC Vilnius Outlet",
+    "company": "UAB „MODIVO Lithuania“",
+    "details": "2200 · €/mėn. · Neatskaičius mokesčių · Vilniuje · prieš 11 val.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 2200,
+      "hi": 2200,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14196342",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/regional-manager-pardavimu-vadybininkas-kaune/1-14196342",
+    "title": "Regional Manager/ Pardavimų vadybininkas",
+    "company": "UAB „Ikarai“",
+    "details": "1500-3000 · €/mėn. · Į rankas · Kaune · , · Kėdainiuose · prieš 12 val.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 1500,
+      "hi": 3000,
+      "net": true,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14197906",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/financial-reporting-and-control-manager-vilniuje/1-14197906",
+    "title": "Financial Reporting and Control Manager",
+    "company": "Girteka įmonių grupė",
+    "details": "4540-6820 · €/mėn. · Neatskaičius mokesčių · Vilniuje · prieš 13 val.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 4540,
+      "hi": 6820,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14197830",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/it-administrator-vilniuje/1-14197830",
+    "title": "IT Administrator",
+    "company": "UAB „FL Technics“",
+    "details": "2800-3300 · €/mėn. · Neatskaičius mokesčių · Vilniuje · prieš 14 val.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 2800,
+      "hi": 3300,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14197792",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/regional-key-account-manager-vilniuje/1-14197792",
+    "title": "Regional Key Account Manager",
+    "company": "Girteka įmonių grupė",
+    "details": "2330-2910 · €/mėn. · Neatskaičius mokesčių · Vilniuje · prieš 14 val.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 2330,
+      "hi": 2910,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14197736",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/people-and-culture-business-partner-it-area-vilniuje/1-14197736",
+    "title": "People and Culture Business Partner - IT area",
+    "company": "Girteka įmonių grupė",
+    "details": "3630-5440 · €/mėn. · Neatskaičius mokesčių · Vilniuje · prieš 15 val.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 3630,
+      "hi": 5440,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14161984",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/talent-acquisition-partner-vilniuje/1-14161984",
+    "title": "Talent Acquisition Partner",
+    "company": "UAB „Adform Lithuania“",
+    "details": "2500-3700 · €/mėn. · Neatskaičius mokesčių · Vilniuje · prieš 23 val.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 2500,
+      "hi": 3700,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-11599230",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/trumpalaikes-automobiliu-nuomos-pardavimu-vadovas-klaipedoje/1-11599230",
+    "title": "Trumpalaikės automobilių nuomos pardavimų vadovas",
+    "company": "UAB „AUTOBLIKAS“",
+    "details": "1000-2000 · €/mėn. · Į rankas · Klaipėdoje · prieš 1 d.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 1000,
+      "hi": 2000,
+      "net": true,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14160838",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/it-product-owner-vilniuje/1-14160838",
+    "title": "IT Product Owner",
+    "company": "AB Artea bankas",
+    "details": "Vilniuje · prieš 2 d.",
+    "geo": "",
+    "description": null,
+    "salary": null
+  },
+  {
+    "id": "cvbankas:1-14197544",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/senior-solutions-architect-pre-sales-vilniuje/1-14197544",
+    "title": "Senior Solutions Architect (Pre-Sales)",
+    "company": "UAB „Interactio“",
+    "details": "3000-5000 · €/mėn. · Neatskaičius mokesčių · Vilniuje · prieš 2 d.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 3000,
+      "hi": 5000,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14107577",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/data-analyst-vilniuje/1-14107577",
+    "title": "Data Analyst",
+    "company": "AB Artea bankas",
+    "details": "Vilniuje · Liko 2 dienos",
+    "geo": "",
+    "description": null,
+    "salary": null
+  },
+  {
+    "id": "cvbankas:1-14197642",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/talent-acquisition-specialist-baltics-vilniuje/1-14197642",
+    "title": "Talent Acquisition Specialist Baltics",
+    "company": "UAB „Cramo“",
+    "details": "2500-3000 · €/mėn. · Neatskaičius mokesčių · Vilniuje · prieš 3 d.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 2500,
+      "hi": 3000,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14197306",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/hr-manager-kaune/1-14197306",
+    "title": "HR MANAGER",
+    "company": "E.L.A. service, UAB",
+    "details": "1600-2200 · €/mėn. · Į rankas · Kaune · prieš 3 d.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 1600,
+      "hi": 2200,
+      "net": true,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14197316",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/key-account-project-manager-vilniuje/1-14197316",
+    "title": "Key Account Project Manager",
+    "company": "Girteka įmonių grupė",
+    "details": "3630-4540 · €/mėn. · Neatskaičius mokesčių · Vilniuje · prieš 3 d.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 3630,
+      "hi": 4540,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14197266",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/service-exellence-expert-vilniuje/1-14197266",
+    "title": "Service Exellence Expert",
+    "company": "AB Artea bankas",
+    "details": "Vilniuje · prieš 3 d.",
+    "geo": "",
+    "description": null,
+    "salary": null
+  },
+  {
+    "id": "cvbankas:1-14197250",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/business-developer-vilniuje/1-14197250",
+    "title": "Business Developer",
+    "company": "Girteka įmonių grupė",
+    "details": "2930-3670 · €/mėn. · Neatskaičius mokesčių · Vilniuje · prieš 3 d.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 2930,
+      "hi": 3670,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14034764",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/performance-marketing-manager-vilniuje/1-14034764",
+    "title": "Performance Marketing Manager",
+    "company": "UAB „Amber Gaming“",
+    "details": "2300-3800 · €/mėn. · Neatskaičius mokesčių · Vilniuje · prieš 3 d.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 2300,
+      "hi": 3800,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-13899294",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/payments-officer-vilniuje/1-13899294",
+    "title": "Payments Officer",
+    "company": "UAB „Alter Domus Lithuania“",
+    "details": "1750-2670 · €/mėn. · Neatskaičius mokesčių · Vilniuje · prieš 3 d.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 1750,
+      "hi": 2670,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14197094",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/account-manager-high-value-vilniuje/1-14197094",
+    "title": "Account Manager (High Value)",
+    "company": "Girteka įmonių grupė",
+    "details": "2330-2910 · €/mėn. · Neatskaičius mokesčių · Vilniuje · prieš 3 d.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 2330,
+      "hi": 2910,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14197018",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/delivery-manager-in-procure-to-pay-processes-and-services-seb-vilnius-vilniuje/1-14197018",
+    "title": "Delivery Manager in Procure-to-Pay Processes and Services | SEB, Vilnius",
+    "company": "SEB",
+    "details": "3350-5050 · €/mėn. · Neatskaičius mokesčių · Vilniuje · prieš 4 d.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 3350,
+      "hi": 5050,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14197004",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/finance-accounting-manager-vilniuje/1-14197004",
+    "title": "Finance & Accounting Manager",
+    "company": "Telia",
+    "details": "4200-5500 · €/mėn. · Neatskaičius mokesčių · Vilniuje · prieš 4 d.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 4200,
+      "hi": 5500,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvbankas:1-14087982",
+    "site": "cvbankas",
+    "url": "https://www.cvbankas.lt/senior-accountant-vilniuje/1-14087982",
+    "title": "Senior Accountant",
+    "company": "COBELEC PS",
+    "details": "2900-3200 · €/mėn. · Neatskaičius mokesčių · Vilniuje · prieš 4 d.",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 2900,
+      "hi": 3200,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  }
+]

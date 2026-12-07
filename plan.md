@@ -75,12 +75,14 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
 - 4.0 done: `capture` + `anonymise` examples (jf-sources, dev-only); fixtures for all 10 sources captured
   2026-12-08 (keyword "manager"), cleaned to `fixtures/<site>/` (~1.6 MB). cvbankas details use microdata,
   cv.lt has no structured data (4.3 must handle both).
+- M1 done (`jf-sources`, 17 tests + 2 snapshots): 4.1 `job` (Job builder, job_id/MD5, canonical_url, limits, slug
+  title, JobSet), `source` (Source trait, CollectCtx, SourceStatus/State, fetch_page, collect_paged/collect_once
+  with §4 paging stops), `html` (text_chunks[_skipping], html_to_text, fix_mojibake), sites `cvbankas` (skips the
+  salary-calculator widget) + `remoteok` (repairs double-encoded UTF-8). RawSalary is serde (salary_json).
 
 ## Open tasks
 
 ### M Thin Mac slice (D30) — after P3, before P4–P9 breadth
-- M1 `Job` type + `Source` trait (part of 4.1) and two sources: cvbankas (HTML) + remoteok (JSON API), each
-  with a fixture + snapshot test.
 - M2 Minimal pipeline in jf-engine: lock → run → collect (no detail pages) → evaluate → save in one transaction.
   Offline test with fake fetcher + fake clock.
 - M3 Minimal shell: data dir, store, `scan_start`, `get_results`, `scan://progress`; close guard (D3).
@@ -90,11 +92,9 @@ Acceptance: `cargo tauri dev` on macOS runs a real polite scan and lists ranked 
 pieces instead of rebuilding them.
 
 ### P4 jf-sources (§3)
-- 4.1 `Job` type (id `<site>:<num>`, else first 12 hex of MD5 of key/URL), `Source` trait, URL canonicalisation,
-  title from slug words, per-source status (found, requests, status, queued, last error ≤120 chars). Tests.
 - 4.2 Built-in sources per §3.1, each with a hand-written fixture + snapshot test: linkedin/linkedin_eu (step 10,
-  `f_TPR=r604800`, `f_WT=2`, keyword OR-groups); cvbankas, cvonline, cvmarket, cvlt; jobicy, himalayas,
-  remoteok, wwr. Paging: `pages_per_keyword`, stop on empty / nothing new / only known.
+  `f_TPR=r604800`, `f_WT=2`, keyword OR-groups); cvonline, cvmarket, cvlt; jobicy, himalayas, wwr
+  (cvbankas + remoteok done in M1). Paging: `pages_per_keyword`, stop on empty / nothing new / only known.
 - 4.3 Detail pages (§3.4): JSON-LD JobPosting (incl. `@graph`, arrays, baseSalary); LinkedIn detail; fallback
   page text without nav/header/footer/aside/form/script/style, ≤12 000 chars. Tests.
 - 4.4 Custom portals (§3.2): model + validation (≤30); `detect_job_links` 6-step algorithm (§15 fixture);

@@ -1,0 +1,273 @@
+//! The collected job and its helpers (spec §3.3, plan task 4.1): ids, URL
+//! canonicalisation, length limits, the slug title fallback and
+//! de-duplication.
+
+use jf_core::salary::RawSalary;
+use jf_core::text::slug_words;
+use md5::{Digest, Md5};
+use serde::Serialize;
+use std::collections::BTreeMap;
+
+/// Longest title, in characters (spec §3.3).
+pub const MAX_TITLE: usize = 200;
+/// Longest company name, in characters.
+pub const MAX_COMPANY: usize = 120;
+/// Longest listing details, in characters.
+pub const MAX_DETAILS: usize = 400;
+/// Longest description, in characters.
+pub const MAX_DESCRIPTION: usize = 12_000;
+/// Longest location text, in characters.
+pub const MAX_GEO: usize = 200;
+
+/// One job as a source found it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Default)]
+pub struct Job {
+    /// Stable id: `<site>:<num>`, or `<site>:<first 12 hex of MD5>`.
+    pub id: String,
+    /// Source key.
+    pub site: String,
+    /// Canonical job URL.
+    pub url: String,
+    /// Title (never empty: falls back to the URL slug words).
+    pub title: String,
+    /// Employer; may be empty.
+    pub company: String,
+    /// Short listing text (place, salary line, …).
+    pub details: String,
+    /// Location as the source states it (for EU eligibility); may be empty.
+    pub geo: String,
+    /// Full description when the listing carries it (APIs, RSS).
+    pub description: Option<String>,
+    /// Salary when the listing states one.
+    pub salary: Option<RawSalary>,
+}
+
+impl Job {
+    /// A job with limits applied: fields trimmed, whitespace collapsed and cut
+    /// to their maximum lengths, URL canonicalised, an empty title replaced
+    /// by the URL's slug words. `key` is the source's own id (a number) or,
+    /// if empty, the URL is hashed.
+    pub fn new(site: &str, key: &str, url: &str, title: &str) -> Self {
+        let url = canonical_url(url);
+        let mut title = clean(title, MAX_TITLE);
+        if title.is_empty() {
+            title = clean(&slug_words(&url), MAX_TITLE);
+        }
+        let key = if key.trim().is_empty() { url.as_str() } else { key };
+        Self {
+            id: job_id(site, key),
+            site: site.to_string(),
+            url,
+            title,
+            ..Self::default()
+        }
+    }
+
+    /// Set the company (cleaned, cut).
+    pub fn company(mut self, s: &str) -> Self {
+        self.company = clean(s, MAX_COMPANY);
+        self
+    }
+
+    /// Set the details (cleaned, cut).
+    pub fn details(mut self, s: &str) -> Self {
+        self.details = clean(s, MAX_DETAILS);
+        self
+    }
+
+    /// Set the location text (cleaned, cut).
+    pub fn geo(mut self, s: &str) -> Self {
+        self.geo = clean(s, MAX_GEO);
+        self
+    }
+
+    /// Set the description (trimmed, cut; blank → none). Line breaks are kept.
+    pub fn description(mut self, s: &str) -> Self {
+        let d = cut(s.trim(), MAX_DESCRIPTION);
+        self.description = (!d.is_empty()).then(|| d.to_string());
+        self
+    }
+
+    /// Set the salary.
+    pub fn salary(mut self, s: Option<RawSalary>) -> Self {
+        self.salary = s;
+        self
+    }
+
+    /// The salary as stored in `jobs.salary_json`.
+    pub fn salary_json(&self) -> Option<String> {
+        self.salary.as_ref().and_then(|s| serde_json::to_string(s).ok())
+    }
+
+    /// Amount of text, to keep the richest variant of a duplicate.
+    fn text_len(&self) -> usize {
+        self.title.len() + self.company.len() + self.details.len() + self.description.as_ref().map_or(0, String::len)
+    }
+}
+
+/// The first `max` characters of `s`.
+pub fn cut(s: &str, max: usize) -> &str {
+    s.char_indices().nth(max).map_or(s, |(i, _)| &s[..i])
+}
+
+/// Whitespace collapsed to single spaces, trimmed, cut to `max` characters.
+pub fn clean(s: &str, max: usize) -> String {
+    let joined = s.split_whitespace().collect::<Vec<_>>().join(" ");
+    cut(&joined, max).to_string()
+}
+
+/// A job id: `<site>:<key>` for a numeric key (digits, optionally joined by
+/// `-`, as cvbankas uses), else `<site>:` + the first 12 hex chars of the
+/// MD5 of the key (spec §3.3).
+pub fn job_id(site: &str, key: &str) -> String {
+    let key = key.trim();
+    let numeric = !key.is_empty()
+        && key.chars().all(|c| c.is_ascii_digit() || c == '-')
+        && key.chars().next().is_some_and(|c| c.is_ascii_digit())
+        && key.chars().last().is_some_and(|c| c.is_ascii_digit());
+    if numeric {
+        format!("{site}:{key}")
+    } else {
+        format!("{site}:{}", md5_12(key))
+    }
+}
+
+/// The first 12 lowercase hex characters of the MD5 of `s`.
+pub fn md5_12(s: &str) -> String {
+    let digest = Md5::digest(s.as_bytes());
+    digest.iter().take(6).map(|b| format!("{b:02x}")).collect()
+}
+
+/// The canonical form of a job URL: lowercase scheme and host, no fragment,
+/// no query (spec §3.3). Unparseable input is returned trimmed.
+pub fn canonical_url(url: &str) -> String {
+    match url::Url::parse(url.trim()) {
+        Ok(mut u) => {
+            u.set_fragment(None);
+            u.set_query(None);
+            u.to_string()
+        }
+        Err(_) => url.trim().to_string(),
+    }
+}
+
+/// Jobs by id, keeping the variant with the most text (spec §3.3), in
+/// first-seen order.
+#[derive(Debug, Default)]
+pub struct JobSet {
+    /// Jobs in first-seen order.
+    jobs: Vec<Job>,
+    /// Id → index in `jobs`.
+    index: BTreeMap<String, usize>,
+}
+
+impl JobSet {
+    /// An empty set.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Add a job; returns `true` if its id is new.
+    pub fn add(&mut self, job: Job) -> bool {
+        match self.index.get(&job.id) {
+            Some(&i) => {
+                if job.text_len() > self.jobs[i].text_len() {
+                    self.jobs[i] = job;
+                }
+                false
+            }
+            None => {
+                self.index.insert(job.id.clone(), self.jobs.len());
+                self.jobs.push(job);
+                true
+            }
+        }
+    }
+
+    /// Whether an id is in the set.
+    pub fn contains(&self, id: &str) -> bool {
+        self.index.contains_key(id)
+    }
+
+    /// Number of jobs.
+    pub fn len(&self) -> usize {
+        self.jobs.len()
+    }
+
+    /// Whether the set is empty.
+    pub fn is_empty(&self) -> bool {
+        self.jobs.is_empty()
+    }
+
+    /// The jobs in first-seen order.
+    pub fn into_vec(self) -> Vec<Job> {
+        self.jobs
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used)]
+
+    use super::*;
+    use jf_core::salary::SalaryPeriod;
+
+    #[test]
+    fn ids() {
+        assert_eq!(job_id("remoteok", "1138681"), "remoteok:1138681");
+        assert_eq!(job_id("cvbankas", "1-14198416"), "cvbankas:1-14198416");
+        assert_eq!(job_id("x", "https://a.lt/j"), format!("x:{}", md5_12("https://a.lt/j")));
+        assert_eq!(md5_12(""), "d41d8cd98f00");
+        assert_eq!(md5_12("abc"), "900150983cd2");
+        assert!(job_id("x", "-12").starts_with("x:") && job_id("x", "-12").len() == 14);
+    }
+
+    #[test]
+    fn urls() {
+        assert_eq!(
+            canonical_url(" https://remoteOK.com/remote-jobs/x-1?ref=a#top "),
+            "https://remoteok.com/remote-jobs/x-1"
+        );
+        assert_eq!(canonical_url("not a url "), "not a url");
+    }
+
+    #[test]
+    fn builder_cleans_and_cuts() {
+        let long = "ą".repeat(300);
+        let j = Job::new("cvbankas", "", "https://www.cvbankas.lt/projektu-vadovas/1-2?x=1", "  ")
+            .company(&format!("  Acme \n UAB {long}"))
+            .details("Kaune\n\n  prieš 2 val.")
+            .description("  \n ")
+            .salary(Some(RawSalary {
+                lo: 1,
+                hi: 2,
+                net: true,
+                period: SalaryPeriod::Month,
+                currency: None,
+            }));
+        assert_eq!(j.url, "https://www.cvbankas.lt/projektu-vadovas/1-2");
+        assert_eq!(j.title, "projektu vadovas");
+        assert_eq!(j.id, job_id("cvbankas", "https://www.cvbankas.lt/projektu-vadovas/1-2"));
+        assert_eq!(j.company.chars().count(), MAX_COMPANY);
+        assert!(j.company.starts_with("Acme UAB ą"));
+        assert_eq!(j.details, "Kaune prieš 2 val.");
+        assert_eq!(j.description, None);
+        assert_eq!(
+            j.salary_json().as_deref(),
+            Some(r#"{"lo":1,"hi":2,"net":true,"period":"month","currency":null}"#)
+        );
+    }
+
+    #[test]
+    fn set_keeps_richest_variant() {
+        let mut s = JobSet::new();
+        assert!(s.add(Job::new("a", "1", "https://a.lt/1", "T")));
+        assert!(!s.add(Job::new("a", "1", "https://a.lt/1", "T").details("more text")));
+        assert!(!s.add(Job::new("a", "1", "https://a.lt/1", "T")));
+        assert!(s.add(Job::new("a", "2", "https://a.lt/2", "U")));
+        assert!(s.contains("a:1") && s.len() == 2);
+        let v = s.into_vec();
+        assert_eq!(v[0].details, "more text");
+        assert_eq!(v[1].id, "a:2");
+    }
+}

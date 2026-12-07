@@ -6,3 +6,8 @@
 //! automatic job-link detection.
 //!
 //! Parsing stays pure: HTML/JSON/RSS in, `Job` listings out.
+
+pub mod html;
+pub mod job;
+pub mod sites;
+pub mod source;

@@ -9,14 +9,21 @@ rust-version.workspace = true
 workspace = true
 
 [dependencies]
+chrono = { version = "0.4", default-features = false, features = ["std", "serde"] }
+jf-core = { path = "../jf-core" }
+jf-net = { path = "../jf-net" }
+md-5 = "0.11"
+regex = "1"
+scraper = "0.29"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+url = "2"
 
 [dev-dependencies]
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
-jf-net = { path = "../jf-net" }
-regex = "1"
-serde_json = "1"
-tokio = { version = "1", features = ["rt", "macros"] }
-url = "2"
+insta = { version = "1.49.0", features = ["json"] }
+tokio = { version = "1", features = ["rt", "macros", "test-util", "time"] }
 
 # Dev-only fixture capture tool (plan 4.0); not shipped. `test = true` runs its unit tests.
 [[example]]

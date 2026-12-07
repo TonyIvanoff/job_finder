@@ -3,7 +3,7 @@
 //!
 //! Pure functions only — no I/O, no clock.
 
-use crate::config::ProfileConfig;
+use crate::config::{Config, ProfileConfig};
 use crate::job::JobText;
 use crate::text::{has_term, norm, slug_words};
 use regex::Regex;
@@ -250,6 +250,96 @@ pub fn red_flags(title: &str, profile: &ProfileConfig, role: f64) -> Vec<FitFlag
 /// description (the old `not job.get("description")`).
 pub fn is_title_only(job: &JobText<'_>) -> bool {
     job.description.is_empty()
+}
+
+// ---- assembly (task 1.6.4) ---------------------------------------------------
+
+/// The fit of one job and its explanation (spec §6.2 "Output per job").
+#[derive(Debug, Clone, PartialEq)]
+pub struct Analysis {
+    /// Weighted fit minus red-flag penalties, clamped to 0–1.
+    pub fit: f64,
+    /// Role component, 0–1.
+    pub role: f64,
+    /// Skills component, 0–1.
+    pub skills: f64,
+    /// Language component, 0–1.
+    pub language: f64,
+    /// Seniority component, 0–1.
+    pub seniority: f64,
+    /// Matched skill group → up to 4 terms found.
+    pub matched: BTreeMap<String, Vec<String>>,
+    /// Skill groups with no term found.
+    pub missing: Vec<String>,
+    /// The user's custom skills found in the job.
+    pub custom_hits: Vec<String>,
+    /// Flags, in the old app's order: language, seniority, red flags, title-only.
+    pub flags: Vec<FitFlag>,
+}
+
+/// Fit analysis for one profile: holds the compiled [`LanguageRules`] so a
+/// scan compiles them once and analyses every job with the same analyzer.
+#[derive(Debug, Clone)]
+pub struct FitAnalyzer<'a> {
+    /// The profile every job is matched against.
+    profile: &'a ProfileConfig,
+    /// The profile's compiled penalty-language patterns.
+    rules: LanguageRules,
+}
+
+impl<'a> FitAnalyzer<'a> {
+    /// Prepare an analyzer for `profile`.
+    pub fn new(profile: &'a ProfileConfig) -> Self {
+        Self {
+            profile,
+            rules: LanguageRules::new(profile),
+        }
+    }
+
+    /// Analyse one job (spec §6.2, task 1.6.4; the old `analyze`):
+    /// `fit = w.role·role + w.skills·skills + w.language·language +
+    /// w.seniority·seniority − red_flag_penalty × red-flag categories hit`,
+    /// clamped to 0–1, with weights from `profile.fit_weights`.
+    pub fn analyze(&self, job: &JobText<'_>) -> Analysis {
+        let p = self.profile;
+        let title = title_text(job);
+        let text = job_text(job);
+
+        let role = role_score(&title, p);
+        let skills = skill_score(&text, p);
+        let (language, lang_flag) = language_score(&text, p, &self.rules);
+        let (seniority, sen_flag) = seniority_score(&title, p);
+        let red = red_flags(&title, p, role);
+
+        let w = &p.fit_weights;
+        #[allow(clippy::cast_precision_loss)] // a handful of categories
+        let penalty = p.red_flag_penalty * red.len() as f64;
+        let fit = w.role * role + w.skills * skills.score + w.language * language + w.seniority * seniority - penalty;
+
+        let mut flags: Vec<FitFlag> = lang_flag.into_iter().chain(sen_flag).collect();
+        flags.extend(red);
+        if is_title_only(job) {
+            flags.push(FitFlag::TitleOnly);
+        }
+
+        Analysis {
+            fit: fit.clamp(0.0, 1.0),
+            role,
+            skills: skills.score,
+            language,
+            seniority,
+            matched: skills.matched,
+            missing: skills.missing,
+            custom_hits: skills.custom_hits,
+            flags,
+        }
+    }
+}
+
+/// Analyse one job against `cfg.profile` (task 1.6.4). Compiles the language
+/// rules on every call — for many jobs build one [`FitAnalyzer`] instead.
+pub fn analyze(job: &JobText<'_>, cfg: &Config) -> Analysis {
+    FitAnalyzer::new(&cfg.profile).analyze(job)
 }
 
 #[cfg(test)]
@@ -499,5 +589,108 @@ mod tests {
         job.description = "Jira";
         assert!(!is_title_only(&job));
         assert_eq!(FitFlag::TitleOnly.text(), "title-only analysis");
+    }
+
+    /// The old suite's job: an IT service delivery manager posting.
+    fn delivery_job() -> JobText<'static> {
+        JobText {
+            title: "IT Service Delivery Manager",
+            url: "https://x.lt/a",
+            details: "Vilnius",
+            description: "Jira, SQL, Power BI, stakeholder management.",
+            ..Default::default()
+        }
+    }
+
+    /// Spec §15 / old suite: custom skills raise fit and all 4 are found.
+    #[test]
+    fn analyze_custom_skills_raise_fit() {
+        let mut cfg = Config::default();
+        let base = analyze(&delivery_job(), &cfg).fit;
+        cfg.profile.custom_skills = strings(&["jira", "sql", "power bi", "stakeholder management"]);
+        let boosted = analyze(&delivery_job(), &cfg);
+        assert!(boosted.fit > base);
+        assert_eq!(boosted.custom_hits.len(), 4);
+    }
+
+    /// The weighted sum with default weights 0.40 / 0.35 / 0.10 / 0.15.
+    #[test]
+    fn analyze_weighted_sum() {
+        let cfg = Config::default();
+        // Default profile: role word "manager" only → 0.3; no groups/custom →
+        // skills 0; no bonus/penalty → 0.5; "manager" is a good level → 1.0.
+        let a = analyze(&delivery_job(), &cfg);
+        assert_eq!((a.role, a.skills, a.language, a.seniority), (0.3, 0.0, 0.5, 1.0));
+        let want = 0.40 * 0.3 + 0.35 * 0.0 + 0.10 * 0.5 + 0.15 * 1.0;
+        assert!((a.fit - want).abs() < 1e-9, "{} vs {want}", a.fit);
+        assert!(a.flags.is_empty());
+
+        // Custom weights are used.
+        let mut cfg = Config::default();
+        cfg.profile.fit_weights.role = 1.0;
+        cfg.profile.fit_weights.skills = 0.0;
+        cfg.profile.fit_weights.language = 0.0;
+        cfg.profile.fit_weights.seniority = 0.0;
+        assert!((analyze(&delivery_job(), &cfg).fit - 0.3).abs() < 1e-9);
+    }
+
+    /// Spec §15: a red-flag title loses `red_flag_penalty` and is flagged;
+    /// a target-role hit suppresses it.
+    #[test]
+    fn analyze_red_flag_penalty() {
+        let mut cfg = Config::default();
+        let job = JobText {
+            title: "Sales Manager",
+            description: "B2B",
+            ..Default::default()
+        };
+        let a = analyze(&job, &cfg);
+        // 0.40·0.3 + 0 + 0.10·0.5 + 0.15·1.0 − 0.4 = −0.08 → clamped to 0.
+        assert_eq!(a.fit, 0.0);
+        assert_eq!(a.flags, vec![FitFlag::RedFlag("sales".into())]);
+
+        cfg.profile.target_roles = strings(&["sales manager"]);
+        let a = analyze(&job, &cfg);
+        assert!(a.flags.is_empty());
+        assert!((a.fit - (0.40 + 0.05 + 0.15)).abs() < 1e-9);
+    }
+
+    /// Spec §15: a required penalty language zeroes the language component
+    /// and is flagged; flags come in the old order and the fit is clamped.
+    #[test]
+    fn analyze_language_penalty_and_flag_order() {
+        let cfg = Config::default();
+        let job = JobText {
+            title: "Customer Support Agent",
+            ..Default::default()
+        };
+        let a = analyze(&job, &cfg);
+        assert_eq!(a.flags, vec![FitFlag::BelowLevel, FitFlag::TitleOnly]);
+
+        let job = JobText {
+            title: "Support Agent, sales",
+            description: "Fluent German required.",
+            ..Default::default()
+        };
+        let a = analyze(&job, &cfg);
+        assert_eq!(a.language, 0.0);
+        assert_eq!(
+            a.flags,
+            vec![
+                FitFlag::LanguageRequired("german".into()),
+                FitFlag::BelowLevel,
+                FitFlag::RedFlag("sales".into()),
+            ]
+        );
+        assert_eq!(a.fit, 0.0);
+    }
+
+    /// Fit is clamped at 1 even with weights summing above 1.
+    #[test]
+    fn analyze_clamps_high() {
+        let mut cfg = Config::default();
+        cfg.profile.fit_weights.role = 2.0;
+        cfg.profile.target_roles = strings(&["delivery manager"]);
+        assert_eq!(analyze(&delivery_job(), &cfg).fit, 1.0);
     }
 }

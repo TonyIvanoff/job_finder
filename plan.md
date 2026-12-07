@@ -461,8 +461,16 @@ Verified: run 47776605977 — all 8 jobs green, incl. the ubuntu AppImage/DEB bu
       (1.0 / 0.4 + BelowLevel / 0.6), `red_flags(title, profile, role)` (category names, none when role ≥ 1.0),
       `is_title_only(job)` (empty description). Deviations: language text is `regex::escape`d (old inserted it raw),
       and an uncompilable entry is skipped, not a panic. 5 tests. jf-core now 106.
-- [ ] **1.6.4** `analyze(job, cfg) -> Analysis{fit, role, skills, lang, sen, matched, missing, custom_hits, flags}`
+- [x] **1.6.4** `analyze(job, cfg) -> Analysis{fit, role, skills, lang, sen, matched, missing, custom_hits, flags}`
       assembled from 1.6.1–1.6.3, weights from `profile.fit_weights`, clamp 0–1 + test
+      → **Done:** `pub struct Analysis{fit, role, skills, language, seniority, matched, missing, custom_hits, flags:
+      Vec<FitFlag>}`, `pub struct FitAnalyzer<'a>` (`new(&ProfileConfig)` compiles `LanguageRules` once; `analyze(&JobText)`)
+      and the convenience `pub fn analyze(&JobText, &Config)` in `fit.rs`. Old `analyze` order: title text (title + slug)
+      for role/seniority/red flags, job text for skills/language; fit = weighted sum − `red_flag_penalty` × categories
+      hit, clamped 0–1; flags = language, seniority, red flags, title-only. The engine should build **one**
+      `FitAnalyzer` per scan (debug-build compile of the 16 default language patterns is ~50 ms; release a few ms).
+      5 tests (spec §15 custom-skills-raise-fit, weighted sum + custom weights, red-flag penalty + target-role
+      suppression, language penalty + flag order, clamp). jf-core now 111.
 - [ ] **1.6.5** Quick title score for detail-page selection (spec §5 step 6) + test
 
 **1.7 AHP + TOPSIS** (spec §6.5)

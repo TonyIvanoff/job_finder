@@ -13,5 +13,6 @@
 
 pub mod config;
 pub mod overrides;
+pub mod query;
 pub mod settings;
 pub mod text;

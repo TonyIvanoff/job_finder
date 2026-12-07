@@ -331,8 +331,21 @@ Verified: run 47776605977 — all 8 jobs green, incl. the ubuntu AppImage/DEB bu
       without `://`, dropping the host-ish prefix urlparse keeps — scheme-less inputs need the whole string.
 
 **1.3 Query/skill parser** (spec §8.1)
-- [ ] **1.3.1** Separator split: whitespace, `,`, `;` + quote pairs `"…"`, `“…”`, `„…“`, `«…»`, `‟…”` + tests for
+- [x] **1.3.1** Separator split: whitespace, `,`, `;` + quote pairs `"…"`, `“…”`, `„…“`, `«…»`, `‟…”` + tests for
       each quote style
+      → **Done:** `pub fn split_items(&str) -> SplitItems { items, unclosed_quote }` in the new
+      `crates/jf-core/src/query.rs` (registered in lib.rs) — the splitting stage of the old app's
+      `parseKeywords` (ui.html `Q_OPEN`/`Q_CLOSE`), ported as-is. Separators = whitespace / `,` / `;`
+      (JS `\s` includes U+FEFF, Rust `is_whitespace` does not → FEFF added explicitly; Rust also
+      counts NEL, a harmless superset). Closer table: `"`→`"`; `“`→`”`/`"`; `„`→`“`/`”`/`"` (the LT
+      „…“ pair); `«`→`»`/`"`; `‟`→`”`/`"` — the old app appended `'"'` to **every** closer set, so a
+      straight `"` closes any phrase (kept). An unclosed opener sets the flag and swallows the rest
+      of the text into its item; the scan stops at the FIRST closer, so a quote inside a phrase ends
+      it (`«a "b" c»` → `a `, `b`, ` c»` + flag) — old behaviour kept. Items are RAW (whitespace
+      inside preserved; collapse/dedupe/truncate/cap + `UNCLOSED_QUOTE`/`OVER_MAX` warnings = 1.3.2);
+      empty slices (`""`, `,,`) never become items (old `if (w && …)` guard). 7 tests (every quote
+      style, mixed input, straight-quote closers, unclosed swallowing, inner-quote quirk, raw
+      preservation). jf-core now 54.
 - [ ] **1.3.2** Collapse spaces, case-insensitive dedupe, truncate to 60, cap at max; warnings `UNCLOSED_QUOTE`,
       `OVER_MAX` + tests (mixed separators, unclosed quote, over-max)
 - [ ] **1.3.3** `display()`: multi-word items in quotes + test

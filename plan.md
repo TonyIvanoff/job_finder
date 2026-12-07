@@ -396,8 +396,15 @@ Verified: run 47776605977 — all 8 jobs green, incl. the ubuntu AppImage/DEB bu
       containing "hour" → hour, "month" → month, other non-empty → year; none → year iff `lo > 15 000`. Currency
       absent/empty → `USD`; always `net: false`; amounts truncated to whole units (saturating `u32`). 2 tests.
       jf-core now 76.
-- [ ] **1.4.3** `to_monthly_gross(raw, cfg) -> Option<(lo,hi,net)>`: FX table (unknown → None), year ÷12, hour ×168,
+- [x] **1.4.3** `to_monthly_gross(raw, cfg) -> Option<(lo,hi,net)>`: FX table (unknown → None), year ÷12, hour ×168,
       "monthly" >15 000 treated as yearly, net × net_to_gross, accept 300–60 000 + tests
+      → **Done:** `pub fn to_monthly_gross(&RawSalary, &Config) -> Option<MonthlyGross{lo,hi,net}>` in
+      `crates/jf-core/src/salary.rs` (named struct instead of a tuple). Port of the old `to_monthly_gross`, same order:
+      currency (absent → EUR, uppercased) via `fx_to_eur`, unknown → `None`; year ÷12, hour ×168, "monthly" > 15 000
+      **after FX** → ÷12; net × `salary.net_to_gross`; only `lo` is range-checked (300–60 000 inclusive), `hi` is
+      raised to `lo` but not checked. Rounding is half-to-even (`round_ties_even`) to match Python's `round`.
+      5 tests (spec §15 net 2000–2600 → 3300–4290 and yearly 60–72k → 5000–6000; currency/FX/unknown; periods incl.
+      the post-FX 15 000 edge; range edges; banker's rounding). jf-core now 81.
 - [ ] **1.4.4** `salary_filter`, `salary_score` (incl. `include_unknown` / `unknown_score`) + tests: every case in
       spec §15 (hour/year/net/unknown currency/out-of-range)
 

@@ -1,10 +1,12 @@
 //! Salary parsing (spec §6.3): from free text (plan task 1.4.1) and from
-//! job-board API fields (task 1.4.2).
+//! job-board API fields (task 1.4.2), then converted to monthly gross EUR
+//! (task 1.4.3).
 //!
 //! Pure functions only — no I/O, no clock — so salary parsing behaves
 //! identically on every OS. Regexes are compiled once and cached in `LazyLock`
 //! statics, mirroring the old app's module-level `re.compile`.
 
+use crate::config::Config;
 use crate::text::norm;
 use regex::Regex;
 use serde_json::Value;
@@ -137,8 +139,9 @@ pub fn parse_salary(text: &str) -> Option<RawSalary> {
 
 // ---- API salaries -----------------------------------------------------------
 
-/// A "monthly" amount above this is really yearly (spec §6.3: "period guessed
-/// as year if > 15 000").
+/// A "monthly" amount above this is really yearly (spec §6.3: API "period
+/// guessed as year if > 15 000"; conversion: "'monthly' > 15 000 treated as
+/// yearly").
 const YEARLY_GUESS_ABOVE: f64 = 15_000.0;
 
 /// Currency assumed when an API gives none (spec §6.3: "default USD").
@@ -204,6 +207,74 @@ pub fn from_api(min: &Value, max: &Value, period: Option<&str>, currency: Option
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
 fn to_whole(x: f64) -> u32 {
     x as u32
+}
+
+// ---- monthly gross EUR ------------------------------------------------------
+
+/// Lowest believable monthly gross salary in EUR (spec §6.3: "accept only
+/// 300–60 000 €/month").
+const MIN_MONTHLY_EUR: f64 = 300.0;
+
+/// Highest believable monthly gross salary in EUR (see [`MIN_MONTHLY_EUR`]).
+const MAX_MONTHLY_EUR: f64 = 60_000.0;
+
+/// Working hours in a month, for hourly rates (spec §6.3: "hour ×168").
+const HOURS_PER_MONTH: f64 = 168.0;
+
+/// A salary converted to monthly gross EUR (spec §6.3).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MonthlyGross {
+    /// Low bound, whole EUR per month, gross.
+    pub lo: u32,
+    /// High bound, whole EUR per month, gross; never below `lo`.
+    pub hi: u32,
+    /// The source amount was net and has been converted with
+    /// `salary.net_to_gross` (the UI marks it with "≈").
+    pub net: bool,
+}
+
+/// Convert a parsed salary to monthly gross EUR (spec §6.3, task 1.4.3; the
+/// old app's `to_monthly_gross`).
+///
+/// Steps, in the old app's order:
+/// 1. Currency (absent → EUR, matched case-insensitively) through
+///    `cfg.fx_to_eur`; an unknown currency gives `None`.
+/// 2. Year ÷ 12, hour × 168. A "monthly" amount still above 15 000 **after**
+///    FX is treated as yearly.
+/// 3. Net amounts × `cfg.salary.net_to_gross`.
+/// 4. Only a low bound within 300–60 000 €/month is accepted; the high bound
+///    is not range-checked but is raised to at least the low bound.
+///
+/// Rounding is half-to-even, like Python's `round`.
+pub fn to_monthly_gross(raw: &RawSalary, cfg: &Config) -> Option<MonthlyGross> {
+    let currency = raw.currency.as_deref().unwrap_or("EUR").to_uppercase();
+    let fx = *cfg.fx_to_eur.get(&currency)?;
+    let (lo, hi) = (f64::from(raw.lo) * fx, f64::from(raw.hi) * fx);
+
+    let period_factor = match raw.period {
+        SalaryPeriod::Year => 1.0 / 12.0,
+        SalaryPeriod::Hour => HOURS_PER_MONTH,
+        SalaryPeriod::Month if lo > YEARLY_GUESS_ABOVE => 1.0 / 12.0,
+        SalaryPeriod::Month => 1.0,
+    };
+    let net_factor = if raw.net { cfg.salary.net_to_gross } else { 1.0 };
+    let (lo, hi) = (lo * period_factor * net_factor, hi * period_factor * net_factor);
+
+    if !(MIN_MONTHLY_EUR..=MAX_MONTHLY_EUR).contains(&lo) {
+        return None;
+    }
+    Some(MonthlyGross {
+        lo: round_eur(lo),
+        hi: round_eur(hi.max(lo)),
+        net: raw.net,
+    })
+}
+
+/// Round to whole EUR, half to even (Python's `round`), saturating at
+/// `u32::MAX` (the high bound is not range-checked).
+#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+fn round_eur(x: f64) -> u32 {
+    x.round_ties_even() as u32
 }
 
 /// Remove whitespace and parse as u32 (the old code's `int(re.sub(r"\s", "", …))`).
@@ -471,5 +542,123 @@ mod tests {
         // Amounts are truncated to whole units.
         let s = from_api(&json!(25.9), &json!(30.5), Some("hour"), None).expect("salary");
         assert_eq!((s.lo, s.hi), (25, 30));
+    }
+
+    /// A `RawSalary` literal for the conversion tests.
+    fn raw(lo: u32, hi: u32, net: bool, period: SalaryPeriod, cur: Option<&str>) -> RawSalary {
+        RawSalary {
+            lo,
+            hi,
+            net,
+            period,
+            currency: cur.map(str::to_string),
+        }
+    }
+
+    /// The spec §15 / old-suite cases: net "į rankas" × 1.65, and a yearly
+    /// EUR range ÷ 12.
+    #[test]
+    fn to_monthly_gross_spec_cases() {
+        let cfg = Config::default();
+
+        let sal = parse_salary("2000 - 2600 € į rankas").expect("salary");
+        let m = to_monthly_gross(&sal, &cfg).expect("in range");
+        assert_eq!(
+            m,
+            MonthlyGross {
+                lo: 3300,
+                hi: 4290,
+                net: true
+            }
+        );
+
+        let m = to_monthly_gross(&raw(60_000, 72_000, false, SalaryPeriod::Year, Some("EUR")), &cfg).expect("in range");
+        assert_eq!(
+            m,
+            MonthlyGross {
+                lo: 5000,
+                hi: 6000,
+                net: false
+            }
+        );
+    }
+
+    /// Currency: absent → EUR, case-insensitive lookup, FX applied, unknown → None.
+    #[test]
+    fn to_monthly_gross_currency() {
+        let cfg = Config::default();
+        let month = SalaryPeriod::Month;
+
+        let m = to_monthly_gross(&raw(3000, 4000, false, month, None), &cfg).expect("eur");
+        assert_eq!((m.lo, m.hi), (3000, 4000));
+
+        // USD 0.86: 5000 → 4300, 6000 → 5160; lowercase code still matches.
+        let m = to_monthly_gross(&raw(5000, 6000, false, month, Some("usd")), &cfg).expect("usd");
+        assert_eq!((m.lo, m.hi), (4300, 5160));
+
+        // PLN 0.235: 10 000 → 2350.
+        let m = to_monthly_gross(&raw(10_000, 10_000, false, month, Some("PLN")), &cfg).expect("pln");
+        assert_eq!((m.lo, m.hi), (2350, 2350));
+
+        assert!(to_monthly_gross(&raw(3000, 4000, false, month, Some("JPY")), &cfg).is_none());
+        assert!(to_monthly_gross(&raw(3000, 4000, false, month, Some("")), &cfg).is_none());
+    }
+
+    /// Periods: hour × 168, year ÷ 12, and a "monthly" amount above 15 000
+    /// after FX treated as yearly.
+    #[test]
+    fn to_monthly_gross_periods() {
+        let cfg = Config::default();
+
+        let m = to_monthly_gross(&raw(25, 30, false, SalaryPeriod::Hour, None), &cfg).expect("hour");
+        assert_eq!((m.lo, m.hi), (4200, 5040));
+
+        let m =
+            to_monthly_gross(&raw(48_000, 48_000, false, SalaryPeriod::Month, None), &cfg).expect("monthly-as-yearly");
+        assert_eq!((m.lo, m.hi), (4000, 4000));
+
+        // Exactly 15 000 stays monthly.
+        let m = to_monthly_gross(&raw(15_000, 15_000, false, SalaryPeriod::Month, None), &cfg).expect("monthly");
+        assert_eq!(m.lo, 15_000);
+
+        // The 15 000 test runs after FX: USD 17 000 → 14 620 EUR stays monthly.
+        let m = to_monthly_gross(&raw(17_000, 17_000, false, SalaryPeriod::Month, Some("USD")), &cfg)
+            .expect("monthly after fx");
+        assert_eq!(m.lo, 14_620);
+    }
+
+    /// Range check on the low bound only (300–60 000 inclusive); the high
+    /// bound is raised to the low bound but never range-checked.
+    #[test]
+    fn to_monthly_gross_range() {
+        let cfg = Config::default();
+        let month = SalaryPeriod::Month;
+        let conv = |lo, hi| to_monthly_gross(&raw(lo, hi, false, month, None), &cfg);
+
+        assert!(conv(299, 1000).is_none());
+        assert_eq!(conv(300, 300).map(|m| m.lo), Some(300));
+        // Hourly 12 € × 168 = 2016: fine; 1 € × 168 = 168: too low.
+        let hour = |lo| to_monthly_gross(&raw(lo, lo, false, SalaryPeriod::Hour, None), &cfg);
+        assert_eq!(hour(12).map(|m| m.lo), Some(2016));
+        assert!(hour(1).is_none());
+        // Yearly 800 000 → 66 667 / month: too high.
+        assert!(to_monthly_gross(&raw(800_000, 800_000, false, SalaryPeriod::Year, None), &cfg).is_none());
+        // Hourly 300 € × 168 = 50 400 accepted; hi 500 × 168 = 84 000 is not checked.
+        let m = to_monthly_gross(&raw(300, 500, false, SalaryPeriod::Hour, None), &cfg).expect("hi unchecked");
+        assert_eq!((m.lo, m.hi), (50_400, 84_000));
+        // A reversed range: hi is raised to lo.
+        assert_eq!(conv(5000, 4000).map(|m| (m.lo, m.hi)), Some((5000, 5000)));
+    }
+
+    /// Half-to-even rounding, like Python's `round`.
+    #[test]
+    fn to_monthly_gross_rounds_half_to_even() {
+        let cfg = Config {
+            fx_to_eur: std::collections::BTreeMap::from([("XXX".to_string(), 0.5)]),
+            ..Default::default()
+        };
+        // 1001 × 0.5 = 500.5 → 500; 1003 × 0.5 = 501.5 → 502.
+        let m = to_monthly_gross(&raw(1001, 1003, false, SalaryPeriod::Month, Some("XXX")), &cfg).expect("in range");
+        assert_eq!((m.lo, m.hi), (500, 502));
     }
 }

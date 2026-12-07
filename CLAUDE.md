@@ -14,27 +14,18 @@ CV, and ranks the results with **AHP + TOPSIS**.
   one focused work session each — see plan decision D24), not whole phases at once. Tick each checkbox as its
   task is completed; a phase is done when all its tasks are ticked and its acceptance criteria are met. Record any
   change to a decision in the plan's Decision log.
-- This is a **from-scratch project**. The app does **not** import, read or migrate the data of the old
-  LT_Job_Scanner app. It has **no connection** to the old GitHub repo, and it ships from its own new repo.
+- This is a **from-scratch project** (plan decision D27). All code, data tables, strings and test fixtures are
+  written here, from the spec. It imports no data from any other app and ships from its own repo.
 
-### Reference-only: the old implementation
+### No other projects
 
-The old Python app lives at `~/Desktop/claude_code.nosync/LT_Job_Scanner` (read-only for us). Use it **only** to
-port constant data and test fixtures the spec points to:
-
-| What | Where in the old repo |
-|---|---|
-| Skill taxonomy, languages, cities, role nouns, C-level map, group→query map, year-range regex | `src/cvparse.py` (`TAXONOMY`, `LANGS`, `PENALTY_POOL`, `NORDIC`, `CITIES`, `ROLE_NOUNS`, `CLEVEL`, `GROUP_QUERY`, `YEAR_RANGE`, …) |
-| Default config | `src/jobscan.py` `DEFAULT_CONFIG`, `REPLACE_WHOLE` |
-| Source URLs, link regexes, parsers | `src/jobscan.py` `SITES`, `API`, `api_*`, `parse_*`, `detect_job_links` |
-| UI strings (EN/LT/RU, ~190 keys) | `src/ui.html` `I18N` |
-| Menu strings | `src/window.js` `MT` |
-| Notification text | `src/jobscan.py` `NOTIFY_TEXT` |
-| Offline test fixtures | `tests/test_core.py` |
-
-Never edit the old repo. Never add a runtime dependency on it, its data folder (`~/Library/Application
-Support/LT_Job_Scanner`) or its GitHub repo. Port the logic into idiomatic Rust; don't transliterate Python
-line by line. Old code comments are partly in Russian. All new code, comments and docs are in English.
+- **Never read, open, search, copy from or refer to any other project, repository or folder** on this machine
+  or online — no earlier implementation, no "reference" app. The only inputs are this repository, the spec and
+  public documentation of the libraries we use.
+- Where the spec points at old source files (`src/*.py`, `ui.html`, `window.js`, …) for constant data, strings or
+  tests, ignore the pointer: author that data, the en/lt/ru strings and the fixtures ourselves from the spec text.
+  If the spec lacks a detail we need, make a reasoned choice, write it down in the plan's Decision log, and test it.
+- All code, comments and docs are in English.
 
 ## Tech stack
 
@@ -164,7 +155,8 @@ JOBFINDER_HOME=/tmp/jf cargo run -p jobfinder -- --set salary.min=3000
 - Rate limiter, cooldown and scheduler logic are tested with a fake clock / pure command builders.
 
 ### Process
-- Before writing code for a phase, re-read the relevant spec sections.
+- Before writing code for a task, re-read the relevant spec sections.
+- When a task is done, replace its entry in `plan.md` with a one-line summary in §3 "Status" (keep the plan short).
 - Bump the workspace version and add a `CHANGELOG.md` entry for user-visible changes.
 - Commit only when asked. Branch first if on `main`.
 
@@ -176,6 +168,6 @@ Working name **JobFinder**. Changing it means editing one constants module plus 
 |---|---|
 | Product name | `JobFinder` |
 | Bundle identifier | `app.jobfinder.desktop` (placeholder, final before first release) |
-| Data folder name | `JobFinder` (deliberately **not** `LT_Job_Scanner`, so we never touch the old app's data) |
+| Data folder name | `JobFinder` (must stay unique to this app) |
 | Data-dir override env var | `JOBFINDER_HOME` |
 | Scheduler task name | `app.jobfinder.daily` (LaunchAgent label / Task Scheduler name / systemd unit `jobfinder-daily`) |

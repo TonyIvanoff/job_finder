@@ -9,10 +9,15 @@
 //!   paused until now + max(Retry-After, cooldown hours). Saving the pause is
 //!   the cooldown store's job (task 3.5).
 //!
+//! With a [`CooldownStore`] attached, a host that is cooling down is skipped
+//! without a request ([`PoliteError::Paused`]), and a give-up is recorded in
+//! the store and saved.
+//!
 //! The host slot stays held during a back-off, so no other request to that
 //! host slips in. Transport errors are returned at once, without retrying.
 
 use crate::clock::Clock;
+use crate::cooldown::CooldownStore;
 use crate::fetch::{FetchError, Fetcher, PAGE_TIMEOUT, Response};
 use crate::limiter::{Limiter, url_host_key};
 use chrono::{DateTime, Utc};
@@ -115,6 +120,14 @@ pub enum PoliteError {
         /// When the host may be asked again.
         until: DateTime<Utc>,
     },
+    /// The host was already cooling down; no request was made.
+    #[error("{host}: paused until {until}")]
+    Paused {
+        /// Limiter key of the host.
+        host: String,
+        /// When the host may be asked again.
+        until: DateTime<Utc>,
+    },
 }
 
 impl PoliteError {
@@ -123,6 +136,7 @@ impl PoliteError {
         match self {
             Self::Fetch(e) => e.code(),
             Self::Cooldown { .. } => "COOLDOWN",
+            Self::Paused { .. } => "PAUSED_UNTIL",
         }
     }
 }
@@ -138,6 +152,8 @@ pub struct PoliteClient {
     clock: Arc<dyn Clock>,
     /// Retry settings.
     policy: RetryPolicy,
+    /// Persisted cooldowns, if attached.
+    cooldowns: Option<Arc<CooldownStore>>,
 }
 
 impl std::fmt::Debug for PoliteClient {
@@ -156,6 +172,33 @@ impl PoliteClient {
             limiter,
             clock,
             policy,
+            cooldowns: None,
+        }
+    }
+
+    /// Attach a cooldown store: cooled hosts are skipped, give-ups recorded.
+    pub fn with_cooldowns(mut self, store: Arc<CooldownStore>) -> Self {
+        self.cooldowns = Some(store);
+        self
+    }
+
+    /// The attached cooldown store.
+    pub fn cooldowns(&self) -> Option<&Arc<CooldownStore>> {
+        self.cooldowns.as_ref()
+    }
+
+    /// `Paused` if the host is cooling down now.
+    fn check_paused(&self, host: &str) -> Result<(), PoliteError> {
+        let until = self
+            .cooldowns
+            .as_ref()
+            .and_then(|c| c.paused_until(host, self.clock.wall()));
+        match until {
+            Some(until) => Err(PoliteError::Paused {
+                host: host.to_string(),
+                until,
+            }),
+            None => Ok(()),
         }
     }
 
@@ -167,7 +210,10 @@ impl PoliteClient {
     /// GET with a given timeout (e.g. `ROBOTS_TIMEOUT`).
     pub async fn get_with_timeout(&self, url: &str, timeout: Duration) -> Result<Response, PoliteError> {
         let host = url_host_key(url).ok_or_else(|| FetchError::BadUrl(url.to_string()))?;
+        self.check_paused(&host)?;
         let _permit = self.limiter.acquire(&host).await;
+        // Another task may have cooled the host while we waited.
+        self.check_paused(&host)?;
         let mut retry = 0u32;
         loop {
             let resp = self.fetcher.get(url, timeout).await?;
@@ -178,10 +224,16 @@ impl PoliteClient {
             let retry_after = resp.header("retry-after").and_then(|v| parse_retry_after(v, now));
             let too_long = retry_after.is_some_and(|d| d > MAX_RETRY_AFTER);
             if too_long || retry >= self.policy.max_retries {
+                let until = self.policy.cooldown_until(now, retry_after);
+                if let Some(store) = &self.cooldowns {
+                    store.set(&host, until);
+                    // Best effort: the scan saves the store again at its end.
+                    let _ = store.save();
+                }
                 return Err(PoliteError::Cooldown {
                     host,
                     status: resp.status,
-                    until: self.policy.cooldown_until(now, retry_after),
+                    until,
                 });
             }
             let wait = retry_after.unwrap_or_else(|| default_backoff(retry));
@@ -374,6 +426,48 @@ mod tests {
         let (c, s, _) = client(vec![Err(FetchError::Timeout)]);
         assert_eq!(c.get("https://cvbankas.lt/x").await.unwrap_err().code(), "TIMEOUT");
         assert_eq!(c.get("nope").await.unwrap_err().code(), "BAD_URL");
+        assert_eq!(s.calls.lock().unwrap().len(), 1);
+    }
+
+    /// A give-up is recorded and saved; later requests to that host (and its
+    /// subdomains) are skipped without a request.
+    #[tokio::test(start_paused = true)]
+    async fn cooldown_recorded_and_host_skipped() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("cooldown.json");
+        let (c, s, _) = client(vec![resp(429, Some("3600"))]);
+        let store = Arc::new(CooldownStore::empty(&path));
+        let c = c.with_cooldowns(store.clone());
+        assert_eq!(
+            c.get("https://www.linkedin.com/a").await.unwrap_err().code(),
+            "COOLDOWN"
+        );
+        let until = start() + chrono::Duration::hours(6);
+        assert_eq!(store.paused_until("linkedin.com", start()), Some(until));
+        assert!(std::fs::read_to_string(&path).unwrap().contains("linkedin.com"));
+
+        let err = c.get("https://lt.linkedin.com/b").await.unwrap_err();
+        assert_eq!(
+            err,
+            PoliteError::Paused {
+                host: "lt.linkedin.com".into(),
+                until
+            }
+        );
+        assert_eq!(err.code(), "PAUSED_UNTIL");
+        assert_eq!(s.calls.lock().unwrap().len(), 1, "no request to a cooled host");
+    }
+
+    /// A cooldown loaded from disk blocks the host until it ends.
+    #[tokio::test(start_paused = true)]
+    async fn loaded_cooldown_blocks_until_end() {
+        let (c, s, clock) = client(vec![resp(200, None)]);
+        let store = Arc::new(CooldownStore::empty("unused.json"));
+        store.set("cvbankas.lt", start() + chrono::Duration::minutes(10));
+        let c = c.with_cooldowns(store);
+        assert_eq!(c.get("https://cvbankas.lt/x").await.unwrap_err().code(), "PAUSED_UNTIL");
+        clock.sleep(Duration::from_secs(600)).await;
+        assert_eq!(c.get("https://cvbankas.lt/x").await.unwrap().status, 200);
         assert_eq!(s.calls.lock().unwrap().len(), 1);
     }
 

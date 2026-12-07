@@ -67,12 +67,12 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   ReqwestFetcher: OS trust store, desktop UA, Accept-Language, 25 s/15 s timeouts, 5 redirects, 10 MB cap), `limiter`
   (Limiter/Permit, RateLimits, host_key, Jitter: pause counted from the previous request's end).
   `retry` (PoliteClient: limiter + back-off 30/90 s or Retry-After, → `PoliteError::Cooldown{until}`).
+  `cooldown` (CooldownStore: `cooldown.json`, prune, subdomains, atomic save; PoliteClient skips cooled hosts →
+  `Paused`/PAUSED_UNTIL and records give-ups).
 
 ## Open tasks
 
 ### P3 jf-net (§4)
-- 3.5 `CooldownStore` in `cooldown.json` (host → until), load at scan start, prune expired; cooled host skipped
-  with status `paused_until`. Tests.
 - 3.6 Log lines (`⏸ host: HTTP 429, waiting 30 s…`); clamp rate settings below defaults up (warn). Test.
 - 3.7 `robots_allowed(url)` for `*`; missing robots.txt = allowed. Tests.
 - 3.8 `check_portal_url`: http/https only; reject localhost, `*.local`, private/loopback/link-local/ULA v4+v6,

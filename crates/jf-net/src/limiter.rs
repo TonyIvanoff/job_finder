@@ -102,7 +102,7 @@ fn secs(s: f64) -> Duration {
 }
 
 /// Whether `host` is a proper subdomain of `parent` (`a.b.com` of `b.com`).
-fn is_subdomain(host: &str, parent: &str) -> bool {
+pub(crate) fn is_subdomain(host: &str, parent: &str) -> bool {
     host.len() > parent.len() && host.ends_with(parent) && host.as_bytes()[host.len() - parent.len() - 1] == b'.'
 }
 

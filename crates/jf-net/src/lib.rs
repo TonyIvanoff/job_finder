@@ -9,6 +9,7 @@
 //! real sleeping.
 
 pub mod clock;
+pub mod cooldown;
 pub mod fetch;
 pub mod limiter;
 pub mod retry;

@@ -64,14 +64,12 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   upsert_jobs, runs (create/finish/mark_interrupted), insert_results (+ `insert_results_on` for one transaction),
   queries (latest_done_run, get_run, run_results, summary, chart, history, known_jobs, cached_details, run_jobs).
 - P3 partly (`jf-net`): `clock` (Clock, SystemClock, FakeClock on paused tokio time), `fetch` (Fetcher,
-  ReqwestFetcher: OS trust store, desktop UA, Accept-Language, 25 s/15 s timeouts, 5 redirects, 10 MB cap).
+  ReqwestFetcher: OS trust store, desktop UA, Accept-Language, 25 s/15 s timeouts, 5 redirects, 10 MB cap), `limiter`
+  (Limiter/Permit, RateLimits, host_key, Jitter: pause counted from the previous request's end).
 
 ## Open tasks
 
 ### P3 jf-net (§4)
-- 3.3 Per-host limiter: key = host without `www.`; per-host interval by exact/suffix match, else 4 s; pause =
-  interval × (1 + rand·jitter), first request immediate; one in-flight request per host; injectable jitter.
-  Tests (paused tokio): interval/jitter bounds, serial per host, parallel across hosts.
 - 3.4 Retry on 429/503/999: `Retry-After` seconds or HTTP date, else 30 s then 90 s; max 2 retries; still failing
   or Retry-After > 300 s → cooldown max(Retry-After, cooldown_hours). Tests.
 - 3.5 `CooldownStore` in `cooldown.json` (host → until), load at scan start, prune expired; cooled host skipped

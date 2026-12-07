@@ -574,9 +574,15 @@ I/O dependencies. Coverage of `jf-core` ≥ 85 % (cargo-llvm-cov).
       `Store::chart() -> Vec<ChartPoint{run_id, started, shown, new}>` (last `CHART_RUNS` 20 done runs, oldest first;
       shown/new counted from `results`, so no stats-JSON parsing in the store). Counts are `i64` (SQLite's integer
       type). 2 tests. jf-store 18 tests.
-- [ ] **2.8** Queries: full history (every job ever shown, latest shown result, count of runs matched, present in
+- [x] **2.8** Queries: full history (every job ever shown, latest shown result, count of runs matched, present in
       last run); known ids + `first_seen`; cached descriptions; jobs of a run (for rescore) + tests
       (history aggregation)
+      → **Done:** in `queries.rs`: `Store::history() -> Vec<HistoryRow{latest: ResultWithJob, times_matched, in_latest}>`
+      (old `api_history`: each job's latest **shown** result, shown-count, collected by the newest done run; best
+      score first), `known_jobs() -> HashMap<id, first_seen>` (the `seen` map for `jf_core::evaluate`),
+      `cached_details() -> HashMap<id, CachedDetail{description, salary_json}>`, `run_jobs(run_id) -> Vec<RunJob>`
+      (every job of a run, shown or not, in insert order, with the fields the old `rescore` read). 3 tests (history
+      aggregation incl. an interrupted run not counting as latest; known/cached; jobs of a run). jf-store 21 tests.
 
 All tests run against a temp DB.
 

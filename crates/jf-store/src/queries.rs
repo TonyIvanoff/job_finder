@@ -3,6 +3,7 @@
 
 use crate::{Store, StoreError};
 use rusqlite::{OptionalExtension, Row, params};
+use std::collections::HashMap;
 
 /// A stored run.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -177,7 +178,137 @@ pub struct ChartPoint {
     pub new: i64,
 }
 
+/// A job in the full history (spec §11.4 "Full history").
+#[derive(Debug, Clone, PartialEq)]
+pub struct HistoryRow {
+    /// The job's latest **shown** result, with the job.
+    pub latest: ResultWithJob,
+    /// In how many runs it was shown.
+    pub times_matched: i64,
+    /// Whether the newest completed run collected it (shown or not).
+    pub in_latest: bool,
+}
+
+/// A job's cached detail-page data, reused instead of re-fetching.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CachedDetail {
+    /// Full description.
+    pub description: String,
+    /// Raw salary JSON, if one was found.
+    pub salary_json: Option<String>,
+}
+
+/// A job collected by a run, with everything a rescore needs (old
+/// `rescore`'s row).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RunJob {
+    /// Job id.
+    pub job_id: String,
+    /// New in that run.
+    pub is_new: bool,
+    /// Region of the source.
+    pub region: String,
+    /// Location text.
+    pub geo: String,
+    /// Source key.
+    pub site: String,
+    /// URL.
+    pub url: String,
+    /// Title.
+    pub title: String,
+    /// Company.
+    pub company: String,
+    /// Listing details.
+    pub details: String,
+    /// Cached description, if any.
+    pub description: Option<String>,
+    /// Raw salary JSON, if any.
+    pub salary_json: Option<String>,
+    /// First time seen.
+    pub first_seen: String,
+}
+
 impl Store {
+    /// Every job ever shown, each with its latest shown result, best score
+    /// first (old `api_history`).
+    pub fn history(&self) -> Result<Vec<HistoryRow>, StoreError> {
+        let latest = self.latest_done_run()?.unwrap_or(0);
+        let mut stmt = self.conn.prepare(&format!(
+            "SELECT {RESULT_JOB_COLS},
+                    (SELECT count(*) FROM results x WHERE x.job_id = r.job_id AND x.shown = 1),
+                    EXISTS(SELECT 1 FROM results y WHERE y.job_id = r.job_id AND y.run_id = ?1)
+             FROM results r JOIN jobs j ON j.id = r.job_id
+             WHERE r.shown = 1
+               AND r.run_id = (SELECT max(run_id) FROM results z WHERE z.job_id = r.job_id AND z.shown = 1)
+             ORDER BY r.score DESC"
+        ))?;
+        let rows = stmt.query_map([latest], |r| {
+            Ok(HistoryRow {
+                latest: result_with_job(r)?,
+                times_matched: r.get(20)?,
+                in_latest: r.get(21)?,
+            })
+        })?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+
+    /// Every stored job id with its first-seen time (the `seen` map for
+    /// `is_new` / `recent`).
+    pub fn known_jobs(&self) -> Result<HashMap<String, String>, StoreError> {
+        let mut stmt = self.conn.prepare("SELECT id, first_seen FROM jobs")?;
+        let rows = stmt.query_map([], |r| {
+            Ok((r.get(0)?, r.get::<_, Option<String>>(1)?.unwrap_or_default()))
+        })?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+
+    /// Cached descriptions (and raw salaries) by job id: detail pages already
+    /// fetched are not fetched again.
+    pub fn cached_details(&self) -> Result<HashMap<String, CachedDetail>, StoreError> {
+        let mut stmt = self
+            .conn
+            .prepare("SELECT id, description, salary_json FROM jobs WHERE description IS NOT NULL")?;
+        let rows = stmt.query_map([], |r| {
+            Ok((
+                r.get(0)?,
+                CachedDetail {
+                    description: r.get(1)?,
+                    salary_json: r.get(2)?,
+                },
+            ))
+        })?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+
+    /// Every job a run collected (shown or not), for a rescore.
+    pub fn run_jobs(&self, run_id: i64) -> Result<Vec<RunJob>, StoreError> {
+        let mut stmt = self.conn.prepare(
+            "SELECT r.job_id, r.is_new, r.region, r.geo, j.site, j.url, j.title, j.company, j.details,
+                    j.description, j.salary_json, j.first_seen
+             FROM results r JOIN jobs j ON j.id = r.job_id WHERE r.run_id = ?1
+             ORDER BY r.rowid",
+        )?;
+        let rows = stmt.query_map([run_id], |r| {
+            let text =
+                |i: usize| -> rusqlite::Result<String> { Ok(r.get::<_, Option<String>>(i)?.unwrap_or_default()) };
+            Ok(RunJob {
+                job_id: r.get(0)?,
+                is_new: r.get::<_, Option<bool>>(1)?.unwrap_or(false),
+                region: text(2)?,
+                geo: text(3)?,
+                site: text(4)?,
+                url: text(5)?,
+                title: text(6)?,
+                company: text(7)?,
+                details: text(8)?,
+                description: r.get(9)?,
+                salary_json: r.get(10)?,
+                first_seen: text(11)?,
+            })
+        })?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+
     /// The summary for the window header and cards (task 2.7).
     pub fn summary(&self) -> Result<Summary, StoreError> {
         let mut stmt = self.conn.prepare(
@@ -464,5 +595,108 @@ pub(crate) mod tests {
         assert_eq!(pts.len(), CHART_RUNS as usize);
         assert_eq!(pts.first().map(|p| p.started.as_str()), Some("d05"));
         assert_eq!(pts.last().map(|p| p.started.as_str()), Some("d24"));
+    }
+
+    /// History: one row per job ever shown, from its latest shown run, with
+    /// the match count and presence in the latest done run; best score first.
+    #[test]
+    fn history_aggregation() {
+        let (_dir, mut store) = store();
+        add_jobs(&mut store, &["a:1", "a:2", "a:3", "a:4"], "t0");
+        // Run 1: a:1 shown (0.6), a:2 shown (0.7), a:3 hidden.
+        add_run(
+            &mut store,
+            "t1",
+            RunStatus::Done,
+            &[
+                ("a:1", 0.6, true, true),
+                ("a:2", 0.7, true, true),
+                ("a:3", 0.9, false, true),
+            ],
+        );
+        // Run 2: a:1 shown again (0.8), a:2 hidden this time, a:4 hidden.
+        let r2 = add_run(
+            &mut store,
+            "t2",
+            RunStatus::Done,
+            &[
+                ("a:1", 0.8, true, false),
+                ("a:2", 0.4, false, false),
+                ("a:4", 0.1, false, true),
+            ],
+        );
+        // An interrupted run does not count as "latest".
+        add_run(&mut store, "t3", RunStatus::Interrupted, &[("a:3", 0.9, false, false)]);
+
+        let h = store.history().unwrap();
+        let view: Vec<(&str, i64, f64, i64, bool)> = h
+            .iter()
+            .map(|r| {
+                (
+                    r.latest.result.job_id.as_str(),
+                    r.latest.result.run_id,
+                    r.latest.result.score,
+                    r.times_matched,
+                    r.in_latest,
+                )
+            })
+            .collect();
+        assert_eq!(
+            view,
+            vec![
+                ("a:1", r2, 0.8, 2, true), // latest shown result is run 2
+                ("a:2", 1, 0.7, 1, true),  // shown only in run 1; collected (hidden) in run 2
+            ]
+        );
+        assert_eq!(h[0].latest.job.title, "a:1");
+    }
+
+    /// Known ids with first_seen; cached details only for jobs with a description.
+    #[test]
+    fn known_and_cached() {
+        let (_dir, mut store) = store();
+        add_jobs(&mut store, &["a:1"], "2026-12-01T08:00:00");
+        let with_desc = JobRow {
+            id: "a:2",
+            site: "cvbankas",
+            description: Some("Full text"),
+            salary_json: Some("[1,2]"),
+            ..Default::default()
+        };
+        store.upsert_jobs(&[with_desc], "2026-12-02T08:00:00").unwrap();
+
+        let known = store.known_jobs().unwrap();
+        assert_eq!(known.len(), 2);
+        assert_eq!(known["a:1"], "2026-12-01T08:00:00");
+        let cached = store.cached_details().unwrap();
+        assert_eq!(cached.len(), 1);
+        assert_eq!(
+            cached["a:2"],
+            CachedDetail {
+                description: "Full text".into(),
+                salary_json: Some("[1,2]".into())
+            }
+        );
+    }
+
+    /// A run's jobs, shown or not, with the job and result fields a rescore needs.
+    #[test]
+    fn jobs_of_a_run() {
+        let (_dir, mut store) = store();
+        add_jobs(&mut store, &["a:1", "a:2", "a:3"], "t0");
+        let run = add_run(
+            &mut store,
+            "t1",
+            RunStatus::Done,
+            &[("a:2", 0.9, true, true), ("a:1", 0.1, false, false)],
+        );
+        let jobs = store.run_jobs(run).unwrap();
+        let ids: Vec<(&str, bool)> = jobs.iter().map(|j| (j.job_id.as_str(), j.is_new)).collect();
+        assert_eq!(ids, vec![("a:2", true), ("a:1", false)]);
+        assert_eq!(jobs[0].site, "cvbankas");
+        assert_eq!(jobs[0].region, "lt");
+        assert_eq!(jobs[0].first_seen, "t0");
+        assert_eq!(jobs[0].description, None);
+        assert!(store.run_jobs(run + 5).unwrap().is_empty());
     }
 }

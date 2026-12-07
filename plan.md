@@ -426,7 +426,13 @@ Verified: run 47776605977 — all 8 jobs green, incl. the ubuntu AppImage/DEB bu
       0.2 fallback stays with the engine. The constant-regex `compile` helper moved from `salary.rs` to
       `text.rs` (`pub(crate)`) so both modules share it. 4 tests (plan cases; unstated; region variants and
       whole-word guards; time zones incl. UTC+4/UTC+10/GMT-5 rejected). jf-core now 89.
-- [ ] **1.5.2** `lt_location_score(job, cfg)`: stems in title/details/first 3 000 chars of description/URL + test
+- [x] **1.5.2** `lt_location_score(job, cfg)`: stems in title/details/first 3 000 chars of description/URL + test
+      → **Done:** `pub fn lt_location_score(&JobText, &Config) -> f64` in `location.rs`, plus a new borrowed
+      `pub struct JobText<'a>{title,details,description,url}` in `crates/jf-core/src/job.rs` (scoring input, keeps
+      jf-core free of storage types; 1.6 reuses it). Port of the old scan loop's LT `s_loc`: join title + details +
+      first 3 000 **chars** of the description + URL, `norm`, 1.0 if any `cfg.locations` stem `has_term`s, else 0.0;
+      empty list → 1.0 (old `not locs`). The CV city stem is already in `locations` via the CV profile patch.
+      4 tests. jf-core now 93. **Sub-phase 1.5 complete.**
 
 **1.6 Fit analysis** (spec §6.2)
 - [ ] **1.6.1** Role scoring (1.0 / 0.6 / 0.3 / 0.2 / 0) + test

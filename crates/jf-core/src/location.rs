@@ -1,9 +1,11 @@
 //! Location scoring (spec §6.4): remote-EU eligibility from Lithuania (plan
-//! task 1.5.1).
+//! task 1.5.1) and the Lithuanian-job location score (task 1.5.2).
 //!
 //! Pure functions only — no I/O, no clock.
 
-use crate::text::{compile, norm};
+use crate::config::Config;
+use crate::job::JobText;
+use crate::text::{compile, has_term, norm};
 use regex::Regex;
 use std::sync::LazyLock;
 
@@ -50,6 +52,30 @@ pub fn eu_eligibility(geo: &str) -> Option<f64> {
         return Some(WORLDWIDE_SCORE);
     }
     None
+}
+
+/// How much of the description the LT location check reads (spec §6.4:
+/// "first 3 000 chars of description").
+const DESCRIPTION_CHARS: usize = 3000;
+
+/// Location score of a Lithuanian job (spec §6.4, task 1.5.2; the old scan
+/// loop's `s_loc` for non-EU jobs): 1.0 if any `cfg.locations` stem matches
+/// (job word-start rule, [`has_term`]) in the title, details, the first 3 000
+/// characters of the description or the URL; otherwise 0.0.
+///
+/// The CV city stem is already part of `cfg.locations` (the CV profile patch
+/// puts it there). An empty list scores every job 1.0, like the old app.
+pub fn lt_location_score(job: &JobText<'_>, cfg: &Config) -> f64 {
+    if cfg.locations.is_empty() {
+        return 1.0;
+    }
+    let description: String = job.description.chars().take(DESCRIPTION_CHARS).collect();
+    let full = norm(&[job.title, job.details, &description, job.url].join(" "));
+    if cfg.locations.iter().any(|stem| has_term(stem, &full)) {
+        1.0
+    } else {
+        0.0
+    }
 }
 
 #[cfg(test)]
@@ -105,5 +131,62 @@ mod tests {
         for g in ["UTC+4", "UTC+10", "GMT-5", "UTC", "PST", "Americas"] {
             assert_eq!(eu_eligibility(g), None, "{g:?}");
         }
+    }
+
+    /// A job with only the given fields set.
+    fn job<'a>(title: &'a str, details: &'a str, description: &'a str, url: &'a str) -> JobText<'a> {
+        JobText {
+            title,
+            details,
+            description,
+            url,
+        }
+    }
+
+    /// Default stems hit in every field; no stem → 0.
+    #[test]
+    fn lt_location_score_fields() {
+        let cfg = Config::default();
+        let s = |j: JobText<'_>| lt_location_score(&j, &cfg);
+        assert_eq!(s(job("Project manager (remote)", "", "", "")), 1.0);
+        assert_eq!(s(job("PM", "UAB X · Nuotolinis darbas", "", "")), 1.0);
+        assert_eq!(s(job("PM", "", "Hibridinis darbo modelis", "")), 1.0);
+        assert_eq!(s(job("PM", "", "", "https://x.lt/jobs/lietuva-pm")), 1.0);
+        assert_eq!(s(job("PM", "Vilnius", "Office work", "https://x.lt/1")), 0.0);
+    }
+
+    /// The CV city stem in `locations` counts; matching is word-start,
+    /// diacritic- and case-insensitive.
+    #[test]
+    fn lt_location_score_city_stem() {
+        let cfg = Config {
+            locations: vec!["viln".into(), "remote".into()],
+            ..Default::default()
+        };
+        assert_eq!(lt_location_score(&job("PM", "VILNIUJE", "", ""), &cfg), 1.0);
+        assert_eq!(lt_location_score(&job("PM", "Kaunas", "", ""), &cfg), 0.0);
+        // Word-start only: "remote" inside another word does not count.
+        assert_eq!(lt_location_score(&job("Unremoted PM", "", "", ""), &cfg), 0.0);
+    }
+
+    /// Only the first 3 000 characters of the description are read.
+    #[test]
+    fn lt_location_score_description_cut() {
+        let cfg = Config::default();
+        let pad = "ą".repeat(2990); // multi-byte: the cut is by characters
+        let near = format!("{pad} remote");
+        let far = format!("{pad} xxxxxxxxx remote");
+        assert_eq!(lt_location_score(&job("PM", "", &near, ""), &cfg), 1.0);
+        assert_eq!(lt_location_score(&job("PM", "", &far, ""), &cfg), 0.0);
+    }
+
+    /// An empty stem list scores every job 1.0 (old `not locs`).
+    #[test]
+    fn lt_location_score_empty_list() {
+        let cfg = Config {
+            locations: vec![],
+            ..Default::default()
+        };
+        assert_eq!(lt_location_score(&JobText::default(), &cfg), 1.0);
     }
 }

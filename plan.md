@@ -233,8 +233,15 @@ Verified: run 47776605977 — all 8 jobs green, incl. the ubuntu AppImage/DEB bu
       (nested merge, replace-whole at depth, arrays/scalars/mismatches, null/empty/non-object edges, and the
       merge-over-`to_value(Config::default())` → typed-`Config` pipeline). `serde_json` promoted to a jf-core
       dependency.
-- [ ] **1.1.3** Overrides store: load `config.json` (missing = no overrides), `set(path, value)`, `get(path)`, and
+- [x] **1.1.3** Overrides store: load `config.json` (missing = no overrides), `set(path, value)`, `get(path)`, and
       write only on save, pretty UTF-8 + tests
+      → **Done:** `crates/jf-core/src/overrides.rs` — `Overrides` store: `load` (missing/empty file = no
+      overrides), `from_value`, `save` (pretty 2-space UTF-8 JSON, **overrides only** — the old app wrote the
+      merged config), `get`/`set` on dotted paths (old `setdefault` walk; non-object intermediates replaced;
+      numeric segments index arrays), `merged()` (defaults + overrides via `deep_merge`) and `config()` (typed
+      `Config`, schema violations → `Invalid`). Errors: `OverridesError` via thiserror. The store is the one
+      jf-core module doing `std::fs` against an explicit path (no globals/clock/I/O crates). 8 offline tests
+      (tempfile dev-dep) pass; jf-core now has 20.
 - [ ] **1.1.4** Settings whitelist + validation per spec §8: ui_lang ∈ {en,lt,ru}; regions non-empty ⊆ {lt,eu};
       keywords ≤25 × ≤60 chars; custom_skills ≤60; thresholds 0–1; salary target ≥ min; etc. + tests with error codes
 - [ ] **1.1.5** Legacy `delay_seconds` accepted but unused (or mapped to `rate.interval_seconds` if larger) + test

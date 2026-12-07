@@ -1,12 +1,15 @@
 //! # jf-core
 //!
-//! Pure domain logic for JobFinder: the config model and deep-merge, text
-//! normalisation and term matching, the query/skill parser, salary
-//! parse/convert, fit analysis, location/eligibility scoring, AHP weights and
-//! TOPSIS evaluation.
+//! Pure domain logic for JobFinder: the config model and deep-merge, the
+//! overrides store (`config.json`), text normalisation and term matching, the
+//! query/skill parser, salary parse/convert, fit analysis, location/eligibility
+//! scoring, AHP weights and TOPSIS evaluation.
 //!
 //! Invariant (CLAUDE.md "Code"): **no I/O, no clock, no globals** — time comes
 //! in through a `Clock` trait and HTTP through a `Fetcher` trait, so every
-//! function here is unit-testable on any OS.
+//! function here is unit-testable on any OS. The one exception is the
+//! overrides store: plain `std::fs` against an explicit path, no globals, no
+//! clock and no I/O crates, so it stays testable on any OS too.
 
 pub mod config;
+pub mod overrides;

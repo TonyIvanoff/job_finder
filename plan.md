@@ -471,7 +471,10 @@ Verified: run 47776605977 — all 8 jobs green, incl. the ubuntu AppImage/DEB bu
       `FitAnalyzer` per scan (debug-build compile of the 16 default language patterns is ~50 ms; release a few ms).
       5 tests (spec §15 custom-skills-raise-fit, weighted sum + custom weights, red-flag penalty + target-role
       suppression, language penalty + flag order, clamp). jf-core now 111.
-- [ ] **1.6.5** Quick title score for detail-page selection (spec §5 step 6) + test
+- [x] **1.6.5** Quick title score for detail-page selection (spec §5 step 6) + test
+      → **Done:** `pub fn quick_title_score(&JobText, &Config) -> u32` in `fit.rs` — old `quick_title_score` on the
+      title text (title + slug): 3 for a target role, +1 role word, +1 domain word, +1 per `keywords` entry found
+      (blank entries skipped). 1 test. jf-core now 112. **Sub-phase 1.6 complete.**
 
 **1.7 AHP + TOPSIS** (spec §6.5)
 - [ ] **1.7.1** `ahp_weights(matrix) -> (w, λmax, CI, CR)` using the geometric mean and the RI table for n=3…8 +

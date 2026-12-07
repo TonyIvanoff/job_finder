@@ -1,5 +1,6 @@
 //! Fit analysis (spec §6.2): how well a job matches the user's profile, 0–1.
-//! Plan tasks 1.6.1 (role) … 1.6.4 (assembly).
+//! Plan tasks 1.6.1 (role) … 1.6.4 (assembly), plus the quick title score
+//! that picks detail pages to open (task 1.6.5).
 //!
 //! Pure functions only — no I/O, no clock.
 
@@ -340,6 +341,23 @@ impl<'a> FitAnalyzer<'a> {
 /// rules on every call — for many jobs build one [`FitAnalyzer`] instead.
 pub fn analyze(job: &JobText<'_>, cfg: &Config) -> Analysis {
     FitAnalyzer::new(&cfg.profile).analyze(job)
+}
+
+// ---- quick title score (task 1.6.5) ------------------------------------------
+
+/// Quick title score for choosing which detail pages to open (spec §5 step 6,
+/// task 1.6.5; the old `quick_title_score`), on the [`title_text`]: 3 if a
+/// target role matches, +1 for a role word, +1 for a domain word, +1 per
+/// search keyword found. Jobs scoring 0 are not opened; the rest are opened
+/// highest first, up to the per-site caps.
+pub fn quick_title_score(job: &JobText<'_>, cfg: &Config) -> u32 {
+    let p = &cfg.profile;
+    let title = title_text(job);
+    let target = if any_term(&p.target_roles, &title) { 3 } else { 0 };
+    let role_word = u32::from(any_term(&p.role_words, &title));
+    let domain_word = u32::from(any_term(&p.it_words, &title));
+    let keywords = cfg.keywords.iter().filter(|k| term_hits(k, &title)).count();
+    target + role_word + domain_word + u32::try_from(keywords).unwrap_or(u32::MAX)
 }
 
 #[cfg(test)]
@@ -692,5 +710,37 @@ mod tests {
         cfg.profile.fit_weights.role = 2.0;
         cfg.profile.target_roles = strings(&["delivery manager"]);
         assert_eq!(analyze(&delivery_job(), &cfg).fit, 1.0);
+    }
+
+    /// Every part of the quick title score, including the URL slug.
+    #[test]
+    fn quick_title_score_parts() {
+        let cfg = Config {
+            keywords: strings(&["project manager", "scrum", "service delivery", ""]),
+            profile: ProfileConfig {
+                target_roles: strings(&["delivery manager"]),
+                it_words: strings(&["delivery"]),
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        let score = |title: &'static str, url: &'static str| {
+            quick_title_score(
+                &JobText {
+                    title,
+                    url,
+                    ..Default::default()
+                },
+                &cfg,
+            )
+        };
+        // target 3 + role word 1 + domain word 1 + keyword "service delivery" 1.
+        assert_eq!(score("IT Service Delivery Manager", ""), 6);
+        // role word "manager" + keyword "project manager".
+        assert_eq!(score("Project Manager", ""), 2);
+        // keyword from the slug only.
+        assert_eq!(score("Job #42", "https://x.lt/jobs/scrum-master-42"), 1);
+        // nothing → 0: never opened.
+        assert_eq!(score("Accountant", "https://x.lt/a"), 0);
     }
 }

@@ -242,8 +242,22 @@ Verified: run 47776605977 — all 8 jobs green, incl. the ubuntu AppImage/DEB bu
       `Config`, schema violations → `Invalid`). Errors: `OverridesError` via thiserror. The store is the one
       jf-core module doing `std::fs` against an explicit path (no globals/clock/I/O crates). 8 offline tests
       (tempfile dev-dep) pass; jf-core now has 20.
-- [ ] **1.1.4** Settings whitelist + validation per spec §8: ui_lang ∈ {en,lt,ru}; regions non-empty ⊆ {lt,eu};
+- [x] **1.1.4** Settings whitelist + validation per spec §8: ui_lang ∈ {en,lt,ru}; regions non-empty ⊆ {lt,eu};
       keywords ≤25 × ≤60 chars; custom_skills ≤60; thresholds 0–1; salary target ≥ min; etc. + tests with error codes
+      → **Done:** `crates/jf-core/src/settings.rs` — `SETTINGS_KEYS` (exactly the 15 keys of the §8 table; the
+      "Daily scan" row is the OS scheduler, not a config key; `new_window_hours` is in the table so it is
+      whitelisted even though the form omits it; everything in the "Advanced (config file only)" paragraph is
+      excluded) + `check_whitelist(patch)` walking leaf dotted paths (nested objects recursed, list items are
+      values, an empty object at a non-leaf path fails on that path; first error deterministic — sorted key
+      order) + `validate_config(&Config)`: regions non-empty; keywords ≤25 × ≤60 chars; custom_skills ≤60;
+      min_score/min_fit ∈ [0,1]; salary fields ≥0 with target ≥ min; portals ≤30 with id 1–12 lowercase
+      alphanumerics, name ≤40, pattern ≤80 — lengths counted in **characters**, not bytes. Closed sets
+      (`ui_lang`/`regions`/`sites` enums) are enforced by deserialization and not re-checked; `new_window_hours`
+      is a `u32`, so its bound holds by construction. `SettingsError` (thiserror) with stable `code()`s:
+      NOT_WHITELISTED, NO_REGIONS, TOO_MANY, TOO_LONG, OUT_OF_RANGE, SALARY_TARGET_BELOW_MIN, BAD_SOURCE_ID.
+      11 offline tests pass; jf-core now has 31. Gotcha: clippy's `field_reassign_with_default` fires on the
+      first direct field assignment after `let mut cfg = Config::default()` — tests use struct-update syntax
+      (`Config { field: …, ..Default::default() }`) instead.
 - [ ] **1.1.5** Legacy `delay_seconds` accepted but unused (or mapped to `rate.interval_seconds` if larger) + test
 - [ ] **1.1.6** CLI value parsing for `--set`: JSON first, else string + test
 

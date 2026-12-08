@@ -118,6 +118,8 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   quick-xml bumped to 0.42 (same as feed-rs).
 - 5.1 done (`jf-cv`, 7 tests): `extract` (format_from_name, extract_cv: size/empty/≥200 chars, PDF, DOCX, ODT,
   RTF, TXT/MD with BOM/UTF-16; tidy), `store` (`cv/cv.<ext>`, only the latest; stored_cv); D39.
+- 5.0 done (awaiting user review): `spec/07a-cv-data.md` — taxonomy, group→query map, 16 languages (language-form
+  stems, not country names), cities, role nouns, title reduction words, C-level map, LT→EN role map; §7.2 notes D34.
 
 ## Open tasks
 
@@ -129,11 +131,7 @@ pieces instead of rebuilding them.
 Acceptance (open: one manual live smoke run by the user): every fixture parses (snapshots); §15 portal tests pass.
 
 ### P5 jf-cv (§7)
-- 5.0 Write `spec/07a-cv-data.md` (data only): 15-group taxonomy with EN + LT stem terms, 16 languages (EN, LT,
-  native names), 11 cities + LT case stems, role nouns EN+LT, C-level map, group→query map (senior/non-senior),
-  penalty pool, Nordic set, basic-level markers, LT→EN role map (vadovas → manager, analitikas → analyst, …).
-  The user reviews it before 5.2.
-- 5.2 Encode §7a as constants. Parse: titles (≤12), skills, languages + basic level (30 chars), years from ranges, seniority, city, queries (≤7). A Lithuanian title query also yields its English form via the
+- 5.2 (after the user's review of §7a) Encode §7a as constants. Parse: titles (≤12), skills, languages + basic level (30 chars), years from ranges, seniority, city, queries (≤7). A Lithuanian title query also yields its English form via the
   LT→EN role map (LT for LT sites, EN for EU boards + LinkedIn; D34). §15 test + an all-Lithuanian CV test.
 - 5.3 `build_profile_patch` (§7.3); `cv_profile.json`; apply with edits + backup `config.backup.json`; restore.
   Tests (no junior roles for a senior CV).

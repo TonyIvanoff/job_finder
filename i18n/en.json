@@ -60,7 +60,9 @@
     },
     "elapsed": "{min} min {sec} s",
     "other_process": "A scan is running in another window or in the background.",
-    "close_blocked": "A scan is running. The window will close only after it finishes and saves the results."
+    "close_blocked": "A scan is running. The window will close only after it finishes and saves the results.",
+    "progress": "Scan progress",
+    "log": "Live log"
   },
   "results": {
     "title": "Results",
@@ -135,5 +137,27 @@
     "sources": "Sources",
     "profile": "Profile / CV",
     "settings": "Settings"
+  },
+  "header": {
+    "last_scan": "Last scan: {date}",
+    "no_scans": "No scans yet"
+  },
+  "stats": {
+    "label": "Statistics",
+    "shown_last": "Matches in last scan",
+    "new_last": "New in last scan",
+    "collected": "Jobs collected",
+    "matched_total": "Matches all time",
+    "jobs_total": "Jobs in database",
+    "runs_total": "Scans total"
+  },
+  "chart": {
+    "title": "Last 20 scans",
+    "empty": "The chart appears after the first scan.",
+    "tooltip": "{date}: matches {shown}, new {new}",
+    "shown": "Matches",
+    "new": "New",
+    "as_table": "Show as table",
+    "date": "Date"
   }
 }

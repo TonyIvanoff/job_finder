@@ -222,6 +222,9 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   scheduled handoff/headless, tray; D51. Live-checked as listed under Acceptance.
 - 9.1 done (UI 43 tests): api, store, toasts, Tabs, theme + contrast test, i18n `translate`/`errorMessage`,
   `tabs.*` + `app.close` (+ en/lt/ru); App.svelte on the store with six tabs (Results filled; others in 9.2–9.3).
+- 9.2 done (UI 53 tests): `components/` Header, Stats (6 cards), Chart (SVG, tooltips, legend, table in
+  `<details>`), ProgressPanel (spinner, phase, elapsed, log, close banner, other-process); `summary.ts` pure
+  helpers; `header.*`, `stats.*`, `chart.*` (+ en/lt/ru). Checked in the real window (dark mode).
 
 ## Open tasks
 
@@ -242,8 +245,6 @@ Acceptance (macOS; checked: second launch focuses, ⌘Q quits + saves window.jso
 run with GUI open shows progress.
 
 ### P9 ui (§11) — add en/lt/ru strings with each component
-- 9.2 Header (last scan, EN/LT/RU, Scan button), 6 stats cards + SVG chart (20 bars, table alternative),
-  progress panel (events + polling), close-blocked banner, "scan in another process" state.
 - 9.3 Results (filter, New/History, empty-profile state), job card (§11.4 fields; never `{@html}`), full history,
   Scans, Sources (★ portals, zero-result warning §16), Profile/CV (drop zone, dialog, parsed view, live query
   preview, apply/restore), Settings (core §8, own portals, schedule, files, danger zone with typed word),

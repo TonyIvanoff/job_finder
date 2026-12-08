@@ -4,16 +4,17 @@
   // {@html}).
   import { onMount } from 'svelte';
   import { api } from './lib/api';
-  import { elapsedSecs, minSec, salaryText, scoreText } from './lib/format';
-  import { LANGUAGES } from './lib/i18n';
+  import { salaryText, scoreText } from './lib/format';
   import { app, TABS, type Tab } from './lib/store.svelte';
   import Tabs from './lib/Tabs.svelte';
   import Toasts from './lib/Toasts.svelte';
+  import Header from './components/Header.svelte';
+  import ProgressPanel from './components/ProgressPanel.svelte';
+  import Stats from './components/Stats.svelte';
 
   /** Now, ticking every second for the elapsed time. */
   let nowMs = $state(Date.now());
 
-  const busy = $derived(app.scanning || app.otherProcess);
   const tabs = $derived(TABS.map((id) => ({ id, label: app.t(`tabs.${id}`) })));
 
   onMount(() => {
@@ -38,44 +39,11 @@
   }
 </script>
 
-<header>
-  <div>
-    <h1>JobFinder</h1>
-    <p class="muted">
-      {app.t('app.subtitle')}{#if app.info}&nbsp;· v{app.info.version}{/if}
-    </p>
-  </div>
-  <div class="lang" role="group" aria-label={app.t('app.language')}>
-    {#each LANGUAGES as l (l)}
-      <button type="button" class="secondary" aria-pressed={app.lang === l} onclick={() => app.chooseLang(l)}
-        >{l.toUpperCase()}</button
-      >
-    {/each}
-  </div>
-</header>
+<Header />
 
 <main>
-  <section class="scan" aria-live="polite">
-    <button class="primary" onclick={() => app.startScan()} disabled={busy}>
-      {busy ? app.t('scan.running') : app.t('scan.start')}
-    </button>
-    {#if busy && app.phase}
-      <span>{app.t(`scan.phase.${app.phase}`)}</span>
-    {/if}
-    {#if busy && app.startedAt}
-      <span class="muted">{app.t('scan.elapsed', minSec(elapsedSecs(app.startedAt, nowMs)))}</span>
-    {/if}
-    {#if app.otherProcess && !app.scanning}
-      <span class="muted">{app.t('scan.other_process')}</span>
-    {/if}
-  </section>
-
-  {#if app.closeBlocked}
-    <p class="notice" role="alert">{app.t('scan.close_blocked')}</p>
-  {/if}
-  {#if busy && app.lines.length > 0}
-    <pre class="log">{app.lines.slice(-6).join('\n')}</pre>
-  {/if}
+  <ProgressPanel {nowMs} />
+  <Stats />
 
   <Tabs {tabs} selected={app.tab} label={app.t('tabs.label')} onselect={select}>
     {#if app.tab === 'results'}
@@ -114,48 +82,8 @@
 <Toasts closeLabel={app.t('app.close')} />
 
 <style>
-  header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 1rem 1.5rem;
-    border-bottom: 1px solid var(--jf-border);
-  }
-  h1 {
-    margin: 0;
-    font-size: 1.4rem;
-  }
-  header p {
-    margin: 0.2rem 0 0;
-  }
-  .lang {
-    display: flex;
-    gap: 0.25rem;
-  }
-  .lang button[aria-pressed='true'] {
-    border-color: var(--jf-accent);
-    font-weight: 600;
-  }
   main {
     padding: 1rem 1.5rem 2rem;
-  }
-  .scan {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin-bottom: 0.75rem;
-  }
-  .notice {
-    background: var(--jf-warn-bg);
-    padding: 0.6rem 0.9rem;
-    border-radius: 6px;
-  }
-  .log {
-    background: var(--jf-surface);
-    padding: 0.6rem 0.9rem;
-    border-radius: 6px;
-    font-size: 0.85rem;
-    white-space: pre-wrap;
   }
   .results {
     list-style: none;

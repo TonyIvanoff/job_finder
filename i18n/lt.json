@@ -60,7 +60,9 @@
     },
     "elapsed": "{min} min. {sec} s",
     "other_process": "Paieška jau vyksta kitame lange arba fone.",
-    "close_blocked": "Vyksta paieška. Langas užsidarys tik jai pasibaigus ir išsaugojus rezultatus."
+    "close_blocked": "Vyksta paieška. Langas užsidarys tik jai pasibaigus ir išsaugojus rezultatus.",
+    "progress": "Paieškos eiga",
+    "log": "Eigos žurnalas"
   },
   "results": {
     "title": "Rezultatai",
@@ -135,5 +137,27 @@
     "sources": "Šaltiniai",
     "profile": "Profilis / CV",
     "settings": "Nustatymai"
+  },
+  "header": {
+    "last_scan": "Paskutinė paieška: {date}",
+    "no_scans": "Paieškų dar nebuvo"
+  },
+  "stats": {
+    "label": "Statistika",
+    "shown_last": "Tinkami paskutinėje paieškoje",
+    "new_last": "Nauji paskutinėje paieškoje",
+    "collected": "Surinkta skelbimų",
+    "matched_total": "Tinkami per visą laiką",
+    "jobs_total": "Skelbimų duomenų bazėje",
+    "runs_total": "Iš viso paieškų"
+  },
+  "chart": {
+    "title": "Paskutinės 20 paieškų",
+    "empty": "Grafikas atsiras po pirmosios paieškos.",
+    "tooltip": "{date}: tinkami {shown}, nauji {new}",
+    "shown": "Tinkami",
+    "new": "Nauji",
+    "as_table": "Rodyti lentele",
+    "date": "Data"
   }
 }

@@ -295,7 +295,7 @@
     align-items: center;
     justify-content: space-between;
     position: sticky;
-    top: 0;
+    top: -1rem;
     z-index: 5;
   }
   .todo p {

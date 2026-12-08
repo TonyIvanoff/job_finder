@@ -22,6 +22,8 @@ pub mod logging;
 pub mod menu;
 pub mod runner;
 pub mod schedule;
+#[cfg(test)]
+mod security_tests;
 pub mod state;
 pub mod window_state;
 
@@ -130,10 +132,10 @@ fn run_gui(scheduled: bool) {
         // else shows and focuses this window.
         .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
             if is_scheduled(&args) {
-                if !scanning(app) {
-                    if let Err(e) = commands::start_scan(app, None) {
-                        let _ = app.emit(actions::EV_ERROR, e);
-                    }
+                if !scanning(app)
+                    && let Err(e) = commands::start_scan(app, None)
+                {
+                    let _ = app.emit(actions::EV_ERROR, e);
                 }
                 if app
                     .try_state::<AppState>()
@@ -207,11 +209,12 @@ fn run_gui(scheduled: bool) {
     app.run(|app, event| {
         // `code` is set for our own `exit` calls (idle quit, end of the
         // scheduled run); other exit requests wait for a running scan.
-        if let RunEvent::ExitRequested { api, code, .. } = event {
-            if code.is_none() && scanning(app) {
-                api.prevent_exit();
-                let _ = app.emit(EV_CLOSE_BLOCKED, ());
-            }
+        if let RunEvent::ExitRequested { api, code, .. } = event
+            && code.is_none()
+            && scanning(app)
+        {
+            api.prevent_exit();
+            let _ = app.emit(EV_CLOSE_BLOCKED, ());
         }
     });
 }

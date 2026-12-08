@@ -32,27 +32,30 @@
   }
 </script>
 
-<div class="tablist" role="tablist" aria-label={label}>
-  {#each tabs as tab, i (tab.id)}
-    <button
-      bind:this={buttons[i]}
-      id="tab-{tab.id}"
-      role="tab"
-      type="button"
-      aria-selected={tab.id === selected}
-      aria-controls="panel-{tab.id}"
-      tabindex={tab.id === selected ? 0 : -1}
-      onclick={() => onselect(tab.id)}
-      onkeydown={(e) => onkeydown(e, i)}>{tab.label}</button
-    >
-  {/each}
-</div>
-<div class="tabpanel" role="tabpanel" id="panel-{selected}" aria-labelledby="tab-{selected}" tabindex="0">
-  {@render children()}
+<div class="tabs">
+  <div class="tablist" role="tablist" aria-label={label}>
+    {#each tabs as tab, i (tab.id)}
+      <button
+        bind:this={buttons[i]}
+        id="tab-{tab.id}"
+        role="tab"
+        type="button"
+        aria-selected={tab.id === selected}
+        aria-controls="panel-{tab.id}"
+        tabindex={tab.id === selected ? 0 : -1}
+        onclick={() => onselect(tab.id)}
+        onkeydown={(e) => onkeydown(e, i)}>{tab.label}</button
+      >
+    {/each}
+  </div>
+  <div class="tabpanel" role="tabpanel" id="panel-{selected}" aria-labelledby="tab-{selected}" tabindex="0">
+    {@render children()}
+  </div>
 </div>
 
 <style>
   .tablist {
+    flex: none;
     display: flex;
     gap: 0.25rem;
     border-bottom: 1px solid var(--jf-border);
@@ -74,10 +77,24 @@
     font-weight: 600;
   }
   .tabpanel {
-    padding: 1rem 0;
+    padding: 1rem 0 2rem;
+  }
+  /* Tall windows: the panel is the only scrolling area; sticky bars inside it stick to its top. */
+  @media (min-height: 700px) {
+    .tabs {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .tabpanel {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+    }
   }
   .tabpanel:focus-visible {
     outline: 2px solid var(--jf-focus);
-    outline-offset: 2px;
+    outline-offset: -2px;
   }
 </style>

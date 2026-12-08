@@ -240,13 +240,13 @@ pub fn validate_config(cfg: &Config) -> Result<(), SettingsError> {
                 max: MAX_SOURCE_NAME,
             });
         }
-        if let Some(pattern) = &source.pattern {
-            if pattern.chars().count() > MAX_SOURCE_PATTERN {
-                return Err(SettingsError::TooLong {
-                    key: "custom_sources.pattern".to_string(),
-                    max: MAX_SOURCE_PATTERN,
-                });
-            }
+        if let Some(pattern) = &source.pattern
+            && pattern.chars().count() > MAX_SOURCE_PATTERN
+        {
+            return Err(SettingsError::TooLong {
+                key: "custom_sources.pattern".to_string(),
+                max: MAX_SOURCE_PATTERN,
+            });
         }
     }
     Ok(())

@@ -231,19 +231,17 @@ pub fn parse_set_value(raw: &str) -> Value {
 ///   only raise it. Compared against the merged rate, not the default — a
 ///   user override of `rate.interval_seconds` participates in the `max`.
 fn map_legacy_keys(merged: &mut Value, overrides: &Map<String, Value>) {
-    if !overrides.contains_key("salary") {
-        if let Some(floor) = overrides.get("min_salary").and_then(Value::as_f64) {
-            if let Some(min) = merged.get_mut("salary").and_then(|salary| salary.get_mut("min")) {
-                *min = Value::from(floor);
-            }
-        }
+    if !overrides.contains_key("salary")
+        && let Some(floor) = overrides.get("min_salary").and_then(Value::as_f64)
+        && let Some(min) = merged.get_mut("salary").and_then(|salary| salary.get_mut("min"))
+    {
+        *min = Value::from(floor);
     }
-    if let Some(delay) = overrides.get("delay_seconds").and_then(Value::as_f64) {
-        if let Some(interval) = merged.get_mut("rate").and_then(|rate| rate.get_mut("interval_seconds")) {
-            if interval.as_f64().is_some_and(|current| delay > current) {
-                *interval = Value::from(delay);
-            }
-        }
+    if let Some(delay) = overrides.get("delay_seconds").and_then(Value::as_f64)
+        && let Some(interval) = merged.get_mut("rate").and_then(|rate| rate.get_mut("interval_seconds"))
+        && interval.as_f64().is_some_and(|current| delay > current)
+    {
+        *interval = Value::from(delay);
     }
 }
 

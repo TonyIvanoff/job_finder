@@ -137,6 +137,17 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   in 12.1) → `.dmg` + ditto `.app.zip` → size ≤20 MB → upload; then `SHA256SUMS.txt`. Checks live in
   `scripts/release-check.sh` (version: Cargo = ui = tag, CHANGELOG has `[X.Y.Z]`; size; sums), runnable locally.
   Signing secrets documented, unset (D8). README: Installing (unsigned launch) + Releasing.
+- D58 Security review (12.2, OS-neutral part, on Mac): page capability cut to `core:event:allow-listen/unlisten`
+  + `dialog:allow-open` (notifications, menus, tray, windows run in Rust; ACL only gates page IPC); guard tests
+  in `src-tauri/src/security_tests.rs` (capability exact, one file; CSP strict, no globals, one window). MSRV
+  1.85 → 1.89 to take zip 9 (DOCX reader: preallocation DoS) and rusqlite 0.43 (bundled SQLite CVE); `if let`
+  chains from clippy. cargo audit: 0 vulnerabilities (unmaintained/unsound warnings only in Tauri's GTK/zbus
+  Linux deps and plist's quick-xml 0.38, which reads only our own plists). vitest 3 → 4.1 (dev-only advisories);
+  npm audit 0. No `{@html}`/innerHTML/eval; askama escaping on; open_target + SSRF tests present.
+- D59 Layout (user request): on windows ≥700 px tall the page is a fixed column — header, stats/chart and tab
+  row stay put, only the tab panel scrolls (`overflow-y: auto`); Results' filter/export bar and Profile's
+  "apply" bar are sticky (`top: -1rem`, over the panel padding). Shorter windows fall back to page scroll so
+  the list is never squeezed.
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -268,6 +279,10 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
 - Scoring check on the user's first real scan (1531 jobs, 615 shown): no saturation — score spread 0.5–1.0, only
   2 at 1.00, 20 ≥ 0.95. Role = 1 for 80 % and seniority = 1 for 92 % of shown jobs, so skills mostly decide
   the order. Per spec; revisit only if the user finds the list too broad (raise `min_score`/`min_fit`).
+- 12.2 security part done on Mac (D58): least-privilege capability + guard tests, audits clean (deps
+  upgraded); Rust 375 tests, UI 84. Rest of 12.2 (per-OS QA, rate-limit run, performance, 1.0.0 docs) open.
+  Real window: data + events load with the narrowed capability. User request: only results scroll (D59),
+  checked by scrolling the real window.
 
 ## Open tasks
 
@@ -300,8 +315,7 @@ three languages. Covered by App.test.ts on the mock; real-data look still pendin
   Linux AppImage/deb (+rpm); build, run all gates, fix OS issues, verify close guard, tray,
   notifications, scheduler, reset.
 - 12.2 QA scenarios per OS (install → CV → scan → results → schedule → reset → uninstall); rate-limit
-  observation run; security review (CSP, capabilities, open_target, SSRF, `{@html}` grep, cargo/npm audit);
-  performance (50k jobs / 500 runs: queries <200 ms); README + CHANGELOG 1.0.0.
+  observation run; security re-check per OS (Mac part done, D58); performance (50k jobs / 500 runs: queries <200 ms); README + CHANGELOG 1.0.0.
 
 ### P13 After v1
 Updater (D9) · advanced settings (AHP matrix, weights, clamped rates, FX) · job states + notes · description

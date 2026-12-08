@@ -429,15 +429,15 @@ pub async fn run_scan(
                 continue;
             }
             // Reuse a cached description (spec §5 step 5).
-            if job.description.is_none() {
-                if let Some(d) = cached.get(&job.id) {
-                    job.description = Some(d.description.clone());
-                    if job.salary.is_none() {
-                        job.salary = d
-                            .salary_json
-                            .as_deref()
-                            .and_then(|s| serde_json::from_str::<RawSalary>(s).ok());
-                    }
+            if job.description.is_none()
+                && let Some(d) = cached.get(&job.id)
+            {
+                job.description = Some(d.description.clone());
+                if job.salary.is_none() {
+                    job.salary = d
+                        .salary_json
+                        .as_deref()
+                        .and_then(|s| serde_json::from_str::<RawSalary>(s).ok());
                 }
             }
             pool.push((job, src.region()));

@@ -177,12 +177,10 @@ pub fn save_geometry(app: &AppHandle) {
     let (pos, size) = (pos.to_logical::<f64>(scale), size.to_logical::<f64>(scale));
     let maximized = w.is_maximized().unwrap_or(false);
     // A maximised window keeps its last normal geometry.
-    if maximized {
-        if let Some(mut g) = window_state::load(&state.data_dir) {
-            g.maximized = true;
-            window_state::save(&state.data_dir, &g);
-            return;
-        }
+    if maximized && let Some(mut g) = window_state::load(&state.data_dir) {
+        g.maximized = true;
+        window_state::save(&state.data_dir, &g);
+        return;
     }
     let g = Geometry {
         x: pos.x,

@@ -1,7 +1,13 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Capability for the main window: core IPC plus the dialog and notification plugins. Links open only through the Rust `open_target` command (http/https checked), so the opener plugin is not exposed to the page. No other window exists (CLAUDE.md \"Security\").",
-  "windows": ["main"],
-  "permissions": ["core:default", "dialog:default", "notification:default"]
+  "description": "Main window only. The page may only listen for events (scan progress, file drop) and open the CV file picker; everything else goes through the app's own commands. Notifications, menus, tray and window handling run in Rust, links open only via the Rust `open_target` command (http/https checked). Least privilege: CLAUDE.md \"Security\", D58.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "dialog:allow-open"
+  ]
 }

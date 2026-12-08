@@ -96,11 +96,18 @@
   .empty-profile p {
     margin: 0;
   }
+  /* Filter + export stay visible while the job list scrolls (the tab panel is the scroll area). */
   .bar {
     display: flex;
     gap: 1rem;
     align-items: center;
     flex-wrap: wrap;
+    position: sticky;
+    top: -1rem; /* flush with the panel's edge, over its 1rem padding */
+    z-index: 2;
+    background: var(--jf-bg);
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--jf-border);
   }
   input[type='search'] {
     min-width: 18rem;

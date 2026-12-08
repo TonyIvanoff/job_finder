@@ -63,6 +63,17 @@ body {
   line-height: 1.45;
 }
 
+/* Fixed window layout: header, stats and tab row stay put; only the tab panel scrolls (lib/Tabs.svelte).
+   On short windows the whole page scrolls instead, so the results area never gets squeezed. */
+@media (min-height: 700px) {
+  html,
+  body,
+  #app {
+    height: 100%;
+    overflow: hidden;
+  }
+}
+
 a {
   color: var(--jf-accent);
 }

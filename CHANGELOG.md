@@ -6,7 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); the project 
 
 ## [Unreleased]
 
+### Security
+
+- The window may now only listen for app events and open the file picker; everything else goes through
+  the app's own checked commands.
+- Updated the DOCX reader (zip) and the built-in SQLite to versions with published security fixes.
+
 ### Added
+
+- Only the tab content scrolls: the header, statistics, tabs and the Results filter / export bar stay in
+  place.
 
 - Project skeleton (Phase 0): Cargo workspace with `jf-core`, `jf-cv`, `jf-net`, `jf-sources`, `jf-store`,
   `jf-engine`, `jf-platform` and the `src-tauri` app shell (binary `jobfinder`); Svelte 5 + TypeScript

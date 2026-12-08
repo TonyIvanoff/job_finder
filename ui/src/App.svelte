@@ -38,28 +38,30 @@
 </script>
 
 <a class="skip" href="#main">{app.t('a11y.skip')}</a>
-<Header />
+<div class="shell">
+  <Header />
 
-<main id="main" tabindex="-1">
-  <ProgressPanel {nowMs} />
-  <Stats />
+  <main id="main" tabindex="-1">
+    <ProgressPanel {nowMs} />
+    <Stats />
 
-  <Tabs {tabs} selected={app.tab} label={app.t('tabs.label')} onselect={select}>
-    {#if app.tab === 'results'}
-      <ResultsTab />
-    {:else if app.tab === 'history'}
-      <HistoryTab />
-    {:else if app.tab === 'scans'}
-      <ScansTab />
-    {:else if app.tab === 'sources'}
-      <SourcesTab />
-    {:else if app.tab === 'profile'}
-      <ProfileTab />
-    {:else}
-      <SettingsTab />
-    {/if}
-  </Tabs>
-</main>
+    <Tabs {tabs} selected={app.tab} label={app.t('tabs.label')} onselect={select}>
+      {#if app.tab === 'results'}
+        <ResultsTab />
+      {:else if app.tab === 'history'}
+        <HistoryTab />
+      {:else if app.tab === 'scans'}
+        <ScansTab />
+      {:else if app.tab === 'sources'}
+        <SourcesTab />
+      {:else if app.tab === 'profile'}
+        <ProfileTab />
+      {:else}
+        <SettingsTab />
+      {/if}
+    </Tabs>
+  </main>
+</div>
 
 <Toasts closeLabel={app.t('app.close')} label={app.t('a11y.messages')} />
 
@@ -81,6 +83,20 @@
     outline: none;
   }
   main {
-    padding: 1rem 1.5rem 2rem;
+    padding: 1rem 1.5rem 0;
+  }
+  /* Tall windows: a fixed column where only the tab panel scrolls (see app.css). */
+  @media (min-height: 700px) {
+    .shell {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    main {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
   }
 </style>

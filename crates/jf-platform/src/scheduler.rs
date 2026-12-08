@@ -143,10 +143,10 @@ fn run(program: &str, args: &[&str], may_fail: bool) -> Step {
 /// The executable to schedule: on Linux an AppImage's own path
 /// (`$APPIMAGE`), not the temporary mount; otherwise the current exe.
 pub fn stable_exe(os: Os, current: &Path, env: &dyn Fn(&str) -> Option<String>) -> PathBuf {
-    if os == Os::Linux {
-        if let Some(a) = env("APPIMAGE").filter(|a| Path::new(a).is_absolute()) {
-            return PathBuf::from(a);
-        }
+    if os == Os::Linux
+        && let Some(a) = env("APPIMAGE").filter(|a| Path::new(a).is_absolute())
+    {
+        return PathBuf::from(a);
     }
     current.to_path_buf()
 }

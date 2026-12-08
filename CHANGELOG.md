@@ -19,3 +19,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); the project 
   cv.lt, Jobicy, Himalayas, Remote OK and We Work Remotely.
 - Own job portals listed in `config.json` (`custom_sources`) are scanned too: job links are found automatically
   (or by a link pattern), RSS/Atom feeds are read, and each site's robots.txt is respected.
+- Scans open full job descriptions for the most promising jobs (up to 40 per scan; the rest next time).
+  Lithuanian queries are searched in English on EU boards and LinkedIn.
+- Scan progress shows the elapsed time, and a scan started elsewhere (background run) shows its phase and log.

@@ -23,6 +23,7 @@
       "analyse": "③ Analysing",
       "save": "Saving results"
     },
+    "elapsed": "{min} min {sec} s",
     "other_process": "A scan is running in another window or in the background.",
     "close_blocked": "A scan is running. The window will close only after it finishes and saves the results."
   },

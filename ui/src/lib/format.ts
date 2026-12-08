@@ -37,3 +37,15 @@ export function errorCode(e: unknown): string {
   }
   return 'unknown';
 }
+
+/** Elapsed seconds since an RFC 3339 start, never negative; 0 if unparsable. */
+export function elapsedSecs(startedAt: string, nowMs: number): number {
+  const start = Date.parse(startedAt);
+  return Number.isNaN(start) ? 0 : Math.max(0, Math.floor((nowMs - start) / 1000));
+}
+
+/** Split seconds into whole minutes and the remaining seconds. */
+export function minSec(secs: number): { min: string; sec: string } {
+  const s = Math.max(0, Math.floor(secs));
+  return { min: String(Math.floor(s / 60)), sec: String(s % 60) };
+}

@@ -6,6 +6,7 @@ use crate::state::{AppState, ScanGuard};
 use jf_core::config::Config;
 use jf_core::overrides::Overrides;
 use jf_engine::lock::ScanLock;
+use jf_engine::progress::{Progress, ProgressState, read_scan_state};
 use jf_engine::scan::{ScanEnv, ScanEvent, ScanOutcome, run_scan};
 use jf_net::clamp::{RateSettings, clamp_rate};
 use jf_net::clock::{Clock, SystemClock};
@@ -16,7 +17,7 @@ use jf_net::limiter::{Limiter, RandomJitter};
 use jf_net::retry::PoliteClient;
 use jf_net::robots::RobotsChecker;
 use jf_net::ssrf::SystemResolver;
-use jf_platform::constants::{self, CONFIG_FILE, COOLDOWN_FILE, SCAN_LOCK_FILE};
+use jf_platform::constants::{self, CONFIG_FILE, COOLDOWN_FILE, SCAN_LOCK_FILE, SCAN_STATE_FILE};
 use jf_sources::portal::portal_sources;
 use jf_sources::source::Source;
 use jf_store::queries::ResultWithJob;
@@ -79,14 +80,17 @@ pub fn app_info(app: AppHandle) -> AppInfo {
     }
 }
 
-/// Whether a scan is running (here or in another process).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ts_rs::TS)]
+/// Whether a scan is running (here or in another process) and how far it is.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, ts_rs::TS)]
 #[ts(export)]
 pub struct ScanState {
     /// This window's process is scanning.
     pub scanning: bool,
     /// Another process (CLI, scheduled run) holds the scan lock.
     pub other_process: bool,
+    /// Phase, elapsed time and last log lines of the running scan (ours, or
+    /// the other process's `scan_state.json`).
+    pub progress: Option<ProgressState>,
 }
 
 /// The scan state, for polling (D2).
@@ -94,9 +98,22 @@ pub struct ScanState {
 pub fn get_scan_state(state: State<'_, AppState>) -> ScanState {
     let scanning = state.is_scanning();
     let other_process = !scanning && ScanLock::is_held(&state.data_dir.join(SCAN_LOCK_FILE));
+    let progress = if scanning {
+        state
+            .progress
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .as_ref()
+            .map(|p| p.snapshot())
+    } else if other_process {
+        read_scan_state(&state.data_dir.join(SCAN_STATE_FILE))
+    } else {
+        None
+    };
     ScanState {
         scanning,
         other_process,
+        progress,
     }
 }
 
@@ -143,9 +160,16 @@ pub fn scan_start(app: AppHandle, state: State<'_, AppState>) -> Result<(), CmdE
     }
     let data_dir = state.data_dir.clone();
     let store = Arc::clone(&state.store);
+    let clock: Arc<dyn Clock> = Arc::new(SystemClock);
+    let progress = Arc::new(Progress::new(Arc::clone(&clock), Some(data_dir.join(SCAN_STATE_FILE))));
+    let slot = Arc::clone(&state.progress);
+    *slot.lock().unwrap_or_else(PoisonError::into_inner) = Some(Arc::clone(&progress));
     tauri::async_runtime::spawn(async move {
         let _guard = guard;
-        let finished = match scan(&app, &cfg, &data_dir, &store).await {
+        let result = scan(&app, &cfg, &data_dir, &store, clock, &progress).await;
+        progress.finish();
+        *slot.lock().unwrap_or_else(PoisonError::into_inner) = None;
+        let finished = match result {
             Ok(out) => Finished {
                 run_id: Some(out.run_id),
                 shown: out.stats.shown,
@@ -170,9 +194,11 @@ async fn scan(
     cfg: &Config,
     data_dir: &Path,
     store: &std::sync::Mutex<jf_store::Store>,
+    clock: Arc<dyn Clock>,
+    progress: &Arc<Progress>,
 ) -> Result<ScanOutcome, CmdError> {
-    let clock: Arc<dyn Clock> = Arc::new(SystemClock);
     let emit = |e: ScanEvent| {
+        progress.on(&e);
         let _ = app.emit(EV_PROGRESS, e);
     };
     let clamped = clamp_rate(&RateSettings {
@@ -192,8 +218,11 @@ async fn scan(
     let cooldowns = Arc::new(CooldownStore::load(data_dir.join(COOLDOWN_FILE), clock.wall()));
     let net_log: NetLog = {
         let net_app = app.clone();
+        let net_progress = Arc::clone(progress);
         Arc::new(move |e: NetEvent| {
-            let _ = net_app.emit(EV_PROGRESS, ScanEvent::Log(e.line(offset)));
+            let ev = ScanEvent::Log(e.line(offset));
+            net_progress.on(&ev);
+            let _ = net_app.emit(EV_PROGRESS, ev);
         })
     };
     let client = PoliteClient::new(

@@ -23,6 +23,7 @@
       "analyse": "③ Analizuojama",
       "save": "Išsaugomi rezultatai"
     },
+    "elapsed": "{min} min. {sec} s",
     "other_process": "Paieška jau vyksta kitame lange arba fone.",
     "close_blocked": "Vyksta paieška. Langas užsidarys tik jai pasibaigus ir išsaugojus rezultatus."
   },

@@ -57,6 +57,9 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
 - D42 No separate `ScanContext` type: `run_scan` + `ScanEnv` (from M2) already hold the 6.1 pieces. LinkedIn
   (LT too) searches the English twins, like the EU boards; LT sites and portals of region LT use the LT queries.
   Portal detail pages go through the portal client + the shared robots checker (`ScanEnv.portal_*`).
+- D43 `scan_state.json` is written only after the run starts (lock held), at most once a second (phase changes
+  at once), via `.json.tmp` + rename, and removed when the scan ends; a scan refused at the lock never touches
+  another scan's file. Reset must also remove a leftover `scan_state.json.tmp`.
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -140,6 +143,9 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   `pick_details` (quick title score, `max_details` + per-site caps, rest queued per source) and `fetch_details`
   (sites parallel, cooldown stops a site, requests/errors into source status); Phase `details` (+ en/lt/ru);
   `portal_sources` takes a shared robots checker; D42.
+- 6.3 done: `jf-engine::progress` (Progress: phase, elapsed, 60-line ring, `scan_state.json` D43;
+  read_scan_state); `get_scan_state` returns progress (ours or the other process's); UI shows elapsed time
+  (+ en/lt/ru) and another process's phase/log. Errors/stats were already in place.
 
 ## Open tasks
 
@@ -151,8 +157,6 @@ pieces instead of rebuilding them.
 Acceptance (open: one manual live smoke run by the user): every fixture parses (snapshots); §15 portal tests pass.
 
 ### P6 jf-engine (§5, §10)
-- 6.3 Progress (phase, elapsed, 60-line ring) as events + `scan_state.json`; per-source errors never stop a scan;
-  stats (raw, after_exclude, analyzed_full, cut_geo, cut_salary, cut_score, shown, new, recent).
 - 6.4 `rescore` (needs a done run, no network, new run `regions="rescore"`, `stats.rescore_of`).
 - 6.5 Reports: CSV (BOM, §10 columns) and askama HTML (funnel, filters, AHP + CR, New, History, sources, ≤15
   errors) → `reports/jobs_<date>.{csv,html}` + `latest.html`. Notification text per language.

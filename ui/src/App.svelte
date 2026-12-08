@@ -5,7 +5,7 @@
   import { invoke } from '@tauri-apps/api/core';
   import { listen, type UnlistenFn } from '@tauri-apps/api/event';
   import { LANGUAGES, setLang, t, type Lang } from './lib/i18n';
-  import { errorCode, salaryText, scoreText } from './lib/format';
+  import { elapsedSecs, errorCode, minSec, salaryText, scoreText } from './lib/format';
   import type { AppInfo } from './lib/bindings/AppInfo';
   import type { Finished } from './lib/bindings/Finished';
   import type { Results } from './lib/bindings/Results';
@@ -24,6 +24,10 @@
   let log = $state<string[]>([]);
   let message = $state<string | null>(null);
   let closeBlocked = $state(false);
+  /** Start of the running scan (RFC 3339), from the polled progress. */
+  let startedAt = $state<string | null>(null);
+  /** Now, ticking every second while a scan runs. */
+  let nowMs = $state(Date.now());
 
   /** Translate in the current language (re-evaluates when `lang` changes). */
   const tr = $derived.by(() => {
@@ -53,6 +57,14 @@
       const s = await invoke<ScanState>('get_scan_state');
       scanning = s.scanning;
       otherProcess = s.other_process;
+      startedAt = s.progress?.started_at ?? null;
+      // A scan in another process: show its progress from scan_state.json.
+      if (otherProcess && !scanning && s.progress) {
+        phase = s.progress.phase;
+        log = s.progress.lines.slice(-LOG_LINES);
+      } else if (!scanning) {
+        phase = null;
+      }
     } catch {
       // Outside the Tauri shell (tests) there is no backend.
     }
@@ -67,6 +79,7 @@
     try {
       await invoke('scan_start');
       scanning = true;
+      startedAt = new Date().toISOString();
     } catch (e) {
       message = errorText(errorCode(e));
     }
@@ -85,6 +98,7 @@
   async function onFinished(f: Finished): Promise<void> {
     scanning = false;
     phase = null;
+    startedAt = null;
     closeBlocked = false;
     message = f.error ? errorText(f.error.code) : tr('scan.done', { shown: String(f.shown), new: String(f.new) });
     await loadResults();
@@ -101,6 +115,7 @@
 
   let unlisten: UnlistenFn[] = [];
   let poll: ReturnType<typeof setInterval> | undefined;
+  let tick: ReturnType<typeof setInterval> | undefined;
 
   onMount(async () => {
     try {
@@ -115,11 +130,13 @@
     }
     await Promise.all([loadResults(), pollState()]);
     poll = setInterval(pollState, 3000);
+    tick = setInterval(() => (nowMs = Date.now()), 1000);
   });
 
   onDestroy(() => {
     unlisten.forEach((u) => u());
     if (poll) clearInterval(poll);
+    if (tick) clearInterval(tick);
   });
 </script>
 
@@ -145,8 +162,11 @@
     <button class="primary" onclick={startScan} disabled={scanning || otherProcess}>
       {scanning ? tr('scan.running') : tr('scan.start')}
     </button>
-    {#if scanning && phase}
+    {#if (scanning || otherProcess) && phase}
       <span>{tr(`scan.phase.${phase}`)}</span>
+    {/if}
+    {#if (scanning || otherProcess) && startedAt}
+      <span class="muted">{tr('scan.elapsed', minSec(elapsedSecs(startedAt, nowMs)))}</span>
     {/if}
     {#if otherProcess && !scanning}
       <span class="muted">{tr('scan.other_process')}</span>
@@ -159,7 +179,7 @@
   {#if message}
     <p class="message" role="status">{message}</p>
   {/if}
-  {#if scanning && log.length > 0}
+  {#if (scanning || otherProcess) && log.length > 0}
     <pre class="log">{log.join('\n')}</pre>
   {/if}
 

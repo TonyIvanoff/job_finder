@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { errorCode, salaryText, scoreText } from './format';
+import { elapsedSecs, errorCode, minSec, salaryText, scoreText } from './format';
 
 describe('salaryText', () => {
   it('formats ranges, single values and net conversions', () => {
@@ -23,5 +23,18 @@ describe('errorCode', () => {
     expect(errorCode({ code: 'NO_KEYWORDS', detail: 'x' })).toBe('NO_KEYWORDS');
     expect(errorCode('boom')).toBe('unknown');
     expect(errorCode(null)).toBe('unknown');
+  });
+});
+
+describe('elapsed time', () => {
+  it('counts whole seconds from the start', () => {
+    const start = '2026-12-08T09:00:00+00:00';
+    expect(elapsedSecs(start, Date.parse(start) + 125_900)).toBe(125);
+    expect(elapsedSecs(start, Date.parse(start) - 5000)).toBe(0);
+    expect(elapsedSecs('nonsense', 0)).toBe(0);
+  });
+  it('splits into minutes and seconds', () => {
+    expect(minSec(125)).toEqual({ min: '2', sec: '5' });
+    expect(minSec(0)).toEqual({ min: '0', sec: '0' });
   });
 });

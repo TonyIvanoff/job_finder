@@ -9,3 +9,11 @@ rust-version.workspace = true
 workspace = true
 
 [dependencies]
+encoding_rs = "0.8"
+pdf-extract = "0.12"
+quick-xml = "0.42"
+thiserror = "2"
+zip = { version = "7.3.0", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+tempfile = "3"

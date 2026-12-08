@@ -5,3 +5,6 @@
 //! builder (spec §7).
 //!
 //! The parsing parts stay pure: extracted text in, structured profile out.
+
+pub mod extract;
+pub mod store;

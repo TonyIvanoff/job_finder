@@ -43,6 +43,10 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   score. Portal error codes: BAD_URL, ROBOTS_BLOCKED, NO_JOBS_FOUND, LOAD_ERROR, NOT_TESTED, TOO_MANY_PORTALS,
   PORTAL_EXISTS, PATTERN_TOO_LONG (i18n with the UI, 9.3). The `portal_*` Tauri commands come in 8.2 (they need
   config saving and the last-tested URL in AppState); the logic is in `jf_sources::portal`.
+- D39 CV extraction: pdf-extract (lopdf only through it; it decrypts with an empty password; panics caught),
+  zip with deflate only, own RTF stripper with code pages via encoding_rs. Codes: UNSUPPORTED_FORMAT,
+  DOC_UNSUPPORTED, EMPTY_FILE, TOO_LARGE, SCANNED_OR_EMPTY, CV_UNREADABLE. Sample CV (fictional) in
+  `fixtures/cv/`; DOCX/ODT/RTF/DOC made with macOS `textutil`, PDF with `cupsfilter`. Reset (7.4) must cover `cv/`.
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -112,6 +116,8 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   portal_sources; D38); hand-written `fixtures/portal/` (HTML, RSS, Atom); engine lets portal sources past the
   site filter; `scan_start` adds enabled portals over an SSRF-guarded client sharing limiter + cooldowns.
   quick-xml bumped to 0.42 (same as feed-rs).
+- 5.1 done (`jf-cv`, 7 tests): `extract` (format_from_name, extract_cv: size/empty/≥200 chars, PDF, DOCX, ODT,
+  RTF, TXT/MD with BOM/UTF-16; tidy), `store` (`cv/cv.<ext>`, only the latest; stored_cv); D39.
 
 ## Open tasks
 
@@ -123,9 +129,6 @@ pieces instead of rebuilding them.
 Acceptance (open: one manual live smoke run by the user): every fixture parses (snapshots); §15 portal tests pass.
 
 ### P5 jf-cv (§7)
-- 5.1 Extraction: extension allowlist, ≤10 MB, text ≥200 chars else SCANNED_OR_EMPTY, `.doc` → DOC_UNSUPPORTED;
-  PDF (D17), DOCX, ODT, RTF stripper, TXT/MD (BOM, lossy); store as `cv/cv.<ext>` (only latest). One sample CV
-  in every format as fixtures. Tests.
 - 5.0 Write `spec/07a-cv-data.md` (data only): 15-group taxonomy with EN + LT stem terms, 16 languages (EN, LT,
   native names), 11 cities + LT case stems, role nouns EN+LT, C-level map, group→query map (senior/non-senior),
   penalty pool, Nordic set, basic-level markers, LT→EN role map (vadovas → manager, analitikas → analyst, …).

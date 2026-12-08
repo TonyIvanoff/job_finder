@@ -8,3 +8,5 @@ Saved copies of real job-site pages, used by the parser tests (offline, same res
   names from contact fields → `Vardas Pavardė`.
 - After re-capturing, check the output by hand for names that appear only in prose before committing.
 - `meta.json` in each folder records the URLs, statuses and capture time.
+- `portal/` and `cv/` are hand-written (fictional). `cv/sample.txt` is the source; the other CV formats were made
+  from it with macOS `textutil -convert <fmt>` and `cupsfilter` (PDF).

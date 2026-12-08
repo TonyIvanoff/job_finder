@@ -25,15 +25,21 @@ use std::sync::{Arc, Mutex};
 /// Where progress events go.
 pub type Sink = Arc<dyn Fn(ScanEvent) + Send + Sync>;
 
-/// Build the polite client from the config and run one scan.
-pub async fn scan_job(
-    cfg: &Config,
-    data_dir: &Path,
-    store: &Mutex<Store>,
-    clock: Arc<dyn Clock>,
-    sink: Sink,
-) -> Result<ScanOutcome, CmdError> {
-    let emit = |e: ScanEvent| sink(e);
+/// The network side of one scan or portal test: main client, SSRF-guarded
+/// portal client (same limiter and cooldowns, so per-host politeness holds
+/// across both) and the portal robots.txt checker.
+pub struct Clients {
+    /// Built-in sources.
+    pub client: PoliteClient,
+    /// Own portals.
+    pub portal_client: Arc<PoliteClient>,
+    /// robots.txt for own portals.
+    pub portal_robots: Arc<RobotsChecker>,
+}
+
+/// Build the clients from the config (rates clamped to the defaults; clamp
+/// warnings and network events go to `sink`).
+pub fn clients(cfg: &Config, data_dir: &Path, clock: Arc<dyn Clock>, sink: &Sink) -> Result<Clients, CmdError> {
     let clamped = clamp_rate(&RateSettings {
         interval_seconds: cfg.rate.interval_seconds,
         per_host: cfg.rate.per_host.clone(),
@@ -44,13 +50,13 @@ pub async fn scan_job(
     });
     let offset = *chrono::Local::now().offset();
     for w in &clamped.warnings {
-        emit(ScanEvent::Log(w.line(offset)));
+        sink(ScanEvent::Log(w.line(offset)));
     }
     let fetcher = ReqwestFetcher::new().map_err(|e| CmdError::new(e.code(), e))?;
     let limiter = Arc::new(Limiter::new(clamped.limits, Arc::clone(&clock), Arc::new(RandomJitter)));
     let cooldowns = Arc::new(CooldownStore::load(data_dir.join(COOLDOWN_FILE), clock.wall()));
     let net_log: NetLog = {
-        let sink = Arc::clone(&sink);
+        let sink = Arc::clone(sink);
         Arc::new(move |e: NetEvent| sink(ScanEvent::Log(e.line(offset))))
     };
     let client = PoliteClient::new(
@@ -61,16 +67,35 @@ pub async fn scan_job(
     )
     .with_cooldowns(Arc::clone(&cooldowns))
     .with_log(Arc::clone(&net_log));
-    // Own portals go through the SSRF-guarded fetcher; same limiter and
-    // cooldowns, so per-host politeness holds across both clients.
     let portal_fetcher =
         ReqwestFetcher::for_portals(Arc::new(SystemResolver)).map_err(|e| CmdError::new(e.code(), e))?;
     let portal_client = Arc::new(
-        PoliteClient::new(Arc::new(portal_fetcher), limiter, Arc::clone(&clock), clamped.policy)
+        PoliteClient::new(Arc::new(portal_fetcher), limiter, clock, clamped.policy)
             .with_cooldowns(cooldowns)
             .with_log(net_log),
     );
     let portal_robots = Arc::new(RobotsChecker::new(Arc::clone(&portal_client)));
+    Ok(Clients {
+        client,
+        portal_client,
+        portal_robots,
+    })
+}
+
+/// Build the clients and sources from the config and run one scan.
+pub async fn scan_job(
+    cfg: &Config,
+    data_dir: &Path,
+    store: &Mutex<Store>,
+    clock: Arc<dyn Clock>,
+    sink: Sink,
+) -> Result<ScanOutcome, CmdError> {
+    let emit = |e: ScanEvent| sink(e);
+    let Clients {
+        client,
+        portal_client,
+        portal_robots,
+    } = clients(cfg, data_dir, Arc::clone(&clock), &sink)?;
     let mut sources = jf_sources::sites::built_in(cfg);
     sources.extend(portal_sources(&cfg.custom_sources, &portal_client, &portal_robots));
     let lock_path = data_dir.join(SCAN_LOCK_FILE);

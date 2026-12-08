@@ -19,6 +19,8 @@ pub struct AppState {
     pub scanning: Arc<AtomicBool>,
     /// Log files.
     pub log: Logger,
+    /// The portal URL that last passed "Test" (only it can be added).
+    pub tested_portal: Arc<Mutex<Option<String>>>,
     /// Progress of this process's running scan, for polling.
     pub progress: Arc<Mutex<Option<Arc<Progress>>>>,
 }
@@ -38,6 +40,7 @@ impl AppState {
             scanning: Arc::new(AtomicBool::new(false)),
             progress: Arc::new(Mutex::new(None)),
             log: Logger::new(data_dir),
+            tested_portal: Arc::new(Mutex::new(None)),
         })
     }
 

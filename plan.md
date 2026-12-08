@@ -89,6 +89,14 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   `scan_state.json`, `logs/scan.log`, reports, opens `latest.html` unless `--no-open`. Logs: own tiny logger,
   timestamped lines, rotate at 1 MB to `.1`. Still for 8.3: `--scheduled` handoff to a running window, the
   system notification, window geometry, Windows `AttachConsole`.
+- D50 Commands split by area (`api_settings`, `api_cv`, `api_portals`, `api_runs`; logic as plain functions over
+  the data folder, tested without a window). `save_settings` = whitelist → leaf sets → typed config → value rules,
+  saved only if all pass. CV text never leaves `jf-cv` (views carry only parsed facts); `cv_upload_path` checks
+  size before reading. `portal_add` accepts only the URL that last passed `portal_test`; testing is refused while
+  scanning (separate limiter). `rescore_start` ends with `scan://finished`. `export_view` writes
+  `reports/export_run<N>.{csv,json}`. `reset_all` clears the live web view's browsing data, swaps the DB for an
+  in-memory one during deletion, then reopens a fresh DB and logs. CSP was already strict (P0). Translations for
+  the new error codes come with the UI screens (P9); the fallback shows the code.
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -193,6 +201,8 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
 - 8.1 done (`jobfinder` 14 tests): `cli` (parse, settings get/set, run_scan, run_settings), `runner` (shared
   scan + reports), `logging` (app/scan logs), `schedule::target`, startup with schedule self-repair; D49.
   Checked by hand: `--get`, unknown key, bad subcommand, `--help`, `scan --no-open` → NO_KEYWORDS + app.log.
+- 8.2 done (`jobfinder` 32 tests): all plan commands registered (D50), ts bindings for their views; `runner::clients`
+  shared by scans and portal tests; `item_of` for result rows.
 
 ## Open tasks
 
@@ -208,9 +218,6 @@ Acceptance (open, needs P8: CLI scan + reset command): on macOS the schedule fir
 removes it. Builder and reset tests pass.
 
 ### P8 src-tauri
-- 8.2 Commands (list above), errors as `{code, detail}`; capabilities main-only; strict CSP
-  (`default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self';
-  connect-src ipc: http://ipc.localhost`); progress forwarder.
 - 8.3 Close guard (D3/D18); single instance (focus; forwarded `--scheduled` starts a scan); menus (§11.5, rebuilt
   on language change); tray (optional); notifications; `window.json`; CLI scan path. Tests: CLI parsing,
   `--get/--set` round trip, error mapping.

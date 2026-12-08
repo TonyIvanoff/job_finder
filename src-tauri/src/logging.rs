@@ -44,6 +44,11 @@ impl Logger {
         *self.dir.lock().unwrap_or_else(PoisonError::into_inner) = None;
     }
 
+    /// Write again into `<data_dir>/logs/` (after reset).
+    pub fn reopen(&self, data_dir: &Path) {
+        *self.dir.lock().unwrap_or_else(PoisonError::into_inner) = Some(data_dir.join(LOGS_DIR));
+    }
+
     /// An app log line.
     pub fn app(&self, line: &str) {
         self.write(APP_LOG, line);

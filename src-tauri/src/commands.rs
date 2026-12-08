@@ -253,26 +253,28 @@ pub struct Results {
 }
 
 /// The shown rows as list items, best score first (ties: title).
+/// A stored result as a list item.
+pub fn item_of(r: ResultWithJob) -> ResultItem {
+    ResultItem {
+        job_id: r.result.job_id,
+        title: r.job.title,
+        company: r.job.company,
+        url: r.job.url,
+        site: r.job.site,
+        details: r.job.details,
+        score: r.result.score,
+        fit: r.result.fit,
+        sal_lo: r.result.sal_lo,
+        sal_hi: r.result.sal_hi,
+        sal_net: r.result.sal_net,
+        is_new: r.result.is_new,
+        region: r.result.region,
+    }
+}
+
+/// The shown results, best score first.
 pub fn shown_items(rows: Vec<ResultWithJob>) -> Vec<ResultItem> {
-    let mut items: Vec<ResultItem> = rows
-        .into_iter()
-        .filter(|r| r.result.shown)
-        .map(|r| ResultItem {
-            job_id: r.result.job_id,
-            title: r.job.title,
-            company: r.job.company,
-            url: r.job.url,
-            site: r.job.site,
-            details: r.job.details,
-            score: r.result.score,
-            fit: r.result.fit,
-            sal_lo: r.result.sal_lo,
-            sal_hi: r.result.sal_hi,
-            sal_net: r.result.sal_net,
-            is_new: r.result.is_new,
-            region: r.result.region,
-        })
-        .collect();
+    let mut items: Vec<ResultItem> = rows.into_iter().filter(|r| r.result.shown).map(item_of).collect();
     items.sort_by(|a, b| b.score.total_cmp(&a.score).then_with(|| a.title.cmp(&b.title)));
     items
 }

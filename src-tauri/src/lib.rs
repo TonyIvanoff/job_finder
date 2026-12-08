@@ -1,7 +1,7 @@
 //! JobFinder app shell — the thin Mac slice (plan M3, D30).
 //!
 //! Startup: data folder → database → interrupted-run fix-up. Commands:
-//! `app_info`, `get_scan_state`, `scan_start`, `get_results`, `open_target`. Events:
+//! see `generate_handler!` below (plan 8.2 list). Events:
 //! `scan://progress`, `scan://finished`, `ui://close-blocked`.
 //!
 //! Close guard (D3, D18): while this process scans, closing the window and
@@ -9,6 +9,10 @@
 //! `ui://close-blocked`; the scan finishes and saves. When idle, closing
 //! quits. Menus, tray, CLI and the scheduled path come in P8.
 
+pub mod api_cv;
+pub mod api_portals;
+pub mod api_runs;
+pub mod api_settings;
 pub mod cli;
 pub mod commands;
 pub mod logging;
@@ -111,6 +115,27 @@ fn run_gui() {
             commands::scan_start,
             commands::get_results,
             commands::open_target,
+            api_settings::get_settings,
+            api_settings::save_settings,
+            api_settings::parse_queries,
+            api_settings::set_ui_lang,
+            api_cv::cv_get,
+            api_cv::cv_upload_path,
+            api_cv::cv_upload_bytes,
+            api_cv::cv_apply,
+            api_cv::cv_restore,
+            api_portals::portals_list,
+            api_portals::portal_test,
+            api_portals::portal_add,
+            api_portals::portal_toggle,
+            api_portals::portal_delete,
+            api_runs::get_summary,
+            api_runs::get_history,
+            api_runs::rescore_start,
+            api_runs::schedule_get,
+            api_runs::schedule_set,
+            api_runs::export_view,
+            api_runs::reset_all,
         ])
         .build(tauri::generate_context!());
     let app = match app {

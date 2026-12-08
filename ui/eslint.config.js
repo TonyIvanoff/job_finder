@@ -10,7 +10,7 @@ export default tseslint.config(
   ...svelte.configs['flat/recommended'],
   {
     // Parse `<script lang="ts">` blocks in .svelte files with TypeScript.
-    files: ['**/*.svelte'],
+    files: ['**/*.svelte', '**/*.svelte.ts'],
     languageOptions: {
       parserOptions: {
         parser: tseslint.parser,

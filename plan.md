@@ -106,6 +106,12 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   Tray built in code (Scan now, Show window, Quit); menus per §11.5 rebuilt on language change; UI-handled items
   arrive as `ui://menu-action`, failures as `ui://error`, language as `ui://lang`. `window.json` saved on close /
   quit, restored only if on a monitor, never below the window minimum.
+- D52 UI foundation: `api.ts` (typed command + event wrappers over a swappable `Backend`; Tauri loaded lazily),
+  one rune store `app` (`store.svelte.ts`: data, scan state, polling 1.5 s / 10 s, tab, language, menu actions;
+  NO_KEYWORDS → Profile tab), toasts (`toast-store.svelte.ts`; not `toasts.svelte.ts`, which clashes with
+  `Toasts.svelte` on case-insensitive macOS), `Tabs.svelte` (WAI-ARIA tabs, roving tabindex), theme variables
+  with a contrast test (all text pairs ≥ 4.5:1, light and dark). Language buttons EN/LT/RU replace the select.
+  Vitest uses Svelte's browser build and processes `app.css` for the theme test.
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -214,6 +220,8 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   shared by scans and portal tests; `item_of` for result rows.
 - 8.3 done (`jobfinder` 37 tests): `actions`, `menu` (+ en/lt/ru), `window_state`, `start_scan` with notification,
   scheduled handoff/headless, tray; D51. Live-checked as listed under Acceptance.
+- 9.1 done (UI 43 tests): api, store, toasts, Tabs, theme + contrast test, i18n `translate`/`errorMessage`,
+  `tabs.*` + `app.close` (+ en/lt/ru); App.svelte on the store with six tabs (Results filled; others in 9.2–9.3).
 
 ## Open tasks
 
@@ -234,8 +242,6 @@ Acceptance (macOS; checked: second launch focuses, ⌘Q quits + saves window.jso
 run with GUI open shows progress.
 
 ### P9 ui (§11) — add en/lt/ru strings with each component
-- 9.1 `api.ts` (typed invoke + events), rune stores, theme (light/dark, WCAG AA), `t(key, params)` with en
-  fallback + error-code map, toasts, keyboard shortcuts, roving-focus tabs.
 - 9.2 Header (last scan, EN/LT/RU, Scan button), 6 stats cards + SVG chart (20 bars, table alternative),
   progress panel (events + polling), close-blocked banner, "scan in another process" state.
 - 9.3 Results (filter, New/History, empty-profile state), job card (§11.4 fields; never `{@html}`), full history,

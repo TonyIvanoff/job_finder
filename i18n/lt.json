@@ -1,7 +1,8 @@
 {
   "app": {
     "subtitle": "darbo paieška: Lietuva + nuotolinis darbas Europoje",
-    "language": "Kalba"
+    "language": "Kalba",
+    "close": "Uždaryti"
   },
   "errors": {
     "NO_KEYWORDS": "Dar nėra paieškos užklausų. Įkelkite CV arba nurodykite užklausas nustatymuose.",
@@ -125,5 +126,14 @@
     "status_robots": "uždrausta robots.txt",
     "status_error": "klaida",
     "errors": "Klaidos"
+  },
+  "tabs": {
+    "label": "Skyriai",
+    "results": "Rezultatai",
+    "history": "Visa istorija",
+    "scans": "Paieškos",
+    "sources": "Šaltiniai",
+    "profile": "Profilis / CV",
+    "settings": "Nustatymai"
   }
 }

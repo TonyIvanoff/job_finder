@@ -1,7 +1,8 @@
 {
   "app": {
     "subtitle": "job search: Lithuania + remote in Europe",
-    "language": "Language"
+    "language": "Language",
+    "close": "Close"
   },
   "errors": {
     "NO_KEYWORDS": "No search queries yet. Upload a CV or set queries in Settings.",
@@ -125,5 +126,14 @@
     "status_robots": "blocked by robots.txt",
     "status_error": "error",
     "errors": "Errors"
+  },
+  "tabs": {
+    "label": "Sections",
+    "results": "Results",
+    "history": "Full history",
+    "scans": "Scans",
+    "sources": "Sources",
+    "profile": "Profile / CV",
+    "settings": "Settings"
   }
 }

@@ -47,11 +47,31 @@ export function format(template: string, params: Record<string, string>): string
   return template.replace(/\{(\w+)\}/g, (match, name: string) => params[name] ?? match);
 }
 
-/** Translate `key`: active language → English fallback → the key itself. */
-export function t(key: string, params: Record<string, string> = {}): string {
-  const value = lookup(TABLES[currentLang], key) ?? lookup(TABLES.en, key);
+/** Translate `key` in `lang`: that language → English fallback → the key. */
+export function translate(lang: Lang, key: string, params: Record<string, string> = {}): string {
+  const value = lookup(TABLES[lang], key) ?? lookup(TABLES.en, key);
   if (value === undefined) {
     return key;
   }
   return Object.keys(params).length > 0 ? format(value, params) : value;
+}
+
+/** Translate `key` in the active language. */
+export function t(key: string, params: Record<string, string> = {}): string {
+  return translate(currentLang, key, params);
+}
+
+/** Whether `key` exists in English (the reference table). */
+export function hasKey(key: string): boolean {
+  return lookup(TABLES.en, key) !== undefined;
+}
+
+/** A user-facing message for an error code (`errors.<code>`, else the generic one). */
+export function errorMessage(lang: Lang, code: string): string {
+  return hasKey(`errors.${code}`) ? translate(lang, `errors.${code}`) : translate(lang, 'errors.unknown', { code });
+}
+
+/** Whether `s` is one of the interface languages. */
+export function isLang(s: unknown): s is Lang {
+  return typeof s === 'string' && (LANGUAGES as readonly string[]).includes(s);
 }

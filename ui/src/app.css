@@ -1,20 +1,42 @@
-/* Phase 0 placeholder styles. The full theme (custom properties, light/dark
-   via prefers-color-scheme, WCAG AA contrast) arrives in Phase 9.1. */
+/* Theme (plan 9.1): light and dark follow the OS. Text colours meet WCAG AA
+   (≥ 4.5:1) on their backgrounds; checked in theme.test.ts. */
 
 :root {
   color-scheme: light dark;
   --jf-bg: #ffffff;
-  --jf-fg: #1a1a1a;
-  --jf-muted: #6b6b6b;
-  --jf-accent: #2563eb;
+  --jf-surface: #f6f7f9;
+  --jf-fg: #1a1d23;
+  --jf-muted: #5b6270;
+  --jf-border: #d9dde3;
+  --jf-accent: #1f5fd1;
+  --jf-accent-fg: #ffffff;
+  --jf-good: #1d6b3a;
+  --jf-good-bg: #e3f4e8;
+  --jf-danger: #b42318;
+  --jf-danger-bg: #fdecea;
+  --jf-warn-bg: #fff4d6;
+  --jf-focus: #1f5fd1;
+  --jf-bar: #9db8ea;
+  --jf-bar-strong: #1f5fd1;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --jf-bg: #16181d;
-    --jf-fg: #e8e8e8;
-    --jf-muted: #9a9a9a;
-    --jf-accent: #6d9eff;
+    --jf-bg: #15181e;
+    --jf-surface: #1e222a;
+    --jf-fg: #e6e8ec;
+    --jf-muted: #a3abb8;
+    --jf-border: #343a46;
+    --jf-accent: #7aa7ff;
+    --jf-accent-fg: #0d1117;
+    --jf-good: #7fd69b;
+    --jf-good-bg: #1f3a29;
+    --jf-danger: #ff8a80;
+    --jf-danger-bg: #4a2323;
+    --jf-warn-bg: #43391a;
+    --jf-focus: #7aa7ff;
+    --jf-bar: #3d5a8f;
+    --jf-bar-strong: #7aa7ff;
   }
 }
 
@@ -38,38 +60,98 @@ body {
     Arial,
     sans-serif;
   font-size: 15px;
-  line-height: 1.5;
+  line-height: 1.45;
 }
 
-main {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 3rem 1.5rem;
+a {
+  color: var(--jf-accent);
 }
 
-h1 {
-  margin: 0 0 0.25rem;
-  font-size: 1.75rem;
+:focus-visible {
+  outline: 2px solid var(--jf-focus);
+  outline-offset: 2px;
 }
 
-.subtitle {
-  margin: 0 0 1.5rem;
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button.primary {
+  background: var(--jf-accent);
+  color: var(--jf-accent-fg);
+  border: 0;
+  border-radius: 6px;
+  padding: 0.55rem 1.1rem;
+  font-weight: 600;
+}
+
+button.primary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+button.secondary {
+  background: var(--jf-surface);
+  border: 1px solid var(--jf-border);
+  border-radius: 6px;
+  padding: 0.45rem 0.9rem;
+}
+
+button.danger {
+  background: #b42318;
+  color: #ffffff;
+  border: 0;
+  border-radius: 6px;
+  padding: 0.55rem 1.1rem;
+}
+
+input[type='text'],
+input[type='number'],
+input[type='time'],
+input[type='url'],
+select,
+textarea {
+  background: var(--jf-bg);
+  border: 1px solid var(--jf-border);
+  border-radius: 6px;
+  padding: 0.4rem 0.55rem;
+}
+
+.muted {
   color: var(--jf-muted);
 }
 
-.meta {
-  font-size: 0.85rem;
-  color: var(--jf-muted);
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
-.placeholder {
-  margin-top: 2rem;
-  padding: 1rem;
-  border: 1px dashed var(--jf-muted);
-  border-radius: 8px;
-  color: var(--jf-muted);
+table {
+  border-collapse: collapse;
+  width: 100%;
 }
 
-.error {
-  color: #b91c1c;
+th,
+td {
+  text-align: left;
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid var(--jf-border);
+}
+
+td.num,
+th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }

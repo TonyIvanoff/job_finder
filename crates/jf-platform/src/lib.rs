@@ -52,6 +52,12 @@ pub mod constants {
 
     /// Folder holding the uploaded CV (`cv/cv.<ext>`, spec §7.1).
     pub const CV_DIR: &str = "cv";
+
+    /// Folder of the CSV/HTML reports (spec §10).
+    pub const REPORTS_DIR: &str = "reports";
+
+    /// The newest HTML report inside [`REPORTS_DIR`].
+    pub const LATEST_REPORT: &str = "latest.html";
 }
 
 pub mod data_dir;

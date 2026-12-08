@@ -94,7 +94,8 @@ pub enum ScanEvent {
 }
 
 /// Run stats (spec §5 "Run stats").
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, serde::Deserialize)]
+#[serde(default)]
 pub struct RunStats {
     /// Jobs collected from all sources.
     pub raw: usize,

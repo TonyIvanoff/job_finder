@@ -21,4 +21,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); the project 
   (or by a link pattern), RSS/Atom feeds are read, and each site's robots.txt is respected.
 - Scans open full job descriptions for the most promising jobs (up to 40 per scan; the rest next time).
   Lithuanian queries are searched in English on EU boards and LinkedIn.
+- Each scan writes a report to the `reports` folder: a CSV of all collected jobs (opens in Excel) and an HTML
+  page with the funnel, filters, ranking weights, new and earlier jobs, sources and errors (`latest.html`).
 - Scan progress shows the elapsed time, and a scan started elsewhere (background run) shows its phase and log.

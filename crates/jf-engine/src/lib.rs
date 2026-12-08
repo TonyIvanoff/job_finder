@@ -7,5 +7,6 @@
 pub mod i18n;
 pub mod lock;
 pub mod progress;
+pub mod report;
 pub mod rescore;
 pub mod scan;

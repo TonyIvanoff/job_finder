@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta name="referrer" content="no-referrer">
+<title>{{ title }}</title>
+<style>
+body { font: 14px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif; margin: 2rem auto; max-width: 70rem; padding: 0 1rem; color: #1d2433; }
+h1 { margin-bottom: 0; } .muted { color: #667085; }
+table { border-collapse: collapse; width: 100%; margin: .5rem 0 1.5rem; }
+th, td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid #e4e7ec; vertical-align: top; }
+th { font-weight: 600; background: #f8f9fb; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.bar { display: inline-block; height: .5rem; background: #3b6fd6; border-radius: 2px; vertical-align: middle; margin-left: .3rem; }
+.tag { display: inline-block; padding: 0 .35rem; margin: 1px; border-radius: 3px; font-size: 12px; }
+.m { background: #e3f4e8; } .x { background: #f1f2f4; } .f { background: #fde8e8; }
+summary { cursor: pointer; font-weight: 600; font-size: 1.15rem; margin: 1rem 0 .5rem; }
+@media (prefers-color-scheme: dark) {
+  body { background: #15181e; color: #e6e8ec; } th { background: #1e222a; } th, td { border-color: #2c313b; }
+  .m { background: #1f3a29; } .x { background: #2a2f38; } .f { background: #4a2323; } .muted { color: #98a2b3; }
+}
+</style>
+</head>
+<body>
+<h1>{{ title }}</h1>
+<p class="muted">{{ subtitle }}</p>
+
+<h2>{{ self.l("funnel") }}</h2>
+<table>
+{% for (label, n) in funnel %}<tr><td>{{ label }}</td><td class="num">{{ n }}</td></tr>
+{% endfor %}<tr><th>{{ shown }}</th><th class="num">{{ new_rows.len() + history_rows.len() }}</th></tr>
+</table>
+
+<h2>{{ self.l("filters") }}</h2>
+<table>
+{% for (label, value) in filters %}<tr><td>{{ label }}</td><td>{{ value }}</td></tr>
+{% endfor %}</table>
+
+<h2>{{ self.l("ahp") }}</h2>
+<table>
+<tr><th>{{ self.l("criterion") }}</th><th class="num">{{ self.l("weight") }}</th></tr>
+{% for (name, w) in ahp %}<tr><td>{{ name }}</td><td class="num">{{ w }}</td></tr>
+{% endfor %}</table>
+<p class="muted">{{ cr }}<br>{{ fit_formula }}</p>
+
+{% macro jobs(rows) %}
+<table>
+<tr><th class="num">{{ self.l("col_score") }}</th><th>{{ self.l("col_job") }}</th><th>{{ self.l("col_salary") }}</th><th>{{ self.l("col_fit") }}</th><th>{{ self.l("col_tags") }}</th></tr>
+{% for j in rows %}<tr>
+<td class="num">{{ j.score }}<span class="bar" style="width: {{ j.score }}px"></span></td>
+<td>{% if j.url.is_empty() %}{{ j.title }}{% else %}<a href="{{ j.url }}" rel="noopener noreferrer">{{ j.title }}</a>{% endif %}<br><span class="muted">{{ j.company }} · {{ j.site }}</span></td>
+<td>{{ j.salary }}</td>
+<td>{{ j.fit }}<br><span class="muted">{{ j.parts }}</span></td>
+<td>{% for x in j.tags.matched %}<span class="tag m">{{ x }}</span>{% endfor %}{% for x in j.tags.missing %}<span class="tag x">{{ x }}</span>{% endfor %}{% for x in j.tags.flags %}<span class="tag f">{{ x }}</span>{% endfor %}</td>
+</tr>
+{% endfor %}</table>
+{% endmacro %}
+
+<h2>{{ self.l("new_jobs") }}</h2>
+{% if new_rows.is_empty() %}<p class="muted">{{ self.l("no_new") }}</p>{% else %}{% call jobs(new_rows) %}{% endif %}
+
+<details>
+<summary>{{ self.l("history_jobs") }}</summary>
+{% call jobs(history_rows) %}
+</details>
+
+<h2>{{ self.l("sources") }}</h2>
+<table>
+<tr><th>{{ self.l("col_source") }}</th><th class="num">{{ self.l("col_found") }}</th><th class="num">{{ self.l("col_requests") }}</th><th>{{ self.l("col_status") }}</th><th class="num">{{ self.l("col_queued") }}</th></tr>
+{% for s in sources %}<tr><td>{{ s.source }}</td><td class="num">{{ s.found }}</td><td class="num">{{ s.requests }}</td><td>{{ s.status }}</td><td class="num">{{ s.queued }}</td></tr>
+{% endfor %}</table>
+
+{% if !errors.is_empty() %}
+<h2>{{ self.l("errors") }}</h2>
+<ul>
+{% for e in errors %}<li>{{ e }}</li>
+{% endfor %}</ul>
+{% endif %}
+</body>
+</html>

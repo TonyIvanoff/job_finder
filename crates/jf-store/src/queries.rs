@@ -55,7 +55,7 @@ pub struct StoredResult {
 }
 
 /// The listing fields of a stored job shown next to a result.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct JobListing {
     /// Title.
     pub title: String,

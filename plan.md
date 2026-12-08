@@ -63,6 +63,11 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
 - D44 Re-score uses the last completed *scan*: if the last done run is a re-score, follow `stats.rescore_of`
   back, so jobs cut by one re-score's stop words return when they are relaxed. It copies that scan's per-source
   status, keeps "new" for jobs new in that scan, and takes the scan lock (refused while scanning).
+- D45 Reports: one pair per day (`jobs_<YYYY-MM-DD>`; a later scan that day replaces it) + `latest.html`, written
+  via `.tmp` + rename (reset covers `reports/`). CSV score/fit as 0–100, lists joined with "; ", cells starting
+  with = + - @ get a leading ' (formula injection). HTML is standalone with its own CSP meta (no scripts), only
+  http(s) links, in the UI language. The app writes reports after each scan (failure = log line only); the CLI
+  must do the same (P8). Sending the notification is P9; 6.5 gives only its text.
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -151,6 +156,9 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   (+ en/lt/ru) and another process's phase/log. Errors/stats were already in place.
 - 6.4 done: `jf-engine::rescore` (D44; NO_SCAN_YET + en/lt/ru), `stats.rescore_of`; SourceStatus deserialises.
   Command `rescore_start` comes with P8.
+- 6.5 done: `jf-engine::report` (csv_report, html_report via askama `templates/report.html`, write_reports /
+  write_run_reports, notification_text; D45); i18n `report.*` + `notifications.scan_done`; constants
+  `REPORTS_DIR`, `LATEST_REPORT`; app writes reports after a scan.
 
 ## Open tasks
 
@@ -162,8 +170,6 @@ pieces instead of rebuilding them.
 Acceptance (open: one manual live smoke run by the user): every fixture parses (snapshots); §15 portal tests pass.
 
 ### P6 jf-engine (§5, §10)
-- 6.5 Reports: CSV (BOM, §10 columns) and askama HTML (funnel, filters, AHP + CR, New, History, sources, ≤15
-  errors) → `reports/jobs_<date>.{csv,html}` + `latest.html`. Notification text per language.
 - 6.6 Offline end-to-end test: fake fetcher + fake clock → run row, results, stats, reports (snapshot).
 Acceptance: deterministic offline scan; order and counters match §5.
 

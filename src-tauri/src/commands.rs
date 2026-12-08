@@ -7,6 +7,7 @@ use jf_core::config::Config;
 use jf_core::overrides::Overrides;
 use jf_engine::lock::ScanLock;
 use jf_engine::progress::{Progress, ProgressState, read_scan_state};
+use jf_engine::report::write_run_reports;
 use jf_engine::scan::{ScanEnv, ScanEvent, ScanOutcome, run_scan};
 use jf_net::clamp::{RateSettings, clamp_rate};
 use jf_net::clock::{Clock, SystemClock};
@@ -167,6 +168,12 @@ pub fn scan_start(app: AppHandle, state: State<'_, AppState>) -> Result<(), CmdE
     tauri::async_runtime::spawn(async move {
         let _guard = guard;
         let result = scan(&app, &cfg, &data_dir, &store, clock, &progress).await;
+        if let Ok(out) = &result {
+            // Best effort: the scan is saved either way.
+            if let Err(e) = write_run_reports(&data_dir, &store, out.run_id, &cfg) {
+                let _ = app.emit(EV_PROGRESS, ScanEvent::Log(format!("⚠ report: {}", e.code())));
+            }
+        }
         progress.finish();
         *slot.lock().unwrap_or_else(PoisonError::into_inner) = None;
         let finished = match result {

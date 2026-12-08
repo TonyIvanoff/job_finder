@@ -1,0 +1,113 @@
+# Release (plan 11.2, D57). Runs on a pushed tag `v*` (or by hand: `gh workflow run release.yml -f tag=vX.Y.Z`).
+# Builds installers, checks version + size (≤20 MB), uploads them with SHA256SUMS.txt to a DRAFT release.
+# Publishing the draft is a manual step. Builds are unsigned (D8): the signing env vars below stay unset.
+# macOS only until Phase 12 (D28); Windows/Linux rows are added in 12.1.
+
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to build, e.g. v0.1.0
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+  TAG: ${{ inputs.tag || github.ref_name }}
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: Version check
+        run: scripts/release-check.sh version "$TAG"
+      - name: Create draft release (if missing)
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 ||
+            gh release create "$TAG" --draft --verify-tag --title "JobFinder ${TAG#v}" \
+              --notes "See CHANGELOG.md. Unsigned build: see README, Installing."
+
+  build:
+    needs: draft
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            target: aarch64-apple-darwin
+            bundles: app,dmg
+          - os: macos-15
+            target: x86_64-apple-darwin
+            bundles: app,dmg
+    runs-on: ${{ matrix.os }}
+    # Signing hooks, off for v1 (D8): later map these secrets into `env:` here to sign + notarize —
+    # APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY, APPLE_ID, APPLE_PASSWORD, APPLE_TEAM_ID.
+    # Until then tauri.conf.json's ad-hoc identity "-" applies (D56).
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+
+      - name: npm ci
+        working-directory: ui
+        run: npm ci
+
+      - name: Tests
+        run: cargo test --workspace
+
+      - name: Build
+        run: ui/node_modules/.bin/tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+
+      - name: Collect installers
+        run: |
+          mkdir -p out
+          b="target/${{ matrix.target }}/release/bundle"
+          cp "$b"/dmg/*.dmg out/
+          # A zipped .app as well (spec §1: .dmg/.zip); ditto keeps the ad-hoc signature intact.
+          arch="${{ matrix.target }}"; arch="${arch%%-*}"
+          ditto -c -k --keepParent "$b/macos/JobFinder.app" "out/JobFinder_${TAG#v}_${arch}.app.zip"
+
+      - name: Size check (≤20 MB)
+        run: scripts/release-check.sh size out/*
+
+      - name: Upload to draft
+        run: gh release upload "$TAG" out/* --clobber
+
+  checksums:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: SHA256SUMS.txt
+        run: |
+          mkdir dl
+          gh release download "$TAG" --dir dl --skip-existing --pattern '*'
+          rm -f dl/SHA256SUMS.txt
+          scripts/release-check.sh sums dl
+          gh release upload "$TAG" dl/SHA256SUMS.txt --clobber

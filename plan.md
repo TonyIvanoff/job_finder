@@ -132,6 +132,11 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   (`signingIdentity "-"`, needed for arm64 launch; real signing/notarization later, D8). Build is arm64 only for
   now (universal/x86 in 11.2 CI). `@tauri-apps/plugin-dialog` pinned `~2.7` to match the Rust crate (held at
   2.7 by Rust 1.85); the CLI refuses mismatched minors.
+- D57 Release: `.github/workflows/release.yml` on tag `v*` (or manual with `tag`): version check → draft release
+  (gh CLI, no third-party release action) → per target build (macOS arm64 + x86_64 on macos-15; Win/Linux rows
+  in 12.1) → `.dmg` + ditto `.app.zip` → size ≤20 MB → upload; then `SHA256SUMS.txt`. Checks live in
+  `scripts/release-check.sh` (version: Cargo = ui = tag, CHANGELOG has `[X.Y.Z]`; size; sums), runnable locally.
+  Signing secrets documented, unset (D8). README: Installing (unsigned launch) + Releasing.
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -257,6 +262,9 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
 - 11.1 done (macOS): JobFinder.app 14.7 MiB, dmg 6.8 MiB (arm64); `codesign --verify` ok; Info.plist id/version/
   min OS checked; release app launched with real data (CLI `--get` works from the bundle). Fixes from that look:
   salary showed "€" twice; location repeated (`placeText`). Windows/Linux bundles moved to 12.1 (D28); D56.
+- 11.2 done: release workflow + `scripts/release-check.sh` (checked locally: version/tag mismatch and >20 MB
+  fail, sums, ditto zip keeps the signature); README Installing/Releasing; D57. Not run on GitHub yet (first
+  tag at release). P11 done (macOS).
 
 ## Open tasks
 
@@ -283,10 +291,6 @@ three languages. Covered by App.test.ts on the mock; real-data look still pendin
 ### P10 i18n + a11y (§11.6, §11.7)
 - 10.1 Review LT/RU wording in context (user).
 - 10.2 open: VoiceOver check by the user (code part done, see Status).
-
-### P11 Packaging
-- 11.2 Release workflow on tag `v*` (draft release, checksums); signing hooks off (D8); unsigned-launch notes in
-  README; installer ≤20 MB.
 
 ### P12 Cross-OS testing and release (D28)
 - 12.1 On Windows and Linux (user's machines): bundles Windows `nsis`/`msi` (WebView2 bootstrapper, AUMID),

@@ -11,6 +11,24 @@ and remote-EU job boards, matches every job against your uploaded CV, and ranks 
 - **Three interface languages:** English (default), Lithuanian, Russian.
 - **Built with:** Tauri 2 (Rust backend, system webview) + Svelte 5 / TypeScript frontend + SQLite.
 
+## Installing
+
+Download from the GitHub release page; check the file against `SHA256SUMS.txt` (`shasum -a 256 <file>`).
+Builds are not signed yet, so the system warns on first start:
+
+- **macOS** (11+; `aarch64` = Apple Silicon, `x86_64` = Intel): open the `.dmg`, drag JobFinder to
+  Applications, start it once. When macOS blocks it, open System Settings → Privacy & Security and press
+  **Open Anyway** (older macOS: right-click the app → Open). Terminal alternative:
+  `xattr -dr com.apple.quarantine /Applications/JobFinder.app`.
+- **Windows / Linux:** coming later.
+
+## Releasing
+
+Set the version in `Cargo.toml` and `ui/package.json`, rename `## [Unreleased]` in `CHANGELOG.md` to the
+version, commit, then `git tag vX.Y.Z && git push origin vX.Y.Z`. `.github/workflows/release.yml` builds,
+checks (`scripts/release-check.sh`: version, ≤20 MB) and uploads installers + `SHA256SUMS.txt` to a draft
+release; publish the draft by hand.
+
 ## Documentation
 
 | File | Purpose |
@@ -39,4 +57,5 @@ See the Commands section of [`CLAUDE.md`](CLAUDE.md) for the full list.
 
 ## Status
 
-Pre-alpha, macOS first. Core logic and storage are done; networking is in progress. See [`plan.md`](plan.md).
+Pre-alpha, macOS first. The macOS app works end to end (scan, CV match, ranking, schedule); Windows and Linux
+follow in Phase 12. See [`plan.md`](plan.md).

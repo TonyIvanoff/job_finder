@@ -1,14 +1,17 @@
-//! JobFinder app shell — the thin Mac slice (plan M3, D30).
+//! JobFinder app (plan P8).
 //!
-//! Startup: data folder → database → interrupted-run fix-up. Commands:
-//! see `generate_handler!` below (plan 8.2 list). Events:
-//! `scan://progress`, `scan://finished`, `ui://close-blocked`.
+//! Launch modes: no arguments → the window; `scan --scheduled` → the daily
+//! run: handed to a running window via single-instance (D12), else a
+//! headless scan in this process with the window hidden, then exit; other
+//! CLI arguments → `cli`. Startup: data folder → database → interrupted-run
+//! fix-up → schedule self-repair → menus, tray, window geometry.
 //!
-//! Close guard (D3, D18): while this process scans, closing the window and
-//! quitting (⌘Q, menu) are refused and the UI is told via
+//! Close guard (D3, D18): while scanning, closing the window and every quit
+//! path (menu, tray, ⌘Q, last window) are refused and the UI is told via
 //! `ui://close-blocked`; the scan finishes and saves. When idle, closing
-//! quits. Menus, tray, CLI and the scheduled path come in P8.
+//! quits.
 
+pub mod actions;
 pub mod api_cv;
 pub mod api_portals;
 pub mod api_runs;
@@ -16,20 +19,16 @@ pub mod api_settings;
 pub mod cli;
 pub mod commands;
 pub mod logging;
+pub mod menu;
 pub mod runner;
 pub mod schedule;
 pub mod state;
+pub mod window_state;
 
+use actions::{EV_CLOSE_BLOCKED, is_scheduled, scanning};
 use state::AppState;
+use std::sync::atomic::Ordering;
 use tauri::{Emitter, Manager, RunEvent, WindowEvent};
-
-/// Event: a close or quit was refused because a scan is running.
-pub const EV_CLOSE_BLOCKED: &str = "ui://close-blocked";
-
-/// Whether this app is scanning (false before the state exists).
-fn scanning(app: &tauri::AppHandle) -> bool {
-    app.try_state::<AppState>().is_some_and(|s| s.is_scanning())
-}
 
 /// Entry point: the command line decides between the window and a CLI mode
 /// (spec §12).
@@ -46,8 +45,10 @@ pub fn run() {
             std::process::exit(code);
         }
     };
-    if mode == cli::Mode::Gui {
-        return run_gui();
+    match mode {
+        cli::Mode::Gui => return run_gui(false),
+        cli::Mode::Scan { scheduled: true, .. } => return run_gui(true),
+        _ => {}
     }
     let dir = match jf_platform::data_dir::resolve() {
         Ok(d) => d,
@@ -81,31 +82,89 @@ fn startup() -> anyhow::Result<AppState> {
     Ok(state)
 }
 
-/// Build and run the window.
-#[cfg_attr(mobile, tauri::mobile_entry_point)]
-fn run_gui() {
+/// Show the full window once: menus, tray, saved geometry (also when a
+/// window launch is handed to a running scheduled scan).
+fn ensure_ui(app: &tauri::AppHandle) {
+    let Some(state) = app.try_state::<AppState>() else {
+        return;
+    };
+    if state.ui_ready.swap(true, Ordering::SeqCst) {
+        actions::show_window(app);
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    let _ = app.set_activation_policy(tauri::ActivationPolicy::Regular);
+    let lang = actions::ui_lang(&state.data_dir);
+    if let Err(e) = actions::install_menus(app, lang).and_then(|()| actions::install_tray(app, lang)) {
+        state.log.app(&format!("menu/tray error: {e}"));
+    }
+    actions::restore_and_show(app, &state.data_dir);
+}
+
+/// The scheduled run without a window: scan, notify, exit (unless the user
+/// opened the window meanwhile).
+fn scheduled_scan(app: &tauri::AppHandle) {
+    #[cfg(target_os = "macos")]
+    let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+    let handle = app.clone();
+    let done = Box::new(move |code: i32| {
+        let ui = handle
+            .try_state::<AppState>()
+            .is_some_and(|s| s.ui_ready.load(Ordering::SeqCst));
+        if !ui {
+            handle.exit(code);
+        }
+    });
+    if let Err(e) = commands::start_scan(app, Some(done)) {
+        if let Some(state) = app.try_state::<AppState>() {
+            state.log.app(&format!("scheduled scan not started: {}", e.code));
+        }
+        app.exit(1);
+    }
+}
+
+/// Build and run the app; `scheduled` = the daily run.
+fn run_gui(scheduled: bool) {
     let app = tauri::Builder::default()
-        // Second launch: focus (and unminimise) the existing window instead
-        // of starting a copy. The forwarded args carry `--scheduled` in P8
-        // (plan D12).
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            if let Some(window) = app.get_webview_window("main") {
-                let _ = window.unminimize();
-                let _ = window.set_focus();
+        // Second launch: a scheduled run starts a scan here (D12); anything
+        // else shows and focuses this window.
+        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+            if is_scheduled(&args) {
+                if !scanning(app) {
+                    if let Err(e) = commands::start_scan(app, None) {
+                        let _ = app.emit(actions::EV_ERROR, e);
+                    }
+                }
+                if app
+                    .try_state::<AppState>()
+                    .is_some_and(|s| s.ui_ready.load(Ordering::SeqCst))
+                {
+                    actions::show_window(app);
+                }
+            } else {
+                ensure_ui(app);
             }
         }))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
-        .setup(|app| {
+        .setup(move |app| {
             app.manage(startup()?);
+            if scheduled {
+                scheduled_scan(app.handle());
+            } else {
+                ensure_ui(app.handle());
+            }
             Ok(())
         })
+        .on_menu_event(|app, e| actions::on_menu(app, e.id().as_ref()))
         .on_window_event(|window, event| {
             if let WindowEvent::CloseRequested { api, .. } = event {
                 if scanning(window.app_handle()) {
                     api.prevent_close();
                     let _ = window.emit(EV_CLOSE_BLOCKED, ());
+                } else {
+                    actions::save_geometry(window.app_handle());
                 }
             }
         })
@@ -146,8 +205,10 @@ fn run_gui() {
         }
     };
     app.run(|app, event| {
-        if let RunEvent::ExitRequested { api, .. } = event {
-            if scanning(app) {
+        // `code` is set for our own `exit` calls (idle quit, end of the
+        // scheduled run); other exit requests wait for a running scan.
+        if let RunEvent::ExitRequested { api, code, .. } = event {
+            if code.is_none() && scanning(app) {
                 api.prevent_exit();
                 let _ = app.emit(EV_CLOSE_BLOCKED, ());
             }

@@ -17,7 +17,33 @@
   "notifications": {
     "scan_done": "Tinkamų skelbimų: {shown}, naujų: {new}"
   },
-  "menu": {},
+  "menu": {
+    "app": "JobFinder",
+    "about": "Apie JobFinder",
+    "settings": "Nustatymai…",
+    "hide": "Slėpti JobFinder",
+    "quit": "Išeiti iš JobFinder",
+    "edit": "Taisa",
+    "scan": "Paieška",
+    "scan_now": "Ieškoti dabar",
+    "add_portal": "Pridėti darbo portalą…",
+    "daily_scan": "Kasdienė paieška…",
+    "view": "Rodinys",
+    "results": "Rezultatai",
+    "history": "Visa istorija",
+    "scans": "Paieškos",
+    "sources": "Šaltiniai",
+    "settings_tab": "Nustatymai",
+    "profile": "Profilis / CV",
+    "refresh": "Atnaujinti duomenis",
+    "reload": "Perkrauti langą",
+    "language": "Kalba",
+    "files": "Failai",
+    "open_data_folder": "Atidaryti duomenų aplanką",
+    "open_report": "Atidaryti HTML ataskaitą",
+    "open_config": "Atidaryti config.json",
+    "show": "Rodyti langą"
+  },
   "reset": {
     "confirm_word": "TRINTI"
   },

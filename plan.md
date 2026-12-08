@@ -97,6 +97,15 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   `reports/export_run<N>.{csv,json}`. `reset_all` clears the live web view's browsing data, swaps the DB for an
   in-memory one during deletion, then reopens a fresh DB and logs. CSP was already strict (P0). Translations for
   the new error codes come with the UI screens (P9); the fallback shows the code.
+- D51 Launch: the main window starts hidden (`visible: false`) and is shown after geometry restore. `scan
+  --scheduled` runs through the Tauri builder so single-instance can hand it to an open window (which starts the
+  scan and shows progress); otherwise it scans hidden (macOS: Accessory policy, no Dock icon) and exits — unless
+  the user opens the window meanwhile. Exit code of the hidden run is always 0 (Tauri drops it; launchd ignores
+  it). Notifications via the notification plugin in both cases (D19's notify-rust not needed). Quit paths: our
+  own Quit item (⌘Q) and tray Quit → `request_quit`; `ExitRequested` without a code waits for a running scan.
+  Tray built in code (Scan now, Show window, Quit); menus per §11.5 rebuilt on language change; UI-handled items
+  arrive as `ui://menu-action`, failures as `ui://error`, language as `ui://lang`. `window.json` saved on close /
+  quit, restored only if on a monitor, never below the window minimum.
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -203,6 +212,8 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   Checked by hand: `--get`, unknown key, bad subcommand, `--help`, `scan --no-open` → NO_KEYWORDS + app.log.
 - 8.2 done (`jobfinder` 32 tests): all plan commands registered (D50), ts bindings for their views; `runner::clients`
   shared by scans and portal tests; `item_of` for result rows.
+- 8.3 done (`jobfinder` 37 tests): `actions`, `menu` (+ en/lt/ru), `window_state`, `start_scan` with notification,
+  scheduled handoff/headless, tray; D51. Live-checked as listed under Acceptance.
 
 ## Open tasks
 
@@ -218,10 +229,8 @@ Acceptance (open, needs P8: CLI scan + reset command): on macOS the schedule fir
 removes it. Builder and reset tests pass.
 
 ### P8 src-tauri
-- 8.3 Close guard (D3/D18); single instance (focus; forwarded `--scheduled` starts a scan); menus (§11.5, rebuilt
-  on language change); tray (optional); notifications; `window.json`; CLI scan path. Tests: CLI parsing,
-  `--get/--set` round trip, error mapping.
-Acceptance (macOS): scan from window/menu/tray; close blocked while scanning; second launch focuses; scheduled
+Acceptance (macOS; checked: second launch focuses, ⌘Q quits + saves window.json, forwarded and headless
+`--scheduled`; open for the user with queries set: scan from window/menu/tray; close blocked while scanning; second launch focuses; scheduled
 run with GUI open shows progress.
 
 ### P9 ui (§11) — add en/lt/ru strings with each component

@@ -20,15 +20,12 @@
         "minHeight": 560,
         "center": true,
         "resizable": true,
-        "fullscreen": false
+        "fullscreen": false,
+        "visible": false
       }
     ],
     "security": {
       "csp": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src ipc: http://ipc.localhost"
-    },
-    "trayIcon": {
-      "iconPath": "icons/icon.png",
-      "tooltip": "JobFinder"
     }
   },
   "bundle": {

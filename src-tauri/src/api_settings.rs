@@ -128,14 +128,10 @@ pub fn parse_queries(text: String, max: usize) -> QueryPreview {
     }
 }
 
-/// Switch the interface language (menus follow in 8.3).
+/// Switch the interface language; the menus are rebuilt in it.
 #[tauri::command]
-pub fn set_ui_lang(state: State<'_, AppState>, lang: String) -> Result<(), CmdError> {
-    save_patch(
-        &state.data_dir.join(CONFIG_FILE),
-        &serde_json::json!({ "ui_lang": lang }),
-    )?;
-    Ok(())
+pub fn set_ui_lang(app: tauri::AppHandle, lang: String) -> Result<(), CmdError> {
+    crate::actions::switch_lang(&app, &lang)
 }
 
 #[cfg(test)]

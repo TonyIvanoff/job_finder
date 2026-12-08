@@ -17,7 +17,33 @@
   "notifications": {
     "scan_done": "{shown} подходящих вакансий, новых: {new}"
   },
-  "menu": {},
+  "menu": {
+    "app": "JobFinder",
+    "about": "О JobFinder",
+    "settings": "Настройки…",
+    "hide": "Скрыть JobFinder",
+    "quit": "Выйти из JobFinder",
+    "edit": "Правка",
+    "scan": "Поиск",
+    "scan_now": "Искать сейчас",
+    "add_portal": "Добавить портал вакансий…",
+    "daily_scan": "Ежедневный поиск…",
+    "view": "Вид",
+    "results": "Результаты",
+    "history": "Вся история",
+    "scans": "Поиски",
+    "sources": "Источники",
+    "settings_tab": "Настройки",
+    "profile": "Профиль / резюме",
+    "refresh": "Обновить данные",
+    "reload": "Перезагрузить окно",
+    "language": "Язык",
+    "files": "Файлы",
+    "open_data_folder": "Открыть папку данных",
+    "open_report": "Открыть HTML-отчёт",
+    "open_config": "Открыть config.json",
+    "show": "Показать окно"
+  },
   "reset": {
     "confirm_word": "УДАЛИТЬ"
   },

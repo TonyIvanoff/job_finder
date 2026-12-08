@@ -11,12 +11,11 @@ use jf_engine::progress::{Progress, ProgressState, read_scan_state};
 use jf_engine::scan::ScanEvent;
 use jf_net::clock::{Clock, SystemClock};
 use jf_platform::constants::{self, CONFIG_FILE, SCAN_LOCK_FILE, SCAN_STATE_FILE};
-use jf_platform::open::{Openable, ensure_config, resolve};
 use jf_store::queries::ResultWithJob;
 use serde::Serialize;
 use std::path::Path;
 use std::sync::{Arc, PoisonError};
-use tauri::{AppHandle, Emitter, State};
+use tauri::{AppHandle, Emitter, Manager, State};
 
 /// Event: one progress item (a [`ScanEvent`]).
 pub const EV_PROGRESS: &str = "scan://progress";
@@ -134,7 +133,16 @@ fn load_config(data_dir: &Path) -> Result<Config, CmdError> {
 /// Start a scan in the background. Progress arrives as [`EV_PROGRESS`]
 /// events, the end as [`EV_FINISHED`].
 #[tauri::command]
-pub fn scan_start(app: AppHandle, state: State<'_, AppState>) -> Result<(), CmdError> {
+pub fn scan_start(app: AppHandle) -> Result<(), CmdError> {
+    start_scan(&app, None)
+}
+
+/// Start a scan in the background (button, menu, tray, forwarded scheduled
+/// run). `done` runs after the scan ended and its result was emitted (the
+/// scheduled headless run exits there). A notification is shown at the end.
+pub fn start_scan(app: &AppHandle, done: Option<Box<dyn FnOnce(i32) + Send>>) -> Result<(), CmdError> {
+    let app = app.clone();
+    let state = app.state::<AppState>();
     let cfg = load_config(&state.data_dir)?;
     if cfg.keywords.iter().all(|k| k.trim().is_empty()) {
         return Err(CmdError::new("NO_KEYWORDS", "no search queries"));
@@ -182,9 +190,23 @@ pub fn scan_start(app: AppHandle, state: State<'_, AppState>) -> Result<(), CmdE
                 error: Some(e),
             },
         };
+        let code = i32::from(finished.error.is_some());
+        if let Some(text) = finished_text(&cfg, &finished) {
+            crate::actions::notify(&app, &text);
+        }
         let _ = app.emit(EV_FINISHED, finished);
+        if let Some(done) = done {
+            done(code);
+        }
     });
     Ok(())
+}
+
+/// The notification text for a finished scan (none if it failed).
+fn finished_text(cfg: &Config, f: &Finished) -> Option<String> {
+    f.error
+        .is_none()
+        .then(|| jf_engine::report::notification_text(jf_engine::report::lang_code(cfg), f.shown, f.new))
 }
 
 /// Open something outside the app (checked in Rust, `jf_platform::open`):
@@ -198,15 +220,7 @@ pub fn open_target(
     kind: String,
     url: Option<String>,
 ) -> Result<(), CmdError> {
-    use tauri_plugin_opener::OpenerExt;
-    if kind == "config" {
-        ensure_config(&state.data_dir).map_err(|e| CmdError::new("OPEN_FAILED", e))?;
-    }
-    let opened = match resolve(&kind, url.as_deref(), &state.data_dir).map_err(|e| CmdError::new(e.code(), e))? {
-        Openable::Url(u) => app.opener().open_url(u, None::<&str>),
-        Openable::Path(p) => app.opener().open_path(p.to_string_lossy(), None::<&str>),
-    };
-    opened.map_err(|e| CmdError::new("OPEN_FAILED", e))
+    crate::actions::open_kind(&app, &state.data_dir, &kind, url.as_deref())
 }
 
 /// One result for the Results list.

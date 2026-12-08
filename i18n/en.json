@@ -17,7 +17,33 @@
   "notifications": {
     "scan_done": "{shown} matching jobs, {new} new"
   },
-  "menu": {},
+  "menu": {
+    "app": "JobFinder",
+    "about": "About JobFinder",
+    "settings": "Settings…",
+    "hide": "Hide JobFinder",
+    "quit": "Quit JobFinder",
+    "edit": "Edit",
+    "scan": "Scan",
+    "scan_now": "Scan now",
+    "add_portal": "Add job portal…",
+    "daily_scan": "Daily scan…",
+    "view": "View",
+    "results": "Results",
+    "history": "Full history",
+    "scans": "Scans",
+    "sources": "Sources",
+    "settings_tab": "Settings",
+    "profile": "Profile / CV",
+    "refresh": "Refresh data",
+    "reload": "Reload window",
+    "language": "Language",
+    "files": "Files",
+    "open_data_folder": "Open data folder",
+    "open_report": "Open HTML report",
+    "open_config": "Open config.json",
+    "show": "Show window"
+  },
   "reset": {
     "confirm_word": "DELETE"
   },

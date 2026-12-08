@@ -7,6 +7,8 @@
   import { LANGUAGES, setLang, t, type Lang } from './lib/i18n';
   import { elapsedSecs, errorCode, minSec, salaryText, scoreText } from './lib/format';
   import type { AppInfo } from './lib/bindings/AppInfo';
+  import type { CmdError } from './lib/bindings/CmdError';
+  import type { Settings } from './lib/bindings/Settings';
   import type { Finished } from './lib/bindings/Finished';
   import type { Results } from './lib/bindings/Results';
   import type { ScanEvent } from './lib/bindings/ScanEvent';
@@ -120,10 +122,20 @@
   onMount(async () => {
     try {
       info = await invoke<AppInfo>('app_info');
+      const settings = await invoke<Settings>('get_settings');
+      const saved = settings.values['ui_lang'];
+      if (typeof saved === 'string' && (LANGUAGES as readonly string[]).includes(saved)) lang = saved as Lang;
       unlisten = await Promise.all([
         listen<ScanEvent>('scan://progress', (ev) => onProgress(ev.payload)),
         listen<Finished>('scan://finished', (ev) => onFinished(ev.payload)),
         listen('ui://close-blocked', () => (closeBlocked = true)),
+        listen<string>('ui://lang', (ev) => {
+          if ((LANGUAGES as readonly string[]).includes(ev.payload)) lang = ev.payload as Lang;
+        }),
+        listen<CmdError>('ui://error', (ev) => (message = errorText(ev.payload.code))),
+        listen<string>('ui://menu-action', (ev) => {
+          if (ev.payload === 'refresh') void loadResults();
+        }),
       ]);
     } catch {
       return; // no Tauri backend (tests)
@@ -149,7 +161,7 @@
   </div>
   <label class="lang">
     {tr('app.language')}
-    <select bind:value={lang}>
+    <select bind:value={lang} onchange={() => invoke('set_ui_lang', { lang }).catch(() => {})}>
       {#each LANGUAGES as l (l)}
         <option value={l}>{l.toUpperCase()}</option>
       {/each}

@@ -25,4 +25,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); the project 
   page with the funnel, filters, ranking weights, new and earlier jobs, sources and errors (`latest.html`).
 - Command line: `jobfinder scan [--no-open]` runs a scan without the window; `--get <setting>` and
   `--set <setting>=<value>` read and change settings. Logs are kept in the `logs` folder.
+- Menus (App, Edit, Scan, View, Language, Files) and a tray icon, in the interface language; a notification
+  after each scan; the window remembers its position; opening the app twice focuses the open window; the
+  daily scan runs in the open window if there is one, otherwise in the background.
 - Scan progress shows the elapsed time, and a scan started elsewhere (background run) shows its phase and log.

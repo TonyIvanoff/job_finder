@@ -1,0 +1,39 @@
+---
+source: crates/jf-engine/src/scan.rs
+expression: "(stats, &sources)"
+---
+[
+  {
+    "raw": 60,
+    "after_exclude": 60,
+    "analyzed_full": 11,
+    "cut_geo": 9,
+    "cut_salary": 0,
+    "cut_score": 50,
+    "shown": 1,
+    "new": 1,
+    "recent": 1
+  },
+  [
+    {
+      "source": "cvbankas",
+      "found": 50,
+      "requests": 2,
+      "state": {
+        "kind": "ok"
+      },
+      "queued": 35,
+      "last_error": null
+    },
+    {
+      "source": "remoteok",
+      "found": 10,
+      "requests": 1,
+      "state": {
+        "kind": "ok"
+      },
+      "queued": 0,
+      "last_error": null
+    }
+  ]
+]

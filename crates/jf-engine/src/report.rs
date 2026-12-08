@@ -545,7 +545,7 @@ pub fn write_run_reports(
     run_id: i64,
     cfg: &Config,
 ) -> Result<ReportPaths, ReportError> {
-    let (run, results) = crate::scan::db(store, |s| Ok((s.get_run(run_id)?, s.run_results(run_id)?)))?;
+    let (run, results) = crate::scan::db(store, |s| Ok((s.get_run(run_id)?, s.run_all_results(run_id)?)))?;
     let run = run.ok_or(ReportError::NoSuchRun(run_id))?;
     let stats: RunStats = run
         .stats_json

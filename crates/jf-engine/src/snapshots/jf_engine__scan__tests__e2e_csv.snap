@@ -1,0 +1,65 @@
+---
+source: crates/jf-engine/src/scan.rs
+expression: csv
+---
+﻿shown,score,fit,new,site,title,company,salary_gross_month,matched,missing,flags,hidden_reason,url
+1,61,51,1,cvbankas,Rinkodaros ir turinio kūrimo specialistas (-ė),MB „TYLOS PROJEKTAI“,2640-4290,,,below your level,,https://www.cvbankas.lt/rinkodaros-ir-turinio-kurimo-specialistas-e-kaune/1-14198416
+0,45,32,1,cvbankas,PRODUCT GROUP MANAGER,UAB „Jungent Lietuva“,3800-4000,,,title-only analysis,below threshold,https://www.cvbankas.lt/product-group-manager-vilniuje/1-14197510
+0,45,32,1,cvbankas,Investment Transition Manager,Citco Group of Companies,3300-4500,,,title-only analysis,below threshold,https://www.cvbankas.lt/investment-transition-manager-vilniuje/1-13784457
+0,45,32,1,cvbankas,Transporto vadybininkas (-ė) | Transport Manager | cargoGO Logistics,cargoGO įmonių grupė,2450-5500,,,title-only analysis,below threshold,https://www.cvbankas.lt/transporto-vadybininkas-e-transport-manager-cargogo-logistics-vilniuje/1-13906284
+0,45,32,1,cvbankas,Ekspedicijos vadybininkas (-ė) | Forwarding Manager | cargoGO Logistics,cargoGO įmonių grupė,2000-5500,,,title-only analysis,below threshold,https://www.cvbankas.lt/ekspedicijos-vadybininkas-e-forwarding-manager-cargogo-logistics-vilniuje/1-13745739
+0,45,32,1,cvbankas,Product Marketing Manager,AS Inbank filialas,3300-4000,,,title-only analysis,below threshold,https://www.cvbankas.lt/product-marketing-manager-vilniuje/1-14115838
+0,45,32,1,cvbankas,Export Manager,Indigroup Recruitment,3000-4000,,,title-only analysis,below threshold,https://www.cvbankas.lt/export-manager-vilniuje/1-14088825
+0,45,32,1,cvbankas,"Manager, Invoice to Pay",UAB „Outokumpu Stainless“,5870-6965,,,title-only analysis,below threshold,https://www.cvbankas.lt/manager-invoice-to-pay-vilniuje/1-14198376
+0,45,32,1,cvbankas,Financial Reporting and Control Manager,Girteka įmonių grupė,4540-6820,,,title-only analysis,below threshold,https://www.cvbankas.lt/financial-reporting-and-control-manager-vilniuje/1-14197906
+0,45,32,1,cvbankas,HR MANAGER,"E.L.A. service, UAB",2640-3630,,,title-only analysis,below threshold,https://www.cvbankas.lt/hr-manager-kaune/1-14197306
+0,45,32,1,cvbankas,Key Account Project Manager,Girteka įmonių grupė,3630-4540,,,title-only analysis,below threshold,https://www.cvbankas.lt/key-account-project-manager-vilniuje/1-14197316
+0,45,32,1,cvbankas,Performance Marketing Manager,UAB „Amber Gaming“,2300-3800,,,title-only analysis,below threshold,https://www.cvbankas.lt/performance-marketing-manager-vilniuje/1-14034764
+0,45,32,1,cvbankas,"Delivery Manager in Procure-to-Pay Processes and Services | SEB, Vilnius",SEB,3350-5050,,,title-only analysis,below threshold,https://www.cvbankas.lt/delivery-manager-in-procure-to-pay-processes-and-services-seb-vilnius-vilniuje/1-14197018
+0,45,32,1,cvbankas,Finance & Accounting Manager,Telia,4200-5500,,,title-only analysis,below threshold,https://www.cvbankas.lt/finance-accounting-manager-vilniuje/1-14197004
+0,45,32,1,cvbankas,Customer Support Manager (Aviation),"Right direction aero, MB",2640-3300,,,title-only analysis,below threshold,https://www.cvbankas.lt/customer-support-manager-aviation-vilniuje/1-12479435
+0,44,32,1,cvbankas,Purchasing manager (EMS and Electronics supply),"Kongsberg NanoAvionics, UAB",2500-3200,,,title-only analysis,below threshold,https://www.cvbankas.lt/purchasing-manager-ems-and-electronics-supply-vilniuje/1-14019758
+0,43,32,1,cvbankas,Regional Key Account Manager,Girteka įmonių grupė,2330-2910,,,title-only analysis,below threshold,https://www.cvbankas.lt/regional-key-account-manager-vilniuje/1-14197792
+0,43,32,1,cvbankas,Account Manager (High Value),Girteka įmonių grupė,2330-2910,,,title-only analysis,below threshold,https://www.cvbankas.lt/account-manager-high-value-vilniuje/1-14197094
+0,42,32,1,cvbankas,HR Manager | GOtalent,cargoGO įmonių grupė,2100-3000,,,title-only analysis,below threshold,https://www.cvbankas.lt/hr-manager-gotalent-vilniuje/1-13799155
+0,42,32,1,cvbankas,Brand manager,Belief Water OÜ,2500,,,title-only analysis,below threshold,https://www.cvbankas.lt/brand-manager-darbas-namuose/1-14195676
+0,41,20,1,remoteok,Senior Security Engineer AI and Cloud,SimSpace Corporation,7883-12183,,,,below threshold,https://remoteok.com/remote-jobs/remote-senior-security-engineer-ai-and-cloud-simspace-corporation-1138681
+0,40,32,1,cvbankas,Store Manager (f/m) in CCC Vilnius Outlet,UAB „MODIVO Lithuania“,2200,,,title-only analysis,below threshold,https://www.cvbankas.lt/store-manager-f-m-in-ccc-vilnius-outlet-vilniuje/1-14112944
+0,40,32,1,cvbankas,Customer Care Manager,Girteka įmonių grupė,1930-2420,,,title-only analysis,below threshold,https://www.cvbankas.lt/customer-care-manager-vilniuje/1-14198256
+0,39,20,1,cvbankas,Supervisor - Senior Corporate Administrator - Corporate Secretarial,Citco Group of Companies,2660-3580,,,title-only analysis,below threshold,https://www.cvbankas.lt/supervisor-senior-corporate-administrator-corporate-secretarial-vilniuje/1-14096121
+0,39,20,1,cvbankas,Senior Accountant,COBELEC PS,2900-3200,,,title-only analysis,below threshold,https://www.cvbankas.lt/senior-accountant-vilniuje/1-14087982
+0,37,14,1,cvbankas,Vice President - Crisis Management,Citco Group of Companies,4500-5830,,,title-only analysis,below threshold,https://www.cvbankas.lt/vice-president-crisis-management-vilniuje/1-14117026
+0,37,14,1,cvbankas,IT Administrator,UAB „FL Technics“,2800-3300,,,title-only analysis,below threshold,https://www.cvbankas.lt/it-administrator-vilniuje/1-14197830
+0,37,14,1,cvbankas,People and Culture Business Partner - IT area,Girteka įmonių grupė,3630-5440,,,title-only analysis,below threshold,https://www.cvbankas.lt/people-and-culture-business-partner-it-area-vilniuje/1-14197736
+0,37,14,1,cvbankas,Talent Acquisition Partner,UAB „Adform Lithuania“,2500-3700,,,title-only analysis,below threshold,https://www.cvbankas.lt/talent-acquisition-partner-vilniuje/1-14161984
+0,35,32,1,cvbankas,Relationship Manager,BIGBANK AS filialas,,,,title-only analysis,below threshold,https://www.cvbankas.lt/relationship-manager-vilniuje/1-14104515
+0,35,32,1,cvbankas,IT Service Manager,AB Artea bankas,,,,title-only analysis,below threshold,https://www.cvbankas.lt/it-service-manager-vilniuje/1-14198290
+0,35,32,1,cvbankas,IT Product Owner,AB Artea bankas,,,,title-only analysis,below threshold,https://www.cvbankas.lt/it-product-owner-vilniuje/1-14160838
+0,34,11,1,cvbankas,Talent Acquisition Specialist Baltics,UAB „Cramo“,2500-3000,,,below your level; title-only analysis,below threshold,https://www.cvbankas.lt/talent-acquisition-specialist-baltics-vilniuje/1-14197642
+0,33,0,1,cvbankas,"Sales Manager (Czech, Slovak or Hungarian Speaking) | Telematics",„Teltonikos“ įmonių grupė,4990,,,language required: hungarian; sales; title-only analysis,below threshold,https://www.cvbankas.lt/sales-manager-czech-slovak-or-hungarian-speaking-telematics-vilniuje/1-14044522
+0,33,0,1,cvbankas,Klientų/pardavimų vadybininkas (-ė) (Key Account Manager),NORDIAN group,2500-3800,,,sales; title-only analysis,below threshold,https://www.cvbankas.lt/klientu-pardavimu-vadybininkas-e-key-account-manager-kaune/1-14089529
+0,33,0,1,cvbankas,Business Development Manager,"Kongsberg NanoAvionics, UAB",3400-5000,,,sales; title-only analysis,below threshold,https://www.cvbankas.lt/business-development-manager-vilniuje/1-13953580
+0,33,0,1,cvbankas,Regional Manager/ Pardavimų vadybininkas,UAB „Ikarai“,2475-4950,,,sales; title-only analysis,below threshold,https://www.cvbankas.lt/regional-manager-pardavimu-vadybininkas-kaune/1-14196342
+0,33,0,1,cvbankas,Senior Solutions Architect (Pre-Sales),UAB „Interactio“,3000-5000,,,developer role (coding); sales; title-only analysis,below threshold,https://www.cvbankas.lt/senior-solutions-architect-pre-sales-vilniuje/1-14197544
+0,33,0,1,cvbankas,Business Developer,Girteka įmonių grupė,2930-3670,,,developer role (coding); title-only analysis,below threshold,https://www.cvbankas.lt/business-developer-vilniuje/1-14197250
+0,32,0,1,cvbankas,Business Development Manager,"Donslita, UAB",2475-3300,,,sales; title-only analysis,below threshold,https://www.cvbankas.lt/business-development-manager-klaipedoje/1-13098224
+0,31,0,1,cvbankas,Sales Manager,"Blue sky technics, UAB",1980-3630,,,sales; title-only analysis,below threshold,https://www.cvbankas.lt/sales-manager-vilniuje/1-14040256
+0,31,14,1,cvbankas,Quality Laboratory Engineer,UAB „Axioma Metering“,2000-2500,,,title-only analysis,below threshold,https://www.cvbankas.lt/quality-laboratory-engineer-kaune/1-14198190
+0,30,14,1,cvbankas,Payments Officer,UAB „Alter Domus Lithuania“,1750-2670,,,title-only analysis,below threshold,https://www.cvbankas.lt/payments-officer-vilniuje/1-13899294
+0,29,0,1,cvbankas,Sales Manager (Balkan Markets) | Telematics,„Teltonikos“ įmonių grupė,2150-3000,,,sales; title-only analysis,below threshold,https://www.cvbankas.lt/sales-manager-balkan-markets-telematics-vilniuje/1-14117730
+0,29,0,1,cvbankas,Sales Manager (B2B) | Telematics,„Teltonikos“ įmonių grupė,2150-3000,,,sales; title-only analysis,below threshold,https://www.cvbankas.lt/sales-manager-b2b-telematics-vilniuje/1-13759373
+0,29,0,1,cvbankas,Trumpalaikės automobilių nuomos pardavimų vadovas,UAB „AUTOBLIKAS“,1650-3300,,,sales; title-only analysis,below threshold,https://www.cvbankas.lt/trumpalaikes-automobiliu-nuomos-pardavimu-vadovas-klaipedoje/1-11599230
+0,24,0,1,cvbankas,SALES MANAGER (WORK FROM HOME),UAB „LANDE LT“,1980,,,sales; title-only analysis,below threshold,https://www.cvbankas.lt/sales-manager-work-from-home-darbas-namuose/1-13659081
+0,24,14,1,cvbankas,Performance & Talent Partner,AB Artea bankas,,,,title-only analysis,below threshold,https://www.cvbankas.lt/performance-talent-partner-vilniuje/1-14198166
+0,24,14,1,cvbankas,Data Analyst,AB Artea bankas,,,,title-only analysis,below threshold,https://www.cvbankas.lt/data-analyst-vilniuje/1-14107577
+0,24,14,1,cvbankas,Service Exellence Expert,AB Artea bankas,,,,title-only analysis,below threshold,https://www.cvbankas.lt/service-exellence-expert-vilniuje/1-14197266
+0,19,0,1,cvbankas,Sales Manager (CAUCASUS Market) | Telematics,„Teltonikos“ įmonių grupė,,,,sales; title-only analysis,below threshold,https://www.cvbankas.lt/sales-manager-caucasus-market-telematics-vilniuje/1-14103367
+0,0,0,1,remoteok,Software Engineer,BHG Financial,,,,developer role (coding),"remote only for: Remote, Florida",https://remoteok.com/remote-jobs/remote-software-engineer-bhg-financial-1138680
+0,0,14,1,remoteok,Quality Assurance Engineer (Enterprise Solutions),CFRA Research,,,,,remote only for: Asia,https://remoteok.com/remote-jobs/remote-quality-assurance-engineer-enterprise-solutions-cfra-research-1138679
+0,0,14,1,remoteok,Sr. Product Designer,Tithely,9317-11467,,,,remote only for: US Only,https://remoteok.com/remote-jobs/remote-sr-product-designer-tithely-1138678
+0,0,32,1,remoteok,"Client Success Manager, Partnerships",CFRA Research,3942-5017,,,,remote only for: US Only,https://remoteok.com/remote-jobs/remote-client-success-manager-partnerships-cfra-research-1138677
+0,0,14,1,remoteok,"Data Scientist, Equity Research",CFRA Research,,,,,remote only for: Asia,https://remoteok.com/remote-jobs/remote-data-scientist-equity-research-cfra-research-1138676
+0,0,0,1,remoteok,Staff DevOps Engineer,ProphetX,12900-15767,,,developer role (coding),remote only for: US Only,https://remoteok.com/remote-jobs/remote-staff-devops-engineer-prophetx-1138675
+0,0,32,1,remoteok,Account Director,Gravity Global,,,,,remote only for: US Only,https://remoteok.com/remote-jobs/remote-account-director-gravity-global-1138674
+0,0,14,1,remoteok,Implementation Engineer - Contract,Intermedia,,,,,remote only for: US Only,https://remoteok.com/remote-jobs/remote-implementation-engineer-contract-intermedia-1138670
+0,0,14,1,remoteok,Associate Attorney,Meltzer Hellrung LLC,6808-10033,,,,remote only for: US Only,https://remoteok.com/remote-jobs/remote-associate-attorney-meltzer-hellrung-llc-1138668

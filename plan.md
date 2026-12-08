@@ -159,6 +159,9 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
 - 6.5 done: `jf-engine::report` (csv_report, html_report via askama `templates/report.html`, write_reports /
   write_run_reports, notification_text; D45); i18n `report.*` + `notifications.scan_done`; constants
   `REPORTS_DIR`, `LATEST_REPORT`; app writes reports after a scan.
+- 6.6 done (`jf-engine` 26 tests): offline end-to-end scan with a detail page + reports, insta snapshots (stats,
+  sources, CSV), run twice → identical; found the CSV listing only shown jobs → new store query
+  `run_all_results`. **P6 done.**
 
 ## Open tasks
 
@@ -168,10 +171,6 @@ pieces instead of rebuilding them.
 
 ### P4 jf-sources (§3)
 Acceptance (open: one manual live smoke run by the user): every fixture parses (snapshots); §15 portal tests pass.
-
-### P6 jf-engine (§5, §10)
-- 6.6 Offline end-to-end test: fake fetcher + fake clock → run row, results, stats, reports (snapshot).
-Acceptance: deterministic offline scan; order and counters match §5.
 
 ### P7 jf-platform (§9, §13)
 - 7.2 Scheduler builders for all 3 OSes (pure, tested on Mac): launchd plist + bootstrap/bootout; schtasks

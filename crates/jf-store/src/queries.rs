@@ -396,6 +396,17 @@ impl Store {
         let rows = stmt.query_map(params![run_id], result_with_job)?;
         Ok(rows.collect::<Result<_, _>>()?)
     }
+
+    /// Every result of a run, shown or hidden, best score first (the CSV
+    /// report, spec §10).
+    pub fn run_all_results(&self, run_id: i64) -> Result<Vec<ResultWithJob>, StoreError> {
+        let mut stmt = self.conn.prepare(&format!(
+            "SELECT {RESULT_JOB_COLS} FROM results r JOIN jobs j ON j.id = r.job_id
+             WHERE r.run_id = ?1 ORDER BY r.score DESC, r.rowid"
+        ))?;
+        let rows = stmt.query_map(params![run_id], result_with_job)?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
 }
 
 #[cfg(test)]
@@ -505,6 +516,13 @@ pub(crate) mod tests {
         assert_eq!(rows[0].job.first_seen, "2026-12-07T09:00:00");
         assert!(rows[0].result.shown && rows[0].result.is_new);
         assert!(store.run_results(run + 1).unwrap().is_empty());
+        let all: Vec<String> = store
+            .run_all_results(run)
+            .unwrap()
+            .into_iter()
+            .map(|r| r.result.job_id)
+            .collect();
+        assert_eq!(all, ["a:4", "a:1", "a:3", "a:2"], "hidden ones too, best score first");
     }
 
     /// Summary: last 30 runs newest first, totals, latest done run + sources;

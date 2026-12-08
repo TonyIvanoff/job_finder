@@ -1023,4 +1023,50 @@ mod tests {
             "SCAN_RUNNING"
         );
     }
+
+    /// A full offline scan (6.6): fixtures + fake clock, with a detail page,
+    /// then reports. Returns stats, sources, phase order, CSV and HTML.
+    async fn full_scan() -> (RunStats, Vec<SourceStatus>, Vec<Phase>, String, String) {
+        let r = rig();
+        let store = Mutex::new(Store::open(&r.dir.path().join("jobs.db")).unwrap());
+        let mut c = cfg();
+        c.profile.target_roles = vec!["rinkodaros ir turinio".into()];
+        c.max_details = 1;
+        let (out, events) = scan(&r, &store, &c).await;
+        let out = out.unwrap();
+        let phases = events
+            .iter()
+            .filter_map(|e| if let ScanEvent::Phase(p) = e { Some(*p) } else { None })
+            .collect();
+        let paths = crate::report::write_run_reports(r.dir.path(), &store, out.run_id, &c).unwrap();
+        let csv = std::fs::read_to_string(&paths.csv).unwrap();
+        let html = std::fs::read_to_string(&paths.latest).unwrap();
+        (out.stats, out.sources, phases, csv, html)
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn end_to_end_with_reports_is_deterministic() {
+        let (stats, sources, phases, csv, html) = full_scan().await;
+        assert_eq!(
+            phases,
+            [Phase::Collect, Phase::Details, Phase::Analyse, Phase::Save],
+            "§5 order"
+        );
+        assert_eq!(
+            stats.shown + stats.cut_geo + stats.cut_salary + stats.cut_score,
+            stats.after_exclude,
+            "funnel adds up"
+        );
+        assert_eq!(stats.analyzed_full, 11, "10 Remote OK + 1 detail page");
+        assert_eq!(csv.lines().count(), 61, "header + every collected job");
+        assert!(html.contains(&format!("Shown: {} new, 0 history", stats.new)));
+        assert!(sources[0].queued > 0 && sources[0].last_error.is_none(), "{sources:?}");
+        assert!(html.contains("<td>cvbankas</td><td class=\"num\">50</td><td class=\"num\">2</td>"));
+        insta::assert_json_snapshot!("e2e_stats_sources", (stats, &sources));
+        insta::assert_snapshot!("e2e_csv", csv);
+
+        // Same inputs → same outputs.
+        let (stats2, sources2, _, csv2, html2) = full_scan().await;
+        assert_eq!((stats2, sources2, csv2, html2), (stats, sources, csv, html));
+    }
 }

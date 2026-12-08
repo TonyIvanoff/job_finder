@@ -2221,6 +2221,7 @@ dependencies = [
  "csv",
  "fs4",
  "futures-util",
+ "insta",
  "jf-core",
  "jf-net",
  "jf-platform",

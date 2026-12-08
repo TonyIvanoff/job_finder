@@ -6,6 +6,7 @@ import { api, errorCode, events, type Unlisten } from './api';
 import type { AppInfo } from './bindings/AppInfo';
 import type { Finished } from './bindings/Finished';
 import type { HistoryItem } from './bindings/HistoryItem';
+import type { PortalView } from './bindings/PortalView';
 import type { Results } from './bindings/Results';
 import type { ScanEvent } from './bindings/ScanEvent';
 import type { SummaryView } from './bindings/SummaryView';
@@ -31,6 +32,10 @@ class AppStore {
   summary = $state<SummaryView | null>(null);
   results = $state<Results | null>(null);
   history = $state<HistoryItem[] | null>(null);
+  /** Editable settings (spec §8), as `get_settings` returns them. */
+  settings = $state<Record<string, unknown> | null>(null);
+  /** Own portals (spec §3.2). */
+  portals = $state<PortalView[]>([]);
   tab = $state<Tab>('results');
   scanning = $state(false);
   otherProcess = $state(false);
@@ -73,6 +78,35 @@ class AppStore {
       this.summary = summary;
       this.results = results;
       if (this.history !== null) this.history = await api.history();
+    } catch (e) {
+      this.fail(e);
+    }
+  }
+
+  /** No search queries: the profile is empty (spec §7.4). */
+  get profileEmpty(): boolean {
+    const k = this.settings?.['keywords'];
+    return this.settings !== null && (!Array.isArray(k) || k.length === 0);
+  }
+
+  /** Portal id → name, for "★ name" labels. */
+  get portalNames(): Record<string, string> {
+    return Object.fromEntries(this.portals.map((p) => [p.id, p.name]));
+  }
+
+  /** Reload the own portals. */
+  async loadPortals(): Promise<void> {
+    try {
+      this.portals = await api.portals();
+    } catch (e) {
+      this.fail(e);
+    }
+  }
+
+  /** Reload the settings (after a CV apply/restore). */
+  async loadSettings(): Promise<void> {
+    try {
+      this.settings = (await api.settings()).values;
     } catch (e) {
       this.fail(e);
     }
@@ -192,6 +226,7 @@ class AppStore {
     try {
       this.info = await api.appInfo();
       const settings = await api.settings();
+      this.settings = settings.values;
       const saved = settings.values['ui_lang'];
       if (isLang(saved)) this.setLangLocal(saved);
       subs.push(
@@ -205,7 +240,7 @@ class AppStore {
     } catch {
       return () => {};
     }
-    await Promise.all([this.refresh(), this.poll()]);
+    await Promise.all([this.refresh(), this.poll(), this.loadPortals()]);
     let timer: ReturnType<typeof setTimeout> | undefined;
     const loop = (): void => {
       timer = setTimeout(

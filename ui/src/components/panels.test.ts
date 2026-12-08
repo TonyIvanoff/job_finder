@@ -41,6 +41,7 @@ describe('Header', () => {
       runs_total: 1,
       sources: [],
       chart: [],
+      zero_sources: [],
     };
     app.otherProcess = true;
     const r2 = render(Header);

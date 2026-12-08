@@ -25,7 +25,14 @@ export type Unlisten = () => void;
 export interface Backend {
   invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T>;
   listen<T>(event: string, cb: (payload: T) => void): Promise<Unlisten>;
+  /** The native "Choose file…" dialog for a CV; `null` if cancelled. */
+  pickCv(): Promise<string | null>;
+  /** Files dropped on the window (paths); returns the unsubscribe. */
+  onFileDrop(cb: (paths: string[]) => void): Promise<Unlisten>;
 }
+
+/** CV file types (spec §7.1; `.doc` is accepted so the app can explain why not). */
+export const CV_EXTENSIONS = ['pdf', 'docx', 'doc', 'rtf', 'odt', 'txt', 'md'];
 
 /** The Tauri host (loaded lazily so tests and the browser mock never touch it). */
 const tauriBackend: Backend = {
@@ -37,6 +44,21 @@ const tauriBackend: Backend = {
     const { listen } = await import('@tauri-apps/api/event');
     return listen<T>(event, (e) => cb(e.payload));
   },
+  async pickCv(): Promise<string | null> {
+    const { open } = await import('@tauri-apps/plugin-dialog');
+    const picked = await open({
+      multiple: false,
+      directory: false,
+      filters: [{ name: 'CV', extensions: CV_EXTENSIONS }],
+    });
+    return typeof picked === 'string' ? picked : null;
+  },
+  async onFileDrop(cb: (paths: string[]) => void): Promise<Unlisten> {
+    const { getCurrentWebview } = await import('@tauri-apps/api/webview');
+    return getCurrentWebview().onDragDropEvent((e) => {
+      if (e.payload.type === 'drop') cb(e.payload.paths);
+    });
+  },
 };
 
 let backend: Backend = tauriBackend;
@@ -47,6 +69,16 @@ export function setBackend(b: Backend): void {
 }
 
 export { errorCode } from './format';
+
+/** The native file dialog (see [`Backend.pickCv`]). */
+export function pickCv(): Promise<string | null> {
+  return backend.pickCv();
+}
+
+/** Dropped files (see [`Backend.onFileDrop`]). */
+export function onFileDrop(cb: (paths: string[]) => void): Promise<Unlisten> {
+  return backend.onFileDrop(cb);
+}
 
 /** Call a command. */
 function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {

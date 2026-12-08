@@ -112,6 +112,13 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   `Toasts.svelte` on case-insensitive macOS), `Tabs.svelte` (WAI-ARIA tabs, roving tabindex), theme variables
   with a contrast test (all text pairs ≥ 4.5:1, light and dark). Language buttons EN/LT/RU replace the select.
   Vitest uses Svelte's browser build and processes `app.css` for the theme test.
+- D53 Tabs: result rows carry `geo`, seen dates and the parsed analysis (`AnalysisView`); `SummaryView.zero_sources`
+  = sources with 0 found in each of the last 3 completed non-rescore scans (§16 warning); `AppInfo.dataDir`.
+  Stored flags/groups translated in the UI (`card.flag_*`, `card.red_flag.*`, `groups.*` if present; else
+  shown as stored). Built-in source labels in `jobs.ts` `SITES`. CV: native dialog (`@tauri-apps/plugin-dialog`)
+  + window drop (paths → `cv_upload_path`, only while the Profile tab is open) + file input fallback
+  (bytes). Query fields preview via `parse_queries` (Rust) and save its items. Salary target raised to the
+  minimum on save. Reset uses a `<dialog>`; gating = Rust `confirm_ok` rule. Error texts for all backend codes.
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -225,6 +232,9 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
 - 9.2 done (UI 53 tests): `components/` Header, Stats (6 cards), Chart (SVG, tooltips, legend, table in
   `<details>`), ProgressPanel (spinner, phase, elapsed, log, close banner, other-process); `summary.ts` pure
   helpers; `header.*`, `stats.*`, `chart.*` (+ en/lt/ru). Checked in the real window (dark mode).
+- 9.3 done (UI 71 tests, `jobfinder` 40): JobCard, Results/History/Scans/Sources/Profile/Settings tabs,
+  QueryField, PortalsSection, ResetDialog; `jobs.ts`, `settings-form.ts`; Rust row/summary additions; D53.
+  Checked in the real window: ⌘5 Settings (live preview), ⌘6 Profile.
 
 ## Open tasks
 
@@ -245,10 +255,6 @@ Acceptance (macOS; checked: second launch focuses, ⌘Q quits + saves window.jso
 run with GUI open shows progress.
 
 ### P9 ui (§11) — add en/lt/ru strings with each component
-- 9.3 Results (filter, New/History, empty-profile state), job card (§11.4 fields; never `{@html}`), full history,
-  Scans, Sources (★ portals, zero-result warning §16), Profile/CV (drop zone, dialog, parsed view, live query
-  preview, apply/restore), Settings (core §8, own portals, schedule, files, danger zone with typed word),
-  menu actions.
 - 9.4 Mock `invoke` for browser dev; vitest: job card escaping, chart, i18n fallback, validation, reset gating,
   close banner.
 Acceptance: all of §11 reachable without menus; keyboard-only works; usable in all three languages.

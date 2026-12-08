@@ -57,17 +57,20 @@ pub struct AppInfo {
     pub os: String,
     /// `Some` when `JOBFINDER_HOME` overrides the data folder.
     pub data_dir_override: Option<String>,
+    /// The data folder in use (shown in Settings → Files).
+    pub data_dir: String,
 }
 
 /// Name, version, bundle id, OS and the `JOBFINDER_HOME` override (if any).
 #[tauri::command]
-pub fn app_info(app: AppHandle) -> AppInfo {
+pub fn app_info(app: AppHandle, state: State<'_, AppState>) -> AppInfo {
     AppInfo {
         name: constants::PRODUCT_NAME.to_string(),
         version: app.package_info().version.to_string(),
         identifier: constants::BUNDLE_ID.to_string(),
         os: std::env::consts::OS.to_string(),
         data_dir_override: std::env::var(constants::DATA_DIR_ENV).ok().filter(|v| !v.is_empty()),
+        data_dir: state.data_dir.display().to_string(),
     }
 }
 
@@ -253,6 +256,43 @@ pub struct ResultItem {
     pub is_new: bool,
     /// `lt` or `eu`.
     pub region: String,
+    /// Location text of the source.
+    pub geo: String,
+    /// First seen (any scan).
+    pub first_seen: String,
+    /// Last seen (any scan).
+    pub last_seen: String,
+    /// Fit breakdown and tags.
+    pub analysis: AnalysisView,
+}
+
+/// The stored analysis of a result (spec §2.3), as the job card shows it.
+/// Missing parts stay empty / 0 (older or partial rows).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, serde::Deserialize, ts_rs::TS)]
+#[serde(default)]
+#[ts(export)]
+pub struct AnalysisView {
+    /// Matched skill group → terms found.
+    pub matched: std::collections::BTreeMap<String, Vec<String>>,
+    /// Skill groups with no term found.
+    pub missing: Vec<String>,
+    /// Flags (stored English text).
+    pub flags: Vec<String>,
+    /// The user's own skills found.
+    pub custom: Vec<String>,
+    /// Role component, 0–1.
+    pub role: f64,
+    /// Skills component, 0–1.
+    pub skills: f64,
+    /// Language component, 0–1.
+    pub lang: f64,
+    /// Seniority component, 0–1.
+    pub sen: f64,
+}
+
+/// Parse the stored analysis JSON; anything unreadable gives an empty view.
+pub fn analysis_view(json: &str) -> AnalysisView {
+    serde_json::from_str(json).unwrap_or_default()
 }
 
 /// The shown results of a run.
@@ -283,6 +323,10 @@ pub fn item_of(r: ResultWithJob) -> ResultItem {
         sal_net: r.result.sal_net,
         is_new: r.result.is_new,
         region: r.result.region,
+        geo: r.result.geo,
+        first_seen: r.job.first_seen,
+        last_seen: r.job.last_seen,
+        analysis: analysis_view(&r.result.analysis_json),
     }
 }
 

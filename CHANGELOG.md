@@ -25,6 +25,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); the project 
   page with the funnel, filters, ranking weights, new and earlier jobs, sources and errors (`latest.html`).
 - Command line: `jobfinder scan [--no-open]` runs a scan without the window; `--get <setting>` and
   `--set <setting>=<value>` read and change settings. Logs are kept in the `logs` folder.
+- All tabs: Results (filter, New / History, full job cards), Full history, Scans, Sources (own portals ★,
+  warning after 3 scans with 0 results), Profile / CV (drop or choose a file, edit and apply, restore),
+  Settings (search, salary, sources, own portals with test, daily scan, files, delete all data).
 - New window layout: header with last scan date and EN/LT/RU buttons, six statistics cards, a chart of the
   last 20 scans (also as a table), a progress panel with live log, tabs, and messages in the corner; light
   and dark mode follow the system.

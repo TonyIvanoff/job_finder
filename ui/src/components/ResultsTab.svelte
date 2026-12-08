@@ -1,0 +1,89 @@
+<script lang="ts">
+  // Results (spec §11.4.1): latest completed run, filter, New / History.
+  import { filterItems, splitNew } from '../lib/jobs';
+  import { app } from '../lib/store.svelte';
+  import { dateTimeText } from '../lib/summary';
+  import JobCard from './JobCard.svelte';
+
+  let query = $state('');
+
+  const items = $derived(filterItems(app.results?.items ?? [], query));
+  const parts = $derived(splitNew(items));
+  const run = $derived(app.summary?.runs.find((r) => r.id === app.results?.run_id) ?? null);
+</script>
+
+{#if app.profileEmpty}
+  <div class="empty-profile">
+    <p>{app.t('results.empty_profile')}</p>
+    <button type="button" class="primary" onclick={() => (app.tab = 'profile')}>{app.t('results.to_profile')}</button>
+  </div>
+{/if}
+
+{#if app.results === null || app.results.run_id === null}
+  <p class="muted">{app.t('results.none_yet')}</p>
+{:else}
+  <div class="bar">
+    <label>
+      <span class="visually-hidden">{app.t('results.filter')}</span>
+      <input type="search" bind:value={query} placeholder={app.t('results.filter_hint')} />
+    </label>
+    {#if run}
+      <span class="muted">{app.t('results.heading', { date: dateTimeText(run.started) })}</span>
+    {/if}
+  </div>
+
+  <section aria-labelledby="new-h">
+    <h2 id="new-h">🆕 {app.t('results.new_section', { n: String(parts.fresh.length) })}</h2>
+    {#if parts.fresh.length === 0}
+      <p class="muted">{app.t('results.new_empty')}</p>
+    {:else}
+      {#each parts.fresh as item (item.job_id)}
+        <JobCard {item} portalNames={app.portalNames} />
+      {/each}
+    {/if}
+  </section>
+
+  <section aria-labelledby="hist-h">
+    <h2 id="hist-h">🕘 {app.t('results.history_section', { n: String(parts.seen.length) })}</h2>
+    {#if parts.seen.length === 0}
+      <p class="muted">{app.t('results.history_empty')}</p>
+    {:else}
+      {#each parts.seen as item (item.job_id)}
+        <JobCard {item} portalNames={app.portalNames} />
+      {/each}
+    {/if}
+  </section>
+{/if}
+
+<style>
+  .empty-profile {
+    background: var(--jf-warn-bg);
+    border-radius: 6px;
+    padding: 0.8rem 1rem;
+    margin-bottom: 1rem;
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .empty-profile p {
+    margin: 0;
+  }
+  .bar {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  input[type='search'] {
+    min-width: 18rem;
+    background: var(--jf-bg);
+    border: 1px solid var(--jf-border);
+    border-radius: 6px;
+    padding: 0.4rem 0.55rem;
+  }
+  h2 {
+    font-size: 1.05rem;
+    margin: 1.2rem 0 0.2rem;
+  }
+</style>

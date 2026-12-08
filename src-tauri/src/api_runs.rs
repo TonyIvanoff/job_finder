@@ -85,6 +85,45 @@ pub struct SummaryView {
     pub sources: Value,
     /// Last 20 completed runs, oldest first.
     pub chart: Vec<ChartBar>,
+    /// Sources that found nothing in each of the last [`ZERO_RUNS`] completed
+    /// scans (spec §16 warning).
+    pub zero_sources: Vec<String>,
+}
+
+/// Completed scans in a row with 0 results before a source gets a warning.
+pub const ZERO_RUNS: usize = 3;
+
+/// Sources with `found == 0` in each of the newest [`ZERO_RUNS`] completed
+/// scans (re-scores have no source status and are skipped). `runs` is
+/// newest first, as the summary lists them.
+pub fn zero_sources(runs: &[jf_store::queries::RunInfo]) -> Vec<String> {
+    /// Source key → found, from one run's status list.
+    fn found(json: &str) -> Option<Vec<(String, u64)>> {
+        let list: Vec<Value> = serde_json::from_str(json).ok()?;
+        Some(
+            list.iter()
+                .filter_map(|s| Some((s.get("source")?.as_str()?.to_string(), s.get("found")?.as_u64()?)))
+                .collect(),
+        )
+    }
+    let last: Vec<Vec<(String, u64)>> = runs
+        .iter()
+        .filter(|r| r.status == "done" && r.regions != "rescore")
+        .filter_map(|r| r.sources_json.as_deref().and_then(found))
+        .take(ZERO_RUNS)
+        .collect();
+    if last.len() < ZERO_RUNS {
+        return Vec::new();
+    }
+    let zero_in = |run: &Vec<(String, u64)>, key: &str| run.iter().any(|(k, n)| k == key && *n == 0);
+    let mut out: Vec<String> = last[0]
+        .iter()
+        .filter(|(k, _)| last.iter().all(|run| zero_in(run, k)))
+        .map(|(k, _)| k.clone())
+        .collect();
+    out.sort();
+    out.dedup();
+    out
 }
 
 /// The summary.
@@ -121,6 +160,7 @@ pub fn get_summary(state: State<'_, AppState>) -> Result<SummaryView, CmdError> 
                 new: c.new,
             })
             .collect(),
+        zero_sources: zero_sources(&s.runs),
     })
 }
 
@@ -388,5 +428,58 @@ mod tests {
         let j = export_to(dir.path(), &store, 1, "json").unwrap();
         assert_eq!(std::fs::read_to_string(j).unwrap(), "[]");
         assert_eq!(export_to(dir.path(), &store, 1, "xml").unwrap_err().code, "BAD_FORMAT");
+    }
+
+    /// A finished run with a source status JSON.
+    fn run(id: i64, regions: &str, sources: &str) -> jf_store::queries::RunInfo {
+        jf_store::queries::RunInfo {
+            id,
+            started: String::new(),
+            finished: None,
+            regions: regions.into(),
+            status: "done".into(),
+            stats_json: None,
+            sources_json: Some(sources.into()),
+        }
+    }
+
+    #[test]
+    fn zero_sources_needs_three_scans_in_a_row() {
+        let zero = r#"[{"source":"wwr","found":0},{"source":"jobicy","found":0}]"#;
+        let some = r#"[{"source":"wwr","found":0},{"source":"jobicy","found":3}]"#;
+        // Newest first; the re-score in between is skipped.
+        let runs = vec![
+            run(5, "lt,eu", zero),
+            run(4, "rescore", "[]"),
+            run(3, "lt,eu", zero),
+            run(2, "eu", zero),
+        ];
+        assert_eq!(zero_sources(&runs), vec!["jobicy".to_string(), "wwr".to_string()]);
+        let runs = vec![run(5, "lt,eu", zero), run(3, "lt,eu", some), run(2, "eu", zero)];
+        assert_eq!(zero_sources(&runs), vec!["wwr".to_string()]);
+        assert!(zero_sources(&runs[..2]).is_empty());
+        let mut interrupted = run(6, "lt,eu", zero);
+        interrupted.status = "interrupted".into();
+        assert_eq!(
+            zero_sources(&[interrupted, run(3, "lt", some), run(2, "lt", some), run(1, "lt", some)]),
+            vec!["wwr".to_string()]
+        );
+    }
+
+    #[test]
+    fn analysis_view_reads_stored_json() {
+        let a = crate::commands::analysis_view(
+            r#"{"matched":{"backend":["rust"]},"missing":["frontend"],"flags":["below your level"],"custom":["sql"],"role":0.5,"skills":1.0,"lang":1.0,"sen":0.25}"#,
+        );
+        assert_eq!(a.matched["backend"], vec!["rust".to_string()]);
+        assert_eq!((a.missing.len(), a.flags.len(), a.custom.len(), a.sen), (1, 1, 1, 0.25));
+        assert_eq!(
+            crate::commands::analysis_view("{}"),
+            crate::commands::AnalysisView::default()
+        );
+        assert_eq!(
+            crate::commands::analysis_view("garbage"),
+            crate::commands::AnalysisView::default()
+        );
     }
 }

@@ -22,6 +22,7 @@ function summary(): SummaryView {
     runs_total: 2,
     sources: [],
     chart: [],
+    zero_sources: [],
   };
 }
 

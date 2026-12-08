@@ -23,4 +23,8 @@ os: string,
 /**
  * `Some` when `JOBFINDER_HOME` overrides the data folder.
  */
-dataDirOverride: string | null, };
+dataDirOverride: string | null, 
+/**
+ * The data folder in use (shown in Settings → Files).
+ */
+dataDir: string, };

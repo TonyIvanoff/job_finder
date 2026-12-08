@@ -21,6 +21,8 @@ function backend(answers: Record<string, unknown>, calls: string[] = []): Backen
       throw { code: 'NOT_MOCKED', detail: cmd };
     },
     listen: async () => () => {},
+    pickCv: async () => null,
+    onFileDrop: async () => () => {},
   };
 }
 

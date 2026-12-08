@@ -33,4 +33,9 @@ sources: Array<Record<string, unknown>>,
 /**
  * Last 20 completed runs, oldest first.
  */
-chart: Array<ChartBar>, };
+chart: Array<ChartBar>, 
+/**
+ * Sources that found nothing in each of the last [`ZERO_RUNS`] completed
+ * scans (spec §16 warning).
+ */
+zero_sources: Array<string>, };

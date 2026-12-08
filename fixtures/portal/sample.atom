@@ -1,0 +1,12 @@
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Example jobs</title>
+  <id>urn:example:jobs</id>
+  <updated>2026-12-07T10:00:00Z</updated>
+  <entry>
+    <title>Remote Delivery Manager</title>
+    <id>urn:example:job:7</id>
+    <link rel="alternate" href="https://example-careers.test/jobs/7-remote-delivery-manager"/>
+    <updated>2026-12-07T10:00:00Z</updated>
+    <summary type="html">&lt;p&gt;Remote, EU time zones.&lt;/p&gt;</summary>
+  </entry>
+</feed>

@@ -17,3 +17,5 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); the project 
   English, Lithuanian and Russian. The window can't be closed while a scan runs; the scan finishes and saves.
 - All ten built-in sources now scan: LinkedIn (Lithuania and remote EU), cvbankas.lt, cvonline.lt, cvmarket.lt,
   cv.lt, Jobicy, Himalayas, Remote OK and We Work Remotely.
+- Own job portals listed in `config.json` (`custom_sources`) are scanned too: job links are found automatically
+  (or by a link pattern), RSS/Atom feeds are read, and each site's robots.txt is respected.

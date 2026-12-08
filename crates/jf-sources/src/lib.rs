@@ -11,5 +11,6 @@ pub mod card;
 pub mod detail;
 pub mod html;
 pub mod job;
+pub mod portal;
 pub mod sites;
 pub mod source;

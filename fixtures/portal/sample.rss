@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Example Careers: new jobs</title>
+    <link>https://example-careers.test/</link>
+    <description>New jobs</description>
+    <item>
+      <title>IT Project Manager</title>
+      <link>https://example-careers.test/jobs/1044-it-project-manager?utm_source=rss</link>
+      <description>&lt;p&gt;Lead &lt;b&gt;IT projects&lt;/b&gt; in Vilnius.&lt;/p&gt;</description>
+      <pubDate>Mon, 07 Dec 2026 10:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Service Desk Team Lead</title>
+      <link>https://example-careers.test/jobs/1045-service-desk-team-lead</link>
+      <description><![CDATA[<p>Run a team of 8 agents.</p>]]></description>
+    </item>
+    <item>
+      <title>No link here</title>
+    </item>
+  </channel>
+</rss>

@@ -7,7 +7,7 @@
 
 use crate::lock::{LockError, ScanLock};
 use chrono::{DateTime, Duration, Local, Utc};
-use jf_core::config::{Config, Region};
+use jf_core::config::{Config, Region, Site};
 use jf_core::evaluate::{EvaluatedJob, PoolJob, evaluate};
 use jf_core::fit::Analysis;
 use jf_core::job::JobText;
@@ -188,12 +188,16 @@ pub fn analysis_json(a: &Analysis) -> String {
     .to_string()
 }
 
-/// The sources the config selects: enabled site, selected region.
+/// The sources the config selects: selected region, and for built-in
+/// sources an enabled site (portal sources are built only when enabled).
 fn selected<'s>(cfg: &Config, sources: &'s [Box<dyn Source>]) -> Vec<&'s dyn Source> {
     sources
         .iter()
         .map(AsRef::as_ref)
-        .filter(|s| cfg.regions.contains(&s.region()) && cfg.sites.iter().any(|site| site.key() == s.key()))
+        .filter(|s| {
+            let built_in = Site::ALL.iter().any(|site| site.key() == s.key());
+            cfg.regions.contains(&s.region()) && (!built_in || cfg.sites.iter().any(|site| site.key() == s.key()))
+        })
         .collect()
 }
 
@@ -551,6 +555,38 @@ mod tests {
             out.sources.iter().map(|x| x.source.as_str()).collect::<Vec<_>>(),
             ["remoteok"]
         );
+    }
+
+    /// A source with a given key and region that finds nothing.
+    struct Stub(&'static str, Region);
+
+    impl Source for Stub {
+        fn key(&self) -> &str {
+            self.0
+        }
+        fn region(&self) -> Region {
+            self.1
+        }
+        fn collect<'a>(
+            &'a self,
+            _ctx: &'a jf_sources::source::CollectCtx<'a>,
+        ) -> jf_sources::source::BoxFuture<'a, jf_sources::source::Collected> {
+            unreachable!("not collected in this test")
+        }
+    }
+
+    #[test]
+    fn portals_pass_the_site_filter() {
+        let sources: Vec<Box<dyn Source>> = vec![
+            Box::new(Stub("cvbankas", Region::Lt)),
+            Box::new(Stub("custom_ex", Region::Eu)),
+            Box::new(Stub("custom_lt", Region::Lt)),
+        ];
+        let mut c = cfg();
+        c.sites = vec![Site::Remoteok];
+        c.regions = vec![Region::Eu];
+        let keys: Vec<&str> = selected(&c, &sources).iter().map(|s| s.key()).collect();
+        assert_eq!(keys, ["custom_ex"]);
     }
 
     #[tokio::test(start_paused = true)]

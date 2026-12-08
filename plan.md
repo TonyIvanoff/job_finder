@@ -39,6 +39,10 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
 - D37 Detail pages: microdata `JobPosting` (cvbankas) is read after JSON-LD; the text fallback uses `<main>`
   when present (job headers live in a `<header>` inside it, cv.lt). JSON-LD is parsed leniently (entity-escaped
   script on cvonline, raw newlines on WWR).
+- D38 Portal jobs use source key `custom_<id>`. Link detection keeps groups with ≥3 links, then takes the best
+  score. Portal error codes: BAD_URL, ROBOTS_BLOCKED, NO_JOBS_FOUND, LOAD_ERROR, NOT_TESTED, TOO_MANY_PORTALS,
+  PORTAL_EXISTS, PATTERN_TOO_LONG (i18n with the UI, 9.3). The `portal_*` Tauri commands come in 8.2 (they need
+  config saving and the last-tested URL in AppState); the logic is in `jf_sources::portal`.
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -103,6 +107,11 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
 - 4.3 done (`jf-sources`, 44 tests): `detail` (parse_detail: LinkedIn block + criteria + salary, JSON-LD
   JobPosting incl. `@graph`/arrays/baseSalary, microdata, text fallback ≤12 000; detail_url, needs_detail; D37);
   `html::element_text` with skip list. Not yet called by the scan (stage ② is 6.2).
+- 4.4 done (`jf-sources` 51 tests, `jf-engine` 13): `portal` (detect_job_links 6 steps, is_feed/parse_feed via
+  feed-rs, parse_portal_page, test_portal with SSRF + robots, add_portal/new_portal_id, PortalSource +
+  portal_sources; D38); hand-written `fixtures/portal/` (HTML, RSS, Atom); engine lets portal sources past the
+  site filter; `scan_start` adds enabled portals over an SSRF-guarded client sharing limiter + cooldowns.
+  quick-xml bumped to 0.42 (same as feed-rs).
 
 ## Open tasks
 
@@ -111,10 +120,7 @@ Acceptance (open: live check by the user): `cargo tauri dev` on macOS runs a rea
 pieces instead of rebuilding them.
 
 ### P4 jf-sources (§3)
-- 4.4 Custom portals (§3.2): model + validation (≤30); `detect_job_links` 6-step algorithm (§15 fixture);
-  RSS/Atom via feed-rs; `portal_test` (SSRF + robots → found/kind/pattern/≤8 samples or ROBOTS_BLOCKED /
-  NO_JOBS_FOUND / LOAD_ERROR); `portal_add` only after a successful test of the same URL. Tests.
-Acceptance: every fixture parses (snapshots); §15 portal tests pass; one manual live smoke run.
+Acceptance (open: one manual live smoke run by the user): every fixture parses (snapshots); §15 portal tests pass.
 
 ### P5 jf-cv (§7)
 - 5.1 Extraction: extension allowlist, ≤10 MB, text ≥200 chars else SCANNED_OR_EMPTY, `.doc` → DOC_UNSUPPORTED;

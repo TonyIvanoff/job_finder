@@ -41,7 +41,7 @@ fn items(xml: &str) -> Result<Vec<HashMap<String, String>>, String> {
     loop {
         match reader.read_event().map_err(|e| format!("invalid RSS: {e}"))? {
             Event::Start(e) => {
-                let name = String::from_utf8_lossy(e.local_name().as_ref()).to_string();
+                let name = e.local_name().as_ref().to_string();
                 if name == "item" {
                     item = Some(HashMap::new());
                 } else if item.is_some() && e.name().prefix().is_none() && FIELDS.contains(&name.as_str()) {
@@ -49,29 +49,28 @@ fn items(xml: &str) -> Result<Vec<HashMap<String, String>>, String> {
                 }
             }
             Event::End(e) => {
-                let name = e.local_name();
-                if name.as_ref() == b"item" {
+                let local = e.local_name();
+                let name: &str = local.as_ref();
+                if name == "item" {
                     out.extend(item.take());
                     current = None;
-                } else if current.as_deref().is_some_and(|c| c.as_bytes() == name.as_ref()) {
+                } else if current.as_deref().is_some_and(|c| c == name) {
                     current = None;
                 }
             }
             Event::Text(t) => {
                 if let (Some(map), Some(c)) = (item.as_mut(), current.as_ref()) {
-                    let s = t.decode().map_err(|e| format!("invalid RSS: {e}"))?;
-                    map.entry(c.clone()).or_default().push_str(&s);
+                    map.entry(c.clone()).or_default().push_str(&t.xml10_content());
                 }
             }
             Event::CData(t) => {
                 if let (Some(map), Some(c)) = (item.as_mut(), current.as_ref()) {
-                    map.entry(c.clone()).or_default().push_str(&String::from_utf8_lossy(&t));
+                    map.entry(c.clone()).or_default().push_str(&t.xml10_content());
                 }
             }
             Event::GeneralRef(r) => {
                 if let (Some(map), Some(c)) = (item.as_mut(), current.as_ref()) {
-                    let name = String::from_utf8_lossy(&r).to_string();
-                    map.entry(c.clone()).or_default().push_str(&entity(&name));
+                    map.entry(c.clone()).or_default().push_str(&entity(&r));
                 }
             }
             Event::Eof => break,

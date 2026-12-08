@@ -265,6 +265,9 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
 - 11.2 done: release workflow + `scripts/release-check.sh` (checked locally: version/tag mismatch and >20 MB
   fail, sums, ditto zip keeps the signature); README Installing/Releasing; D57. Not run on GitHub yet (first
   tag at release). P11 done (macOS).
+- Scoring check on the user's first real scan (1531 jobs, 615 shown): no saturation — score spread 0.5–1.0, only
+  2 at 1.00, 20 ≥ 0.95. Role = 1 for 80 % and seniority = 1 for 92 % of shown jobs, so skills mostly decide
+  the order. Per spec; revisit only if the user finds the list too broad (raise `min_score`/`min_fit`).
 
 ## Open tasks
 

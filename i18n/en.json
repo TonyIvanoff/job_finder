@@ -9,6 +9,8 @@
     "NO_SCAN_YET": "Re-scoring needs a completed scan first.",
     "CONFIG_ERROR": "The settings file could not be read.",
     "BAD_URL": "This link can't be opened.",
+    "NOT_FOUND": "There is nothing to open yet (for example, no report before the first scan).",
+    "OPEN_FAILED": "The system could not open it.",
     "unknown": "Something went wrong ({code})."
   },
   "notifications": {

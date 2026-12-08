@@ -9,6 +9,8 @@
     "NO_SCAN_YET": "Pirmiausia reikia bent vienos baigtos paieškos.",
     "CONFIG_ERROR": "Nepavyko perskaityti nustatymų failo.",
     "BAD_URL": "Šios nuorodos atidaryti negalima.",
+    "NOT_FOUND": "Kol kas nėra ką atidaryti (pvz., ataskaitos nėra iki pirmosios paieškos).",
+    "OPEN_FAILED": "Sistema negalėjo to atidaryti.",
     "unknown": "Įvyko klaida ({code})."
   },
   "notifications": {

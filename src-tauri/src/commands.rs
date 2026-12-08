@@ -19,6 +19,7 @@ use jf_net::retry::PoliteClient;
 use jf_net::robots::RobotsChecker;
 use jf_net::ssrf::SystemResolver;
 use jf_platform::constants::{self, CONFIG_FILE, COOLDOWN_FILE, SCAN_LOCK_FILE, SCAN_STATE_FILE};
+use jf_platform::open::{Openable, ensure_config, resolve};
 use jf_sources::portal::portal_sources;
 use jf_sources::source::Source;
 use jf_store::queries::ResultWithJob;
@@ -265,31 +266,26 @@ async fn scan(
     run_scan(cfg, env, &emit).await.map_err(|e| CmdError::new(e.code(), e))
 }
 
-/// A URL the UI may open: absolute `http`/`https` with a host, nothing else
-/// (CLAUDE.md "Security": checked in Rust).
-pub fn checked_url(url: &str) -> Result<tauri::Url, CmdError> {
-    let u = tauri::Url::parse(url.trim()).map_err(|e| CmdError::new("BAD_URL", e))?;
-    if !matches!(u.scheme(), "http" | "https") || u.host_str().is_none_or(str::is_empty) {
-        return Err(CmdError::new("BAD_URL", format!("not an http(s) URL: {url}")));
-    }
-    Ok(u)
-}
-
-/// Open something outside the app. Kinds: `url` (a job link, http/https
-/// only). Data-folder targets (folder, latest report, config) come with
-/// task 7.3.
+/// Open something outside the app (checked in Rust, `jf_platform::open`):
+/// `url` (a job link, http/https only) or a fixed data-folder target —
+/// `data_folder`, `report` (latest HTML report) or `config` (created as `{}`
+/// if missing). A missing target → `NOT_FOUND`.
 #[tauri::command]
-pub fn open_target(app: AppHandle, kind: String, url: Option<String>) -> Result<(), CmdError> {
+pub fn open_target(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    kind: String,
+    url: Option<String>,
+) -> Result<(), CmdError> {
     use tauri_plugin_opener::OpenerExt;
-    match kind.as_str() {
-        "url" => {
-            let u = checked_url(url.as_deref().unwrap_or_default())?;
-            app.opener()
-                .open_url(u.as_str(), None::<&str>)
-                .map_err(|e| CmdError::new("OPEN_FAILED", e))
-        }
-        other => Err(CmdError::new("BAD_TARGET", format!("unknown target kind: {other}"))),
+    if kind == "config" {
+        ensure_config(&state.data_dir).map_err(|e| CmdError::new("OPEN_FAILED", e))?;
     }
+    let opened = match resolve(&kind, url.as_deref(), &state.data_dir).map_err(|e| CmdError::new(e.code(), e))? {
+        Openable::Url(u) => app.opener().open_url(u, None::<&str>),
+        Openable::Path(p) => app.opener().open_path(p.to_string_lossy(), None::<&str>),
+    };
+    opened.map_err(|e| CmdError::new("OPEN_FAILED", e))
 }
 
 /// One result for the Results list.
@@ -425,25 +421,6 @@ mod tests {
             items.iter().map(|i| i.job_id.as_str()).collect::<Vec<_>>(),
             ["2", "1", "4"]
         );
-    }
-
-    #[test]
-    fn only_http_urls_open() {
-        assert_eq!(
-            checked_url(" https://www.cvbankas.lt/x/1-2 ").unwrap().as_str(),
-            "https://www.cvbankas.lt/x/1-2"
-        );
-        assert!(checked_url("http://remoteok.com/remote-jobs/a").is_ok());
-        for bad in [
-            "file:///etc/passwd",
-            "javascript:alert(1)",
-            "mailto:a@b.lt",
-            "/relative",
-            "",
-            "https://",
-        ] {
-            assert_eq!(checked_url(bad).unwrap_err().code, "BAD_URL", "{bad}");
-        }
     }
 
     #[test]

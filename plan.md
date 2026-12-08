@@ -73,6 +73,9 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   installed exe ≠ current exe → reinstall at the same time (called at startup in 8.1). `JOBFINDER_HOME` is passed
   on by launchd/systemd/cron, not by Windows (dev-only variable). Linux: systemd if `systemctl --user` answers,
   else cron. The `#[cfg(windows)]` no-window flag is unbuilt until Phase 12.
+- D47 `open_target` kinds: `url`, `data_folder`, `report` (reports/latest.html), `config`; the page never sends a
+  path. "Open config" creates `config.json` as `{}` if missing (no overrides = same settings) instead of
+  NOT_FOUND. Checks live in `jf_platform::open` (shared with the CLI, which opens via `open_command`).
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -170,6 +173,8 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
 - 7.2 done (`jf-platform` 13 tests + 1 ignored real launchd round trip, passed on this Mac): `scheduler`
   (DailyTime, Target, install/remove steps per OS, parsers, stable_exe, needs_repair/repair, installed; D46).
   Firing a headless scan needs the CLI (8.1).
+- 7.3 done: `jf_platform::open` (checked_url, target_path, resolve → NOT_FOUND/BAD_TARGET/BAD_URL, ensure_config,
+  open_command per OS; D47); app `open_target` uses it; errors NOT_FOUND / OPEN_FAILED (+ en/lt/ru).
 
 ## Open tasks
 
@@ -181,7 +186,6 @@ pieces instead of rebuilding them.
 Acceptance (open: one manual live smoke run by the user): every fixture parses (snapshots); §15 portal tests pass.
 
 ### P7 jf-platform (§9, §13)
-- 7.3 `open_target`: http/https URLs; data folder / latest report / config; missing file → NOT_FOUND. Test.
 - 7.4 Reset (§13): refuse while scanning; order: schedule → logging → DB → webview → delete data children →
   in-memory state → recreate folder; verification report; localised confirm word; completeness test (add every
   new artifact to it); neutral profile afterwards.

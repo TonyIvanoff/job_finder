@@ -68,6 +68,11 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   with = + - @ get a leading ' (formula injection). HTML is standalone with its own CSP meta (no scripts), only
   http(s) links, in the UI language. The app writes reports after each scan (failure = log line only); the CLI
   must do the same (P8). Sending the notification is P9; 6.5 gives only its text.
+- D46 Scheduler: the time lives only in the OS scheduler and is read back (plist / timer / `schtasks /Query /XML`
+  / tagged crontab line). Plans are pure `Step` lists (write/remove/run/crontab) run by `run_steps`. Self-repair =
+  installed exe ≠ current exe → reinstall at the same time (called at startup in 8.1). `JOBFINDER_HOME` is passed
+  on by launchd/systemd/cron, not by Windows (dev-only variable). Linux: systemd if `systemctl --user` answers,
+  else cron. The `#[cfg(windows)]` no-window flag is unbuilt until Phase 12.
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -162,6 +167,9 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
 - 6.6 done (`jf-engine` 26 tests): offline end-to-end scan with a detail page + reports, insta snapshots (stats,
   sources, CSV), run twice → identical; found the CSV listing only shown jobs → new store query
   `run_all_results`. **P6 done.**
+- 7.2 done (`jf-platform` 13 tests + 1 ignored real launchd round trip, passed on this Mac): `scheduler`
+  (DailyTime, Target, install/remove steps per OS, parsers, stable_exe, needs_repair/repair, installed; D46).
+  Firing a headless scan needs the CLI (8.1).
 
 ## Open tasks
 
@@ -173,9 +181,6 @@ pieces instead of rebuilding them.
 Acceptance (open: one manual live smoke run by the user): every fixture parses (snapshots); §15 portal tests pass.
 
 ### P7 jf-platform (§9, §13)
-- 7.2 Scheduler builders for all 3 OSes (pure, tested on Mac): launchd plist + bootstrap/bootout; schtasks
-  create/query/delete (no console window); systemd user timer, cron fallback; stable exe path; self-repair at
-  startup. Only the macOS path is run for real now (D28).
 - 7.3 `open_target`: http/https URLs; data folder / latest report / config; missing file → NOT_FOUND. Test.
 - 7.4 Reset (§13): refuse while scanning; order: schedule → logging → DB → webview → delete data children →
   in-memory state → recreate folder; verification report; localised confirm word; completeness test (add every

@@ -242,7 +242,7 @@
     "new": "NAUJAS",
     "seen": "pirmą kartą {first} · paskutinį kartą {last}",
     "parts": "pareigos {role} · įgūdžiai {skills} · kalba {lang} · lygis {sen}",
-    "per_month": "€/mėn. neatskaičius mokesčių",
+    "per_month": "/ mėn., neatskaičius mokesčių",
     "region_lt": "LT",
     "region_eu": "ES nuotoliu",
     "flag_language": "reikia kalbos: {lang}",

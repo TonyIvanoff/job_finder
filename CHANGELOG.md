@@ -28,6 +28,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); the project 
 - Accessibility: skip link, screen-reader names for languages, tags and scores, announced messages, focus kept
   in and returned from the delete dialog, reduced motion respected.
 - Results can be exported as CSV or JSON.
+- macOS app and disk image (`.dmg`, about 7 MB).
+- Job cards no longer show the euro sign twice or repeat the location.
 - An uploaded CV that is not applied yet is now flagged in Results and at the top of Profile / CV, with an
   Apply button there.
 - All tabs: Results (filter, New / History, full job cards), Full history, Scans, Sources (own portals ★,

@@ -4,6 +4,7 @@ import {
   filterItems,
   flagText,
   groupText,
+  placeText,
   queryDisplay,
   regionText,
   runIcon,
@@ -72,5 +73,13 @@ describe('jobs helpers', () => {
     expect(queryDisplay(['rust', 'project manager'])).toBe('rust, "project manager"');
     expect(queryDisplay('x')).toBe('');
     expect(splitComma(' junior, , intern ')).toEqual(['junior', 'intern']);
+  });
+});
+
+describe('placeText', () => {
+  it('drops empty and repeated parts', () => {
+    expect(placeText('Vilnius, Lithuania', 'vilnius, lithuania ')).toBe('Vilnius, Lithuania');
+    expect(placeText('Vilnius', 'Hybrid')).toBe('Vilnius · Hybrid');
+    expect(placeText(null, '', undefined)).toBe('');
   });
 });

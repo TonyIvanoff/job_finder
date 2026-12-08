@@ -128,6 +128,10 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   `role=alert`); skip link → `main#main`; language buttons carry `lang` + own-language name; decorative
   emoji `aria-hidden`; job-card tags spelled out ("matched: …", "missing: …", "warning: …", "your skill: …");
   reset `<dialog>` (native focus trap, Esc) focuses the word field and returns focus; global reduced motion.
+- D56 macOS bundle: targets `app,dmg` (`cargo tauri build --bundles app,dmg`), min macOS 11, ad-hoc signature
+  (`signingIdentity "-"`, needed for arm64 launch; real signing/notarization later, D8). Build is arm64 only for
+  now (universal/x86 in 11.2 CI). `@tauri-apps/plugin-dialog` pinned `~2.7` to match the Rust crate (held at
+  2.7 by Rust 1.85); the CLI refuses mismatched minors.
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -250,6 +254,9 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   (+ en/lt/ru); D55. Real window: Tab shows the skip link with focus ring. VoiceOver pass left to the user.
   User test fix: uploaded-but-not-applied CV → Results says so (`app.cvState`), Profile shows a top "Apply" bar
   and an upload toast with the query count.
+- 11.1 done (macOS): JobFinder.app 14.7 MiB, dmg 6.8 MiB (arm64); `codesign --verify` ok; Info.plist id/version/
+  min OS checked; release app launched with real data (CLI `--get` works from the bundle). Fixes from that look:
+  salary showed "€" twice; location repeated (`placeText`). Windows/Linux bundles moved to 12.1 (D28); D56.
 
 ## Open tasks
 
@@ -278,12 +285,12 @@ three languages. Covered by App.test.ts on the mock; real-data look still pendin
 - 10.2 open: VoiceOver check by the user (code part done, see Status).
 
 ### P11 Packaging
-- 11.1 macOS `app` + `dmg`; then Windows `nsis`/`msi` (WebView2 bootstrapper, AUMID), Linux AppImage/deb (+rpm).
 - 11.2 Release workflow on tag `v*` (draft release, checksums); signing hooks off (D8); unsigned-launch notes in
   README; installer ≤20 MB.
 
 ### P12 Cross-OS testing and release (D28)
-- 12.1 On Windows and Linux (user's machines): build, run all gates, fix OS issues, verify close guard, tray,
+- 12.1 On Windows and Linux (user's machines): bundles Windows `nsis`/`msi` (WebView2 bootstrapper, AUMID),
+  Linux AppImage/deb (+rpm); build, run all gates, fix OS issues, verify close guard, tray,
   notifications, scheduler, reset.
 - 12.2 QA scenarios per OS (install → CV → scan → results → schedule → reset → uninstall); rate-limit
   observation run; security review (CSP, capabilities, open_target, SSRF, `{@html}` grep, cargo/npm audit);

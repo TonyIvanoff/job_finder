@@ -141,3 +141,17 @@ export function splitComma(text: string): string[] {
     .map((s) => s.trim())
     .filter(Boolean);
 }
+
+/** Location and work-mode details as one line, without empty or repeated parts (case-insensitive). */
+export function placeText(...parts: (string | null | undefined)[]): string {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const p of parts) {
+    const t = (p ?? '').trim();
+    if (t && !seen.has(t.toLowerCase())) {
+      seen.add(t.toLowerCase());
+      out.push(t);
+    }
+  }
+  return out.join(' · ');
+}

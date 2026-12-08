@@ -242,7 +242,7 @@
     "new": "NEW",
     "seen": "first seen {first} · last seen {last}",
     "parts": "role {role} · skills {skills} · language {lang} · level {sen}",
-    "per_month": "€/month gross",
+    "per_month": "/ month, gross",
     "region_lt": "LT",
     "region_eu": "EU remote",
     "flag_language": "requires {lang}",

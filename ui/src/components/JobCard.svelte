@@ -3,7 +3,7 @@
   import { api } from '../lib/api';
   import type { ResultItem } from '../lib/bindings/ResultItem';
   import { salaryText } from '../lib/format';
-  import { dec2, flagText, groupText, regionText, siteLabel } from '../lib/jobs';
+  import { dec2, flagText, groupText, placeText, regionText, siteLabel } from '../lib/jobs';
   import { app } from '../lib/store.svelte';
   import { dateTimeText } from '../lib/summary';
 
@@ -17,6 +17,8 @@
 
   const a = $derived(item.analysis);
   const salary = $derived(salaryText(item));
+  /** Location and details without repeats. */
+  const place = $derived(placeText(item.geo, item.details));
 
   /** Open the posting in the default browser (checked in Rust). */
   function open(): void {
@@ -38,8 +40,8 @@
     <p class="meta">
       <span>{item.company}</span> · <span>{regionText(item.region, app.t)}</span> ·
       <span>{siteLabel(item.site, portalNames)}</span>
-      {#if item.geo || item.details}
-        · <span>{[item.geo, item.details].filter(Boolean).join(' · ')}</span>
+      {#if place}
+        · <span>{place}</span>
       {/if}
     </p>
     <p class="meta muted">

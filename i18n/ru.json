@@ -242,7 +242,7 @@
     "new": "НОВОЕ",
     "seen": "впервые {first} · последний раз {last}",
     "parts": "должность {role} · навыки {skills} · язык {lang} · уровень {sen}",
-    "per_month": "€/мес. до налогов",
+    "per_month": "/ мес., до налогов",
     "region_lt": "LT",
     "region_eu": "ЕС удалённо",
     "flag_language": "нужен язык: {lang}",

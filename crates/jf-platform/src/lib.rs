@@ -46,6 +46,12 @@ pub mod constants {
 
     /// Name of the settings backup written before a CV profile is applied.
     pub const CONFIG_BACKUP_FILE: &str = "config.backup.json";
+
+    /// Parsed CV + suggested patch + applied flag (spec §2.1).
+    pub const CV_PROFILE_FILE: &str = "cv_profile.json";
+
+    /// Folder holding the uploaded CV (`cv/cv.<ext>`, spec §7.1).
+    pub const CV_DIR: &str = "cv";
 }
 
 pub mod data_dir;

@@ -246,6 +246,11 @@ pub struct Config {
     /// Search queries — filled from the CV; each query is a separate search
     /// on every site. Max 25, each ≤60 chars (spec §8).
     pub keywords: Vec<String>,
+    /// English twins of Lithuanian queries (D34): LT query → EN query. LT
+    /// sites search the LT query, EU boards and LinkedIn the twin. Set by
+    /// applying a CV profile; replaces wholesale when merging.
+    #[serde(default)]
+    pub keyword_twins: BTreeMap<String, String>,
     /// Stop words applied to title + company + details + URL (spec §5.4).
     pub exclude: Vec<String>,
     /// Location stems for LT jobs (spec §6.4).
@@ -485,6 +490,7 @@ impl Default for Config {
     fn default() -> Self {
         Self {
             keywords: Vec::new(),
+            keyword_twins: BTreeMap::new(),
             exclude: Vec::new(),
             locations: words(&DEF_LOCATIONS),
             sites: Site::ALL.to_vec(),
@@ -534,7 +540,12 @@ impl Default for Config {
 /// of merging recursively (spec §8). Checked at
 /// **every** depth, which is what replaces the nested `profile.skill_groups`
 /// and `profile.title_red_flags` maps as well.
-const REPLACE_WHOLE: &[&str] = &["skill_groups", "title_red_flags", "max_details_per_site"];
+const REPLACE_WHOLE: &[&str] = &[
+    "skill_groups",
+    "title_red_flags",
+    "max_details_per_site",
+    "keyword_twins",
+];
 
 /// Deep-merge `overrides` over `defaults` (both JSON values).
 ///

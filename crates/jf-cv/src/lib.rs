@@ -9,4 +9,5 @@
 pub mod data;
 pub mod extract;
 pub mod parse;
+pub mod profile;
 pub mod store;

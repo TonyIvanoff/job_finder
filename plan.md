@@ -51,6 +51,9 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   words when the two before the role noun are a taxonomy term ("service desk lead"); Lithuanian titles = role stem
   + ≤3-letter ending (not `vadovavimas`) with genitive/acronym modifiers; a lone role noun counts only at a line
   start; "Head of X" titles; English twins live in `CvProfile.query_twins`.
+- D41 Profile patch: basic-level languages count as not known (no bonus, still penalised); a second "Apply" keeps
+  the first `config.backup.json`, so "Restore" returns to the settings from before any CV. New config key
+  `keyword_twins` (LT query → EN twin, replaces wholesale); routing by source region is part of 6.2.
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -127,6 +130,9 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
 - 5.2 done (`jf-cv` 14 tests; `jf-core::text::find_term_cv`): `data` (§7a constants + consistency test), `parse`
   (parse_cv: titles, skills, languages + basic, years, senior, city, queries ≤7, LT→EN twins; D40). §15 sample CV
   and an all-Lithuanian CV (`fixtures/cv/sample_lt.txt`) pass.
+- 5.3 done (`jf-cv` 19 tests): `profile` (build_profile_patch §7.3 with optional ApplyEdits §7.4, CvState in
+  `cv_profile.json`, apply_patch with backup, restore_backup → NO_BACKUP); config `keyword_twins`; constants
+  `CV_PROFILE_FILE`, `CV_DIR`. **P5 done.**
 
 ## Open tasks
 
@@ -137,16 +143,11 @@ pieces instead of rebuilding them.
 ### P4 jf-sources (§3)
 Acceptance (open: one manual live smoke run by the user): every fixture parses (snapshots); §15 portal tests pass.
 
-### P5 jf-cv (§7)
-- 5.3 `build_profile_patch` (§7.3); `cv_profile.json`; carry `query_twins` into config so LT sites get the LT query
-  and EU boards + LinkedIn the English twin (D34; routing in the scan, 6.2); apply with edits + backup `config.backup.json`; restore.
-  Tests (no junior roles for a senior CV).
-Acceptance: §15 CV test passes; every format extracts with no OS tools.
-
 ### P6 jf-engine (§5, §10)
 - 6.1 `ScanContext` (config snapshot, store, fetcher, clock, cooldowns, progress channel); scan lock
   (SCAN_RUNNING); pre-check NO_KEYWORDS; create run; load caches/known ids/cooldowns.
-- 6.2 Stage ① collect (selected regions, enabled sites + portals), stop words on title+company+details+URL,
+- 6.2 Stage ① collect (selected regions, enabled sites + portals; LT sites search `keywords`, EU boards +
+  LinkedIn use the `keyword_twins` English form, D34), stop words on title+company+details+URL,
   reuse cached descriptions. Stage ② details by quick title score >0 within `max_details`/per-site caps; rest
   "queued". Stage ③ evaluate → upsert jobs + results + finish run in one transaction.
 - 6.3 Progress (phase, elapsed, 60-line ring) as events + `scan_state.json`; per-source errors never stop a scan;

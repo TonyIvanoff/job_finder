@@ -5,8 +5,7 @@ use crate::extract::CvFormat;
 use std::io;
 use std::path::{Path, PathBuf};
 
-/// Folder inside the data folder.
-pub const CV_DIR: &str = "cv";
+pub use jf_platform::constants::CV_DIR;
 
 /// The stored file's path for a format.
 pub fn cv_path(data_dir: &Path, format: CvFormat) -> PathBuf {

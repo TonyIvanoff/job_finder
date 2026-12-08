@@ -15,8 +15,6 @@ use jf_net::fetch::ReqwestFetcher;
 use jf_net::limiter::{Limiter, RandomJitter};
 use jf_net::retry::PoliteClient;
 use jf_platform::constants::{self, CONFIG_FILE, COOLDOWN_FILE, SCAN_LOCK_FILE};
-use jf_sources::sites::cvbankas::Cvbankas;
-use jf_sources::sites::remoteok::RemoteOk;
 use jf_sources::source::Source;
 use jf_store::queries::ResultWithJob;
 use serde::Serialize;
@@ -121,9 +119,9 @@ fn load_config(data_dir: &Path) -> Result<Config, CmdError> {
         .map_err(|e| CmdError::new("CONFIG_ERROR", e))
 }
 
-/// The sources of the thin slice (D30): one LT and one EU source.
-fn sources() -> Vec<Box<dyn Source>> {
-    vec![Box::new(Cvbankas), Box::new(RemoteOk)]
+/// The built-in sources, set up from the config.
+fn sources(cfg: &Config) -> Vec<Box<dyn Source>> {
+    jf_sources::sites::built_in(cfg)
 }
 
 /// Start a scan in the background. Progress arrives as [`EV_PROGRESS`]
@@ -195,7 +193,7 @@ async fn scan(
         .with_log(Arc::new(move |e: NetEvent| {
             let _ = net_app.emit(EV_PROGRESS, ScanEvent::Log(e.line(offset)));
         }));
-    let sources = sources();
+    let sources = sources(cfg);
     let lock_path = data_dir.join(SCAN_LOCK_FILE);
     let env = ScanEnv {
         store,

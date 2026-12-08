@@ -2056,6 +2056,7 @@ dependencies = [
  "jf-core",
  "jf-net",
  "md-5",
+ "quick-xml",
  "regex",
  "scraper",
  "serde",

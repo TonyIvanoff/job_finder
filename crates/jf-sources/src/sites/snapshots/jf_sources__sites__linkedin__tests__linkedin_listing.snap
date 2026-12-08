@@ -1,0 +1,116 @@
+---
+source: crates/jf-sources/src/sites/linkedin.rs
+expression: jobs
+---
+[
+  {
+    "id": "linkedin:4496665425",
+    "site": "linkedin",
+    "url": "https://www.linkedin.com/jobs/view/4496665425/",
+    "title": "Engineering Manager (SYNCHRO+)",
+    "company": "Bentley Systems",
+    "details": "Kaunas, Kaunas, Lithuania · 2026-12-01",
+    "geo": "Kaunas, Kaunas, Lithuania",
+    "description": null,
+    "salary": null
+  },
+  {
+    "id": "linkedin:4498125633",
+    "site": "linkedin",
+    "url": "https://www.linkedin.com/jobs/view/4498125633/",
+    "title": "Embedded Systems Group Manager",
+    "company": "Axioma Metering",
+    "details": "Kaunas, Kaunas, Lithuania · 2026-12-03",
+    "geo": "Kaunas, Kaunas, Lithuania",
+    "description": null,
+    "salary": null
+  },
+  {
+    "id": "linkedin:4490385359",
+    "site": "linkedin",
+    "url": "https://www.linkedin.com/jobs/view/4490385359/",
+    "title": "Engineering Manager, Experimentation",
+    "company": "Vinted",
+    "details": "Kaunas, Kaunas, Lithuania · 2026-12-04",
+    "geo": "Kaunas, Kaunas, Lithuania",
+    "description": null,
+    "salary": null
+  },
+  {
+    "id": "linkedin:4497612170",
+    "site": "linkedin",
+    "url": "https://www.linkedin.com/jobs/view/4497612170/",
+    "title": "Client Service Manager in Trade Finance Export Letters of Credit Unit | SEB, Vilnius",
+    "company": "SEB Lietuvoje",
+    "details": "Vilnius, Vilniaus, Lithuania · 2026-12-02",
+    "geo": "Vilnius, Vilniaus, Lithuania",
+    "description": null,
+    "salary": null
+  },
+  {
+    "id": "linkedin:4495401032",
+    "site": "linkedin",
+    "url": "https://www.linkedin.com/jobs/view/4495401032/",
+    "title": "Engineering Manager, Forms Team",
+    "company": "Omnisend",
+    "details": "Vilnius, Vilniaus, Lithuania · 2026-12-02",
+    "geo": "Vilnius, Vilniaus, Lithuania",
+    "description": null,
+    "salary": null
+  },
+  {
+    "id": "linkedin:4490387571",
+    "site": "linkedin",
+    "url": "https://www.linkedin.com/jobs/view/4490387571/",
+    "title": "Engineering Manager, ML Data",
+    "company": "Vinted",
+    "details": "Kaunas, Kaunas, Lithuania · 2026-12-04",
+    "geo": "Kaunas, Kaunas, Lithuania",
+    "description": null,
+    "salary": null
+  },
+  {
+    "id": "linkedin:4496766818",
+    "site": "linkedin",
+    "url": "https://www.linkedin.com/jobs/view/4496766818/",
+    "title": "Engineering Manager",
+    "company": "Ovoko",
+    "details": "Vilnius, Vilniaus, Lithuania · 2026-12-01",
+    "geo": "Vilnius, Vilniaus, Lithuania",
+    "description": null,
+    "salary": null
+  },
+  {
+    "id": "linkedin:4498259479",
+    "site": "linkedin",
+    "url": "https://www.linkedin.com/jobs/view/4498259479/",
+    "title": "Engineering Manager (AI Labs Team)",
+    "company": "CyberCare",
+    "details": "Vilnius, Vilniaus, Lithuania · 2026-12-03",
+    "geo": "Vilnius, Vilniaus, Lithuania",
+    "description": null,
+    "salary": null
+  },
+  {
+    "id": "linkedin:4497843543",
+    "site": "linkedin",
+    "url": "https://www.linkedin.com/jobs/view/4497843543/",
+    "title": "Engineering Manager | Mid-Senior | Saily",
+    "company": "Saily",
+    "details": "Vilnius, Vilniaus, Lithuania · 2026-12-02",
+    "geo": "Vilnius, Vilniaus, Lithuania",
+    "description": null,
+    "salary": null
+  },
+  {
+    "id": "linkedin:4496479265",
+    "site": "linkedin",
+    "url": "https://www.linkedin.com/jobs/view/4496479265/",
+    "title": "Manager, Invoice to Pay",
+    "company": "Outokumpu",
+    "details": "Vilnius, Vilniaus, Lithuania · 2026-12-07",
+    "geo": "Vilnius, Vilniaus, Lithuania",
+    "description": null,
+    "salary": null
+  }
+]

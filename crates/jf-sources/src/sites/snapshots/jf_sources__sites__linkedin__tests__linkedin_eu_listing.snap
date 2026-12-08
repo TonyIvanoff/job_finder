@@ -1,0 +1,116 @@
+---
+source: crates/jf-sources/src/sites/linkedin.rs
+expression: eu
+---
+[
+  {
+    "id": "linkedin_eu:4496665425",
+    "site": "linkedin_eu",
+    "url": "https://www.linkedin.com/jobs/view/4496665425/",
+    "title": "Engineering Manager (SYNCHRO+)",
+    "company": "Bentley Systems",
+    "details": "Kaunas, Kaunas, Lithuania · 2026-12-01",
+    "geo": "Kaunas, Kaunas, Lithuania",
+    "description": null,
+    "salary": null
+  },
+  {
+    "id": "linkedin_eu:4498125633",
+    "site": "linkedin_eu",
+    "url": "https://www.linkedin.com/jobs/view/4498125633/",
+    "title": "Embedded Systems Group Manager",
+    "company": "Axioma Metering",
+    "details": "Kaunas, Kaunas, Lithuania · 2026-12-03",
+    "geo": "Kaunas, Kaunas, Lithuania",
+    "description": null,
+    "salary": null
+  },
+  {
+    "id": "linkedin_eu:4481361323",
+    "site": "linkedin_eu",
+    "url": "https://www.linkedin.com/jobs/view/4481361323/",
+    "title": "Software Engineering Manager",
+    "company": "Bentley Systems",
+    "details": "Dublin, County Dublin, Ireland · 2026-12-04",
+    "geo": "Dublin, County Dublin, Ireland",
+    "description": null,
+    "salary": null
+  },
+  {
+    "id": "linkedin_eu:4490385359",
+    "site": "linkedin_eu",
+    "url": "https://www.linkedin.com/jobs/view/4490385359/",
+    "title": "Engineering Manager, Experimentation",
+    "company": "Vinted",
+    "details": "Kaunas, Kaunas, Lithuania · 2026-12-04",
+    "geo": "Kaunas, Kaunas, Lithuania",
+    "description": null,
+    "salary": null
+  },
+  {
+    "id": "linkedin_eu:4496935644",
+    "site": "linkedin_eu",
+    "url": "https://www.linkedin.com/jobs/view/4496935644/",
+    "title": "Manager service clients F/H",
+    "company": "Groupe SAMSE",
+    "details": "Laon, Hauts-de-France, France · 2026-12-02",
+    "geo": "Laon, Hauts-de-France, France",
+    "description": null,
+    "salary": null
+  },
+  {
+    "id": "linkedin_eu:4497612170",
+    "site": "linkedin_eu",
+    "url": "https://www.linkedin.com/jobs/view/4497612170/",
+    "title": "Client Service Manager in Trade Finance Export Letters of Credit Unit | SEB, Vilnius",
+    "company": "SEB Lietuvoje",
+    "details": "Vilnius, Vilniaus, Lithuania · 2026-12-02",
+    "geo": "Vilnius, Vilniaus, Lithuania",
+    "description": null,
+    "salary": null
+  },
+  {
+    "id": "linkedin_eu:4495478215",
+    "site": "linkedin_eu",
+    "url": "https://www.linkedin.com/jobs/view/4495478215/",
+    "title": "Manager restauration rapide - H/F",
+    "company": "BURGER KING® FRANCE",
+    "details": "Montluçon, Auvergne-Rhône-Alpes, France · 2026-12-03",
+    "geo": "Montluçon, Auvergne-Rhône-Alpes, France",
+    "description": null,
+    "salary": null
+  },
+  {
+    "id": "linkedin_eu:4495401032",
+    "site": "linkedin_eu",
+    "url": "https://www.linkedin.com/jobs/view/4495401032/",
+    "title": "Engineering Manager, Forms Team",
+    "company": "Omnisend",
+    "details": "Vilnius, Vilniaus, Lithuania · 2026-12-02",
+    "geo": "Vilnius, Vilniaus, Lithuania",
+    "description": null,
+    "salary": null
+  },
+  {
+    "id": "linkedin_eu:4494824817",
+    "site": "linkedin_eu",
+    "url": "https://www.linkedin.com/jobs/view/4494824817/",
+    "title": "Manager de Projet Bâtiment (H/F)",
+    "company": "Bouygues Batiment Nord-Est",
+    "details": "Dijon, Bourgogne-Franche-Comté, France · 2026-12-01",
+    "geo": "Dijon, Bourgogne-Franche-Comté, France",
+    "description": null,
+    "salary": null
+  },
+  {
+    "id": "linkedin_eu:4490387571",
+    "site": "linkedin_eu",
+    "url": "https://www.linkedin.com/jobs/view/4490387571/",
+    "title": "Engineering Manager, ML Data",
+    "company": "Vinted",
+    "details": "Kaunas, Kaunas, Lithuania · 2026-12-04",
+    "geo": "Kaunas, Kaunas, Lithuania",
+    "description": null,
+    "salary": null
+  }
+]

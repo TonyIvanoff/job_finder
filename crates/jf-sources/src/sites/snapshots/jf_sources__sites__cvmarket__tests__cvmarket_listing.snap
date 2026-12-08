@@ -1,0 +1,419 @@
+---
+source: crates/jf-sources/src/sites/cvmarket.rs
+expression: jobs
+---
+[
+  {
+    "id": "cvmarket:2312329",
+    "site": "cvmarket",
+    "url": "https://www.cvmarket.lt/gl-manager-vilnius-etex-group-2312329",
+    "title": "GL manager",
+    "company": "Etex Group",
+    "details": "NAUJAS · prieš 7 val. · Vilnius · 5000 - 7000 €/mėn. prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 5000,
+      "hi": 7000,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvmarket:2312273",
+    "site": "cvmarket",
+    "url": "https://www.cvmarket.lt/cnc-machine-tools-sales-specialist-vilnius-2312273",
+    "title": "CNC MACHINE TOOLS SALES SPECIALIST",
+    "company": "CVMarket.lt klientas",
+    "details": "VIP 1 · NAUJAS · prieš 9 val. · Vilnius · Nuo 2600 €/mėn. prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 2600,
+      "hi": 2600,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvmarket:2312225",
+    "site": "cvmarket",
+    "url": "https://www.cvmarket.lt/media-project-manager-media-planner-vilnius-lidl-lietuva-uab-2312225",
+    "title": "Media Project Manager (Media Planner)",
+    "company": "Lidl Lietuva, UAB",
+    "details": "NAUJAS · prieš 17 val. · Vilnius · 3650 - 3835 €/mėn. prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 3650,
+      "hi": 3835,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvmarket:2312223",
+    "site": "cvmarket",
+    "url": "https://www.cvmarket.lt/franchise-restaurants-technology-manager-lithuania-ilunch-restoranai-inovatyvus-restoranai-2312223",
+    "title": "Franchise Restaurants Technology Manager",
+    "company": "ilunch restoranai / inovatyvus restoranai",
+    "details": "NAUJAS · prieš 17 val. · Lithuania · 3300 - 4000 €/mėn. prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 3300,
+      "hi": 4000,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvmarket:2312222",
+    "site": "cvmarket",
+    "url": "https://www.cvmarket.lt/project-manager-business-platforms-vilnius-aak-2312222",
+    "title": "Project Manager (Business Platforms)",
+    "company": "AAK",
+    "details": "NAUJAS · prieš 17 val. · Vilnius · 4000 - 7000 €/mėn. prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 4000,
+      "hi": 7000,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvmarket:2311979",
+    "site": "cvmarket",
+    "url": "https://www.cvmarket.lt/group-head-of-accounting-vilnius-indigroup-recruitment-klientas-2311979",
+    "title": "Group Head of Accounting",
+    "company": "Indigroup Recruitment klientas",
+    "details": "prieš 3 d. · Vilnius / Hibridinis · 5500 - 6500 €/mėn. prieš mokesčius · Vilnius · / Hibridinis",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 5500,
+      "hi": 6500,
+      "net": false,
+      "period": "hour",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvmarket:2311792",
+    "site": "cvmarket",
+    "url": "https://www.cvmarket.lt/mid-level-qa-automation-engineer-saas-product-kaunas-rivile-uab-2311792",
+    "title": "MID-level QA AUTOMATION ENGINEER (SaaS Product)",
+    "company": "RIVILĖ, UAB",
+    "details": "prieš 4 d. · Kaunas / Hibridinis · 3000 - 4600 €/mėn. prieš mokesčius · Kaunas · / Hibridinis",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 3000,
+      "hi": 4600,
+      "net": false,
+      "period": "hour",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvmarket:2311786",
+    "site": "cvmarket",
+    "url": "https://www.cvmarket.lt/finance-accounting-manager-vilnius-telia-global-services-lithuania-2311786",
+    "title": "Finance & Accounting Manager",
+    "company": "Telia Global Services Lithuania",
+    "details": "prieš 4 d. · Vilnius · 4200 - 5500 €/mėn. prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 4200,
+      "hi": 5500,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvmarket:2311766",
+    "site": "cvmarket",
+    "url": "https://www.cvmarket.lt/sr-crm-retention-manager-for-us-market-kaunas-indigroup-recruitment-klientas-2311766",
+    "title": "Sr. CRM & Retention Manager for US Market",
+    "company": "Indigroup Recruitment klientas",
+    "details": "prieš 4 d. · Kaunas / Hibridinis · 5000 - 6500 €/mėn. prieš mokesčius · Kaunas · / Hibridinis",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 5000,
+      "hi": 6500,
+      "net": false,
+      "period": "hour",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvmarket:2311756",
+    "site": "cvmarket",
+    "url": "https://www.cvmarket.lt/senior-payroll-specialist-payroll-benefits-vilnius-alter-domus-lithuania-uab-2311756",
+    "title": "Senior Payroll Specialist (Payroll & Benefits)",
+    "company": "Alter Domus Lithuania UAB",
+    "details": "prieš 4 d. · Vilnius · 2550 - 3200 €/mėn. prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 2550,
+      "hi": 3200,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvmarket:2311710",
+    "site": "cvmarket",
+    "url": "https://www.cvmarket.lt/project-manager-vilnius-telia-lietuva-ab-2311710",
+    "title": "Project Manager",
+    "company": "Telia Lietuva AB",
+    "details": "prieš 4 d. · Vilnius",
+    "geo": "",
+    "description": null,
+    "salary": null
+  },
+  {
+    "id": "cvmarket:2311495",
+    "site": "cvmarket",
+    "url": "https://www.cvmarket.lt/senior-supply-chain-manager-vilnius-alliance-for-recruitment-2311495",
+    "title": "Senior Supply Chain Manager",
+    "company": "Alliance for Recruitment",
+    "details": "prieš 5 d. · Vilnius · 2600 - 3300 €/mėn. prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 2600,
+      "hi": 3300,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvmarket:2311492",
+    "site": "cvmarket",
+    "url": "https://www.cvmarket.lt/construction-works-manager-kaunas-dekpol-dekpol-budownictwo-2311492",
+    "title": "Construction Works Manager",
+    "company": "Dekpol / Dekpol Budownictwo",
+    "details": "prieš 5 d. · Kaunas · 4000 - 7000 €/mėn. prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 4000,
+      "hi": 7000,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvmarket:2311491",
+    "site": "cvmarket",
+    "url": "https://www.cvmarket.lt/project-manager-ukmerge-systemair-2311491",
+    "title": "Project Manager",
+    "company": "Systemair",
+    "details": "prieš 5 d. · Ukmergė · 3305 - 4130 €/mėn. prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 3305,
+      "hi": 4130,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvmarket:2311147",
+    "site": "cvmarket",
+    "url": "https://www.cvmarket.lt/area-sales-manager-visa-lietuva-manpower-lit-2311147",
+    "title": "Area Sales Manager",
+    "company": "Manpower Lit",
+    "details": "prieš 6 d. · Visa Lietuva / Iš namų · 3300 - 3600 €/mėn. prieš mokesčius · Visa Lietuva · / Iš namų",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 3300,
+      "hi": 3600,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvmarket:2311066",
+    "site": "cvmarket",
+    "url": "https://www.cvmarket.lt/verslo-pletros-vadybininkas-e-business-development-manager-vilnius-neo-finance-ab-2311066",
+    "title": "Verslo plėtros vadybininkas (-ė) | Business Development Manager",
+    "company": "NEO Finance, AB",
+    "details": "prieš 6 d. · Vilnius / Hibridinis · 2700 - 3200 €/mėn. prieš mokesčius · Vilnius · / Hibridinis",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 2700,
+      "hi": 3200,
+      "net": false,
+      "period": "hour",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvmarket:2306720",
+    "site": "cvmarket",
+    "url": "https://www.cvmarket.lt/kavines-vadovas-e-operations-manager-vilnius-s9-coffee-uab-2306720",
+    "title": "Kavinės vadovas (-ė) / Operations manager",
+    "company": "S9 COFFEE, UAB",
+    "details": "liko 3 d. · Vilnius · 2500 - 3500 €/mėn. prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 2500,
+      "hi": 3500,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvmarket:2310627",
+    "site": "cvmarket",
+    "url": "https://www.cvmarket.lt/business-deployment-expert-sap-s4hana-vilnius-phoenix-group-2310627",
+    "title": "Business Deployment Expert - SAP S/4HANA",
+    "company": "Phoenix Group",
+    "details": "prieš 1 sav. · Vilnius · 4000 - 5500 €/mėn. prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 4000,
+      "hi": 5500,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvmarket:2310315",
+    "site": "cvmarket",
+    "url": "https://www.cvmarket.lt/digital-channels-performance-manager-vilnius-telia-lietuva-ab-2310315",
+    "title": "Digital Channels Performance Manager",
+    "company": "Telia Lietuva AB",
+    "details": "liko 5 d. · Vilnius · 3500 - 4500 €/mėn. prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 3500,
+      "hi": 4500,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvmarket:2310259",
+    "site": "cvmarket",
+    "url": "https://www.cvmarket.lt/financial-controller-vilnius-sol-baltics-ou-lietuvos-filialas-2310259",
+    "title": "Financial Controller",
+    "company": "SOL Baltics OU Lietuvos filialas",
+    "details": "prieš 1 sav. · Vilnius / Hibridinis · 4000 - 4500 €/mėn. prieš mokesčius · Vilnius · / Hibridinis",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 4000,
+      "hi": 4500,
+      "net": false,
+      "period": "hour",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvmarket:2310177",
+    "site": "cvmarket",
+    "url": "https://www.cvmarket.lt/technical-operations-engineer-vilnius-alliance-for-recruitment-2310177",
+    "title": "Technical Operations Engineer",
+    "company": "Alliance for Recruitment",
+    "details": "prieš 1 sav. · Vilnius · 3200 - 4200 €/mėn. prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 3200,
+      "hi": 4200,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvmarket:2310123",
+    "site": "cvmarket",
+    "url": "https://www.cvmarket.lt/engineering-manager-team-lead-vilnius-indigroup-recruitment-2310123",
+    "title": "Engineering Manager/ Team Lead",
+    "company": "Indigroup Recruitment",
+    "details": "prieš 1 sav. · Vilnius / Hibridinis · 6200 - 7200 €/mėn. prieš mokesčius · Vilnius · / Hibridinis",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 6200,
+      "hi": 7200,
+      "net": false,
+      "period": "hour",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvmarket:2309970",
+    "site": "cvmarket",
+    "url": "https://www.cvmarket.lt/junior-specialist-in-purchasing-meat-and-fish-category-vilnius-lidl-lietuva-uab-2309970",
+    "title": "Junior Specialist in Purchasing (meat and fish category)",
+    "company": "Lidl Lietuva, UAB",
+    "details": "prieš 1 sav. · Vilnius · 2250 - 2600 €/mėn. prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 2250,
+      "hi": 2600,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvmarket:2309747",
+    "site": "cvmarket",
+    "url": "https://www.cvmarket.lt/customer-manager-part-time-or-full-time-is-namu-imperial-wealth-planning-2309747",
+    "title": "Customer manager (part-time or full-time)",
+    "company": "Imperial Wealth Planning",
+    "details": "prieš 1 sav. · Iš namų · 750 - 2500 €/mėn. prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 750,
+      "hi": 2500,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvmarket:2309674",
+    "site": "cvmarket",
+    "url": "https://www.cvmarket.lt/delivery-lead-vilnius-telia-lietuva-ab-2309674",
+    "title": "Delivery Lead",
+    "company": "Telia Lietuva AB",
+    "details": "prieš 1 sav. · Vilnius",
+    "geo": "",
+    "description": null,
+    "salary": null
+  }
+]

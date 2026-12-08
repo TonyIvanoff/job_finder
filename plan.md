@@ -32,6 +32,10 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   `/lt/vacancy/{id}`) and Himalayas job pages are bot-protected (API has the description); §3.1 updated.
 - D34 Lithuanian CVs: title queries get an English twin via an LT→EN role map (§7a), since EU boards search
   in English. Spec §7.2 to note it in 5.0.
+- D35 Himalayas location: countries, else time zones as `UTC+n` (not "Worldwide (…)", which would make
+  any time-zone-limited job look EU-eligible), else "Worldwide".
+- D36 cvonline listing JSON carries the full description (`positionContent`) → no detail fetch. WWR is parsed
+  with quick-xml (its `<region>` element is not exposed by feed-rs); feed-rs stays for custom portals (4.4).
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -90,6 +94,9 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   close-blocked notice), `format.ts` (salary/score/error code), i18n parity test; ts-rs bindings via
   `.cargo/config.toml` (`cargo test` writes `ui/src/lib/bindings/`, i64 as `number`); `open_target` kind `url`
   (http/https checked in Rust; opener plugin not exposed to the page); ESLint browser globals.
+- 4.2 done (`jf-sources`, 39 tests + 10 snapshots): `card` (shared article-card parser), sites `cvmarket`, `cvlt`,
+  `cvonline` (`__NEXT_DATA__`), `jobicy`, `himalayas` (D35), `wwr` (quick-xml, D36), `linkedin` (LT + EU,
+  OR-groups); `collect_per_keyword`; `sites::built_in(cfg)` wired into `scan_start` (all 10 sources).
 
 ## Open tasks
 
@@ -98,9 +105,6 @@ Acceptance (open: live check by the user): `cargo tauri dev` on macOS runs a rea
 pieces instead of rebuilding them.
 
 ### P4 jf-sources (§3)
-- 4.2 Built-in sources per §3.1, each with a hand-written fixture + snapshot test: linkedin/linkedin_eu (step 10,
-  `f_TPR=r604800`, `f_WT=2`, keyword OR-groups); cvonline, cvmarket, cvlt; jobicy, himalayas, wwr
-  (cvbankas + remoteok done in M1). Paging: `pages_per_keyword`, stop on empty / nothing new / only known.
 - 4.3 Detail pages (§3.4): JSON-LD JobPosting (incl. `@graph`, arrays, baseSalary); LinkedIn detail; fallback
   page text without nav/header/footer/aside/form/script/style, ≤12 000 chars. Tests.
 - 4.4 Custom portals (§3.2): model + validation (≤30); `detect_job_links` 6-step algorithm (§15 fixture);

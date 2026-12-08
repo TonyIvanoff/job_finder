@@ -190,6 +190,40 @@ pub async fn collect_paged(
     }
 }
 
+/// One request per keyword (API sources without paging): `url(kw)` builds
+/// the request, `parse(body)` parses it; a parse error is recorded and the
+/// next keyword goes on.
+pub async fn collect_per_keyword(
+    key: &str,
+    ctx: &CollectCtx<'_>,
+    url: impl Fn(&str) -> String,
+    parse: impl Fn(&str) -> Result<Vec<Job>, String>,
+) -> Collected {
+    let mut status = SourceStatus::new(key);
+    let mut jobs = JobSet::new();
+    for kw in ctx.keywords {
+        let body = match fetch_page(ctx, &mut status, &url(kw)).await {
+            Ok(b) => b,
+            Err(FetchStop::Paused(_)) => break,
+            Err(FetchStop::Failed) => continue,
+        };
+        match parse(&body) {
+            Ok(found) => {
+                (ctx.log)(format!("{key} «{kw}»: {}", found.len()));
+                for j in found {
+                    jobs.add(j);
+                }
+            }
+            Err(e) => status.error(&e),
+        }
+    }
+    finish(&mut status, &jobs);
+    Collected {
+        jobs: jobs.into_vec(),
+        status,
+    }
+}
+
 /// Fetch one feed once (keyword-less sources) and parse it.
 pub async fn collect_once(
     key: &str,
@@ -402,5 +436,42 @@ mod tests {
         })
         .await;
         assert_eq!(ok.status.found, 1);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn per_keyword_source_goes_on_after_errors() {
+        let (c, f) = client(&[
+            ("https://t.lt/k?q=a", 200, "bad"),
+            ("https://t.lt/k?q=b", 500, ""),
+            ("https://t.lt/k?q=c", 200, "1,2"),
+        ]);
+        let known = HashSet::new();
+        let log = |_l: String| {};
+        let keywords: Vec<String> = ["a", "b", "c"].iter().map(|s| (*s).to_string()).collect();
+        let ctx = CollectCtx {
+            client: &c,
+            keywords: &keywords,
+            pages_per_keyword: 2,
+            stop_when_only_known: false,
+            known: &known,
+            log: &log,
+        };
+        let out = collect_per_keyword(
+            "t",
+            &ctx,
+            |kw| format!("https://t.lt/k?q={kw}"),
+            |b| {
+                if b == "bad" {
+                    Err("invalid JSON".to_string())
+                } else {
+                    Ok(parse(b))
+                }
+            },
+        )
+        .await;
+        assert_eq!(f.calls.lock().unwrap().len(), 3);
+        assert_eq!(out.status.found, 2);
+        assert_eq!(out.status.state, SourceState::Ok);
+        assert!(out.status.last_error.is_some());
     }
 }

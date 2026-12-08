@@ -1,0 +1,431 @@
+---
+source: crates/jf-sources/src/sites/cvlt.rs
+expression: jobs
+---
+[
+  {
+    "id": "cvlt:428808960",
+    "site": "cvlt",
+    "url": "https://www.cv.lt/mesininkas-e-margirio-g-2a-ringaudai-kaunas-iki-428808960",
+    "title": "Mėsininkas (-ė), Margirio g. 2A, Ringaudai",
+    "company": "IKI",
+    "details": "prieš 15 val. · Kaunas · 1440 - 1640 €/mėn. · Prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 1440,
+      "hi": 1640,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvlt:428808953",
+    "site": "cvlt",
+    "url": "https://www.cv.lt/media-project-manager-media-planner-vilnius-lidl-lietuva-uab-428808953",
+    "title": "Media Project Manager (Media Planner)",
+    "company": "Lidl Lietuva, UAB",
+    "details": "prieš 17 val. · Vilnius · 3650 - 3835 €/mėn. · Prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 3650,
+      "hi": 3835,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvlt:428808937",
+    "site": "cvlt",
+    "url": "https://www.cv.lt/valytojas-a-kaune-baltu-pr-05-etatu-kaunas-lidl-lietuva-uab-428808937",
+    "title": "Valytojas (-a) Kaune (Baltų pr.) (0,5 etatu)",
+    "company": "Lidl Lietuva, UAB",
+    "details": "prieš 1 d. · Kaunas · 678 - 740 €/mėn. · Prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 678,
+      "hi": 740,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvlt:428808912",
+    "site": "cvlt",
+    "url": "https://www.cv.lt/data-administration-assistant-vilnius-lidl-lietuva-uab-428808912",
+    "title": "Data Administration Assistant",
+    "company": "Lidl Lietuva, UAB",
+    "details": "prieš 2 d. · Vilnius · 1800 - 2000 €/mėn. · Prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 1800,
+      "hi": 2000,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvlt:428808913",
+    "site": "cvlt",
+    "url": "https://www.cv.lt/partner-campaign-specialist-vilnius-lidl-lietuva-uab-428808913",
+    "title": "Partner Campaign Specialist",
+    "company": "Lidl Lietuva, UAB",
+    "details": "prieš 2 d. · Vilnius · 2800 €/mėn. · Prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 2800,
+      "hi": 2800,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvlt:428808837",
+    "site": "cvlt",
+    "url": "https://www.cv.lt/tinkuojamu-fasadu-meistras-uzsienyje-ab-kovenda-428808837",
+    "title": "Tinkuojamų fasadų meistras",
+    "company": "AB KOVENDA",
+    "details": "prieš 3 d. · Užsienyje · Nuo 3500 €/mėn. · \"Į rankas\"",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 3500,
+      "hi": 3500,
+      "net": true,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvlt:428808832",
+    "site": "cvlt",
+    "url": "https://www.cv.lt/group-head-of-accounting-vilnius-indigroup-recruitment-klientas-428808832",
+    "title": "Group Head of Accounting",
+    "company": "Indigroup Recruitment klientas",
+    "details": "prieš 3 d. · Vilnius · 5500 - 6500 €/mėn. · Prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 5500,
+      "hi": 6500,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvlt:428808834",
+    "site": "cvlt",
+    "url": "https://www.cv.lt/kasininkas-e-pardavejas-a-zirmunu-g-2-vilnius-vilnius-iki-428808834",
+    "title": "Kasininkas (-ė) - pardavėjas (-a), Žirmūnų g. 2, Vilnius",
+    "company": "IKI",
+    "details": "prieš 3 d. · Vilnius · 1230 - 1325 €/mėn. · Prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 1230,
+      "hi": 1325,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvlt:428808833",
+    "site": "cvlt",
+    "url": "https://www.cv.lt/taromato-operatorius-e-taikos-pr-109-klaipeda-klaipeda-iki-428808833",
+    "title": "Taromato operatorius (-ė), Taikos pr. 109, Klaipėda",
+    "company": "IKI",
+    "details": "prieš 3 d. · Klaipėda · 1210 - 1305 €/mėn. · Prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 1210,
+      "hi": 1305,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvlt:428808830",
+    "site": "cvlt",
+    "url": "https://www.cv.lt/mesininkas-e-naujoje-parduotuveje-taikos-pr-54-kaunas-kaunas-iki-428808830",
+    "title": "Mėsininkas (-ė) naujoje parduotuvėje Taikos pr. 54, Kaunas",
+    "company": "IKI",
+    "details": "prieš 3 d. · Kaunas · Nuo 1440 €/mėn. · Prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 1440,
+      "hi": 1440,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvlt:428808829",
+    "site": "cvlt",
+    "url": "https://www.cv.lt/pamainos-vadovas-e-naujoje-parduotuveje-taikos-pr-54-kaunas-kaunas-iki-428808829",
+    "title": "Pamainos vadovas (-ė) naujoje parduotuvėje Taikos pr. 54, Kaunas",
+    "company": "IKI",
+    "details": "prieš 3 d. · Kaunas · 1380 - 1680 €/mėn. · Prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 1380,
+      "hi": 1680,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvlt:428808828",
+    "site": "cvlt",
+    "url": "https://www.cv.lt/kasininkas-e-pardavejas-a-kaune-apmokome-neturincius-patirties-kaunas-iki-428808828",
+    "title": "Kasininkas (-ė) - pardavėjas (-a) Kaune (apmokome neturinčius patirties)",
+    "company": "IKI",
+    "details": "prieš 3 d. · Kaunas · 1230 - 1325 €/mėn. · Prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 1230,
+      "hi": 1325,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvlt:428808827",
+    "site": "cvlt",
+    "url": "https://www.cv.lt/sales-darbuotojas-a-avizieniuose-keliones-islaidu-kompensavimas-vilnius-iki-428808827",
+    "title": "Salės darbuotojas (-a) Avižieniuose (Kelionės išlaidų kompensavimas)",
+    "company": "IKI",
+    "details": "prieš 3 d. · Vilnius · 1180 - 1275 €/mėn. · Prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 1180,
+      "hi": 1275,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvlt:428808826",
+    "site": "cvlt",
+    "url": "https://www.cv.lt/mesininkas-e-sodu-g-22-1-vilnius-vilnius-iki-428808826",
+    "title": "Mėsininkas (-ė), Sodų g. 22-1, Vilnius",
+    "company": "IKI",
+    "details": "prieš 3 d. · Vilnius · 1440 - 1640 €/mėn. · Prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 1440,
+      "hi": 1640,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvlt:428808825",
+    "site": "cvlt",
+    "url": "https://www.cv.lt/konditeris-e-meistras-e-sodu-g-22-1-vilnius-vilnius-iki-428808825",
+    "title": "Konditeris (-ė) - meistras (-ė), Sodų g. 22-1, Vilnius",
+    "company": "IKI",
+    "details": "prieš 3 d. · Vilnius · 1300 - 1500 €/mėn. · Prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 1300,
+      "hi": 1500,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvlt:428808815",
+    "site": "cvlt",
+    "url": "https://www.cv.lt/pardavejas-a-jonavoje-galimybe-dirbti-nepilnu-etatu-jonava-lidl-lietuva-uab-428808815",
+    "title": "Pardavėjas (-a) Jonavoje (galimybė dirbti nepilnu etatu)",
+    "company": "Lidl Lietuva, UAB",
+    "details": "prieš 3 d. · Jonava · 1515 - 2035 €/mėn. · Prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 1515,
+      "hi": 2035,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvlt:428808736",
+    "site": "cvlt",
+    "url": "https://www.cv.lt/valytojas-a-jonavoje-05-etatu-jonava-lidl-lietuva-uab-428808736",
+    "title": "Valytojas (-a) Jonavoje (0,5 etatu)",
+    "company": "Lidl Lietuva, UAB",
+    "details": "prieš 4 d. · Jonava · 578 - 673 €/mėn. · Prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 578,
+      "hi": 673,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvlt:428808733",
+    "site": "cvlt",
+    "url": "https://www.cv.lt/prekiu-surinkejas-a-pickeris-biciuliu-g-36-bukiskis-vilnius-vilnius-iki-428808733",
+    "title": "Prekių surinkėjas (-a) - pickeris, Bičiulių g. 36, Bukiškis, Vilnius",
+    "company": "IKI",
+    "details": "prieš 4 d. · Vilnius · 1230 - 1968 €/mėn. · Prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 1230,
+      "hi": 1968,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvlt:428808732",
+    "site": "cvlt",
+    "url": "https://www.cv.lt/pamainos-vadovas-e-dzuku-g-1-49-vilnius-vilnius-iki-428808732",
+    "title": "Pamainos vadovas (-ė), Dzūkų g. 1-49, Vilnius",
+    "company": "IKI",
+    "details": "prieš 4 d. · Vilnius · 1380 - 1680 €/mėn. · Prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 1380,
+      "hi": 1680,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvlt:428808731",
+    "site": "cvlt",
+    "url": "https://www.cv.lt/picu-kepejas-a-fabijoniskiu-g-2a-vilnius-vilnius-iki-428808731",
+    "title": "Picų kepėjas (-a), Fabijoniškių g. 2a, Vilnius",
+    "company": "IKI",
+    "details": "prieš 4 d. · Vilnius · 1450 - 1650 €/mėn. · Prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 1450,
+      "hi": 1650,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvlt:428808730",
+    "site": "cvlt",
+    "url": "https://www.cv.lt/kasininkas-e-pardavejas-a-moletu-g-13-1-riese-vilnius-iki-428808730",
+    "title": "Kasininkas (-ė) - pardavėjas (-a), Molėtų g. 13-1, Riešė",
+    "company": "IKI",
+    "details": "prieš 4 d. · Vilnius · 1230 - 1325 €/mėn. · Prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 1230,
+      "hi": 1325,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvlt:428808729",
+    "site": "cvlt",
+    "url": "https://www.cv.lt/kasininkas-e-pardavejas-a-klaipedoje-klaipeda-iki-428808729",
+    "title": "Kasininkas (-ė) - pardavėjas (-a), Klaipėdoje",
+    "company": "IKI",
+    "details": "prieš 4 d. · Klaipėda · 1230 - 1325 €/mėn. · Prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 1230,
+      "hi": 1325,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvlt:428808728",
+    "site": "cvlt",
+    "url": "https://www.cv.lt/sr-crm-retention-manager-for-us-market-kaunas-indigroup-recruitment-klientas-428808728",
+    "title": "Sr. CRM & Retention Manager for US Market",
+    "company": "Indigroup Recruitment klientas",
+    "details": "prieš 4 d. · Kaunas · 5000 - 6500 €/mėn. · Prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 5000,
+      "hi": 6500,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvlt:428808911",
+    "site": "cvlt",
+    "url": "https://www.cv.lt/kasininkas-e-pardavejas-a-nemencines-pl-2-vilnius-vilnius-iki-428808911",
+    "title": "Kasininkas (-ė) - pardavėjas (-a), Nemenčinės pl. 2, Vilnius",
+    "company": "IKI",
+    "details": "prieš 4 d. · Vilnius · 1230 - 1325 €/mėn. · Prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 1230,
+      "hi": 1325,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  },
+  {
+    "id": "cvlt:428808641",
+    "site": "cvlt",
+    "url": "https://www.cv.lt/vyr-prekiu-prieziuros-specialistas-kaunas-galley-prekiu-prieziuros-paslaugos-uab-428808641",
+    "title": "Vyr. prekių priežiūros specialistas",
+    "company": "Galley prekių priežiūros paslaugos UAB",
+    "details": "prieš 4 d. · Kaunas · 1550 - 1750 €/mėn. · Prieš mokesčius",
+    "geo": "",
+    "description": null,
+    "salary": {
+      "lo": 1550,
+      "hi": 1750,
+      "net": false,
+      "period": "month",
+      "currency": null
+    }
+  }
+]

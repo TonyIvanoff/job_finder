@@ -1,0 +1,176 @@
+---
+source: crates/jf-sources/src/sites/cvonline.rs
+expression: jobs
+---
+[
+  {
+    "id": "cvonline:1685784",
+    "site": "cvonline",
+    "url": "https://www.cvonline.lt/lt/vacancy/1685784",
+    "title": "Procurement Project Manager",
+    "company": "Švyturys-Utenos alus, UAB",
+    "details": "Hybrid · 2026-11-26",
+    "geo": "",
+    "description": "The Procurement Project Manager will be responsible for leading procurement projects and managing the Sales & Marketing procurement category across the Baltic countries. The role includes planning and running tenders, conducting supplier negotiations, managing contracts and supporting the implementation of procurement strategies. In addition, the Procurement Project Manager will lead the Procurement Excellence agenda, coordinate supplier screening and pre-assessment activities, maintain supplier data and support the wider Baltic Procurement organization. Lead the Sales & Marketing procurement category across the Baltic countries. Develop and implement procurement strategies in cooperation with relevant business stakeholders. Plan and lead procurement projects, including RFQs, RFPs, tenders, commercial evaluations and supplier negotiations. Support internal stakeholders with their day-to-day procurement needs and provide professional procurement guidance. Prepare, negotiate, extend and monitor supplier contracts in cooperation with relevant internal functions. Lead the Procurement Excellence agenda, including process improvement and standardization, KPI tracking, procurement reporting, data quality and the implementation of best practices. Manage and maintain accurate supplier data in relevant systems. Conduct Third-Party Screening (TPS) and supplier pre-assessments before inviting suppliers to participate in tenders or signing contracts. Support Baltic Procurement team members and contribute to cross-functional procurement initiatives. Ensure effective communication and information exchange between Procurement, internal stakeholders and suppliers. Previous professional experience in procurement, strategic sourcing or supply chain management. Experience in managing tenders, supplier evaluations, commercial negotiations and contracts. Experience in sourcing Sales & Marketing services would be a strong advantage. A university degree in Economics, Business Management, Supply Chain Management or another relevant field. Strong analytical and commercial skills, including the ability to evaluate supplier proposals and commercial conditions. Good stakeholder management, communication and negotiation skills. Ability to manage multiple procurement activities and projects independently. Good Microsoft Office skills, particularly in Microsoft Excel. Experience with SAP or another ERP or procurement system would be considered an advantage. Very good written and spoken Lithuanian and English. An opportunity to work in one of the world’s leading beverage companies. A meaningful role with visible impact across the Baltic organization. Ownership of regional procurement projects and the opportunity to collaborate with a broad range of stakeholders. Competitive salary and career development opportunities within an international organization. A high-performing team, supportive colleagues and an inclusive work environment where everyone can contribute and succeed. An opportunity to contribute to our ambitious sustainability agenda and the Together Towards ZERO and Beyond programme. Health insurance, an additional paid day off for your birthday, professional training and other employee benefits. A centrally located office and a hybrid working model.",
+    "salary": {
+      "lo": 2800,
+      "hi": 3500,
+      "net": false,
+      "period": "month",
+      "currency": "EUR"
+    }
+  },
+  {
+    "id": "cvonline:1678500",
+    "site": "cvonline",
+    "url": "https://www.cvonline.lt/lt/vacancy/1678500",
+    "title": "Business Development Manager Baltics",
+    "company": "Alliance for Recruitment, UAB",
+    "details": "Hybrid · 2026-11-09",
+    "geo": "",
+    "description": "Entrepreneurial and self-driven Business Development Manager to develop and accelerate the company's paver sales business in the Baltics (Latvia, Lithuania, Estonia). The role combines hands-on B2B sales, new customer acquisition and broader market development, including project sales and relevant distribution channels. The successful candidate will work independently while collaborating closely with the company's sales leadership and production organisation. 5+ years of sales experience within selling building materials, façades, masonry products or related construction solutions. Track record in business development, project sales or specification sales. Excellent knowlage of lithuanian and english languages Independent, trustworthy and comfortable taking ownership. Structured, persistent and resilient in long-term market development. Genuine interest in construction, architecture and building materials. Key Achievements & Focus Development of the customer base and sales pipeline for products in the Baltics. Acquisition of new customers, projects and channel partners. Increased awareness among architects and construction professionals. Development of a scalable go-to-market model. Company car with fuel allowance (also for private use) Private health insurance Flexible working arrangements Professional development opportunities",
+    "salary": {
+      "lo": 3500,
+      "hi": 4000,
+      "net": false,
+      "period": "month",
+      "currency": "EUR"
+    }
+  },
+  {
+    "id": "cvonline:1678760",
+    "site": "cvonline",
+    "url": "https://www.cvonline.lt/lt/vacancy/1678760",
+    "title": "Project Manager",
+    "company": "Emplonet, UAB",
+    "details": "2026-11-09",
+    "geo": "",
+    "description": "We are looking for an experienced Project Manager to help our software engineering team deliver projects efficiently and predictably. You will plan and coordinate software development activities, manage multiple parallel initiatives, and keep delivery on track. You’ll work closely with engineers, product owners, business teams and external partners to ensure clear priorities, realistic plans and smooth execution. Key Responsibilities: Plan and manage delivery: Build realistic project plans, coordinate software releases, and track milestones, timelines and resources. Coordinate teams: Work with developers, Business Analysts, QA, DevOps and business stakeholders to keep everyone aligned. ·anage dependencies and risks: Identify bottlenecks, resolve blockers and escalate issues before they affect delivery. Track progress and communicate: Keep stakeholders informed about project status, risks and upcoming milestones. Support continuous improvement: Help the team improve planning, collaboration and delivery efficiency. 5+ years of experience in software project or delivery management. Strong understanding of Agile development practices and the software development lifecycle. Proven experience coordinating multidisciplinary engineering teams, parallel projects and third-party integrations. Good technical understanding of software development, testing and release processes. Strong organizational, communication and problem-solving skills. A proactive, collaborative and hands-on approach to getting things done. Stable employment on the basis of a full-time job contract. Office in a distinguished location with scenic riverside views. Flat organizational structure.",
+    "salary": {
+      "lo": 4959,
+      "hi": 5785,
+      "net": false,
+      "period": "month",
+      "currency": "EUR"
+    }
+  },
+  {
+    "id": "cvonline:1672275",
+    "site": "cvonline",
+    "url": "https://www.cvonline.lt/lt/vacancy/1672275",
+    "title": "Digital Product Manager (LABAS Brand)",
+    "company": "Bitė Lietuva, UAB",
+    "details": "2026-10-22",
+    "geo": "",
+    "description": "We are a technology company with 💚 We nurture warm, respectful relationships every day and create an environment where it feels good to grow. Join us and work with a team that supports and inspires you to achieve more. Position summary The Digital Product Manager is responsible for driving the continuous digital development and enhancement of the LABAS brand touchpoints, including labas.lt website, mano.labas.lt self-service portal, and the mobile application. In this role, you will bridge the gap between user experience, market insights, and technical execution. You will conduct market and competitor research, translate best UX practices into concrete digital solutions, create functional mockups, and define clear requirements for UX/UI designers, Front-End developers, and Product Owners to ensure smooth execution of technical improvements. What you will do Manage and oversee all technical projects and digital improvements across the LABAS ecosystem (website, self-service web, and mobile app) Conduct competitor research, benchmark industry standards, and identify UX/UI optimization opportunities aligned with business goals Conceptualize new features and user flows by creating preliminary wireframes and functional mockups Write clear, detailed product requirements and user stories for UX/UI designers and Front-End developers Collaborate closely with Product Owners (POs) on larger cross-functional initiatives to transfer requirements, align priorities, and plan development resources Monitor digital channel performance, analyze user behavior metrics, and initiate data-driven improvements Ensure seamless end-to-end execution and high quality of released digital features What we expect 2+ years of experience as a Digital Product Manager, Product Owner, or E-commerce Project Manager in digital channels (web, mobile apps, self-service portals) Proven track record of managing digital product backlogs, writing technical/UX requirements, and delivering user-centric digital enhancements Hands-on experience with wireframing and prototyping tools (e.g., Figma, Miro, Balsamiq or similar) to create functional mockups Solid understanding of modern Web & App development processes, UX/UI best practices, and Front-End capabilities/limitations Strong analytical skills and ability to perform benchmark/competitor research Excellent cross-functional communication and stakeholder management skills (collaborating with developers, designers, and POs) Professional proficiency in English and Lithuanian Preferred Qualifications: Experience in telecommunications, fintech, e-commerce, or high-traffic mobile application management Familiarity with Agile/Scrum methodologies and project management tools (e.g., Jira, Confluence) Background in data analytics tools (e.g., Google Analytics, Hotjar) to validate feature performance What we offer Personal phone with an unlimited plan, 5G home internet, Go3 Discounts on BITĖ services and devices for you and your family Private health and accident insurance BITĖ contributions to your third pillar pension (fully covered by the company, with no impact on your salary) Extra BITĖ vacation days and a day off on your birthday Flexible hybrid setup: 4 days in our Vilnius office, 1 day remote Support for your growth through mentoring and a talent program An annual budget you can use at Akropolis, Wolt, Lemon Gym, pet health plans, and more Exclusive BITĖ events such as the annual company gathering, summer party, and many other surprising activities Trips abroad after reaching yearly goals - we celebrate wins in Barcelona, Amsterdam, or Antalya Gross salary for this position: 3000-4000 EUR/month, plus additional bonuses. BITĖS kelionė į Turkiją 2025 (youtube.com)",
+    "salary": {
+      "lo": 3000,
+      "hi": 3999,
+      "net": false,
+      "period": "month",
+      "currency": "EUR"
+    }
+  },
+  {
+    "id": "cvonline:1678193",
+    "site": "cvonline",
+    "url": "https://www.cvonline.lt/lt/vacancy/1678193",
+    "title": "Project Manager (Business Platforms)",
+    "company": "Alliance for Recruitment, UAB",
+    "details": "2026-11-06",
+    "geo": "",
+    "description": "We are looking for an experienced and proactive IT Project Manager to join a growing technology team in Vilnius. This is an opportunity to take ownership of cross-functional IT projects, work closely with international stakeholders and help establish structured, effective project delivery practices. Job description: Coordinate IT implementation, improvement and transformation projects across different business functions and technology teams. Develop and maintain project plans, timelines, milestones, deliverables and resource requirements. Manage dependencies between teams, identify potential risks and proactively address project challenges. Work closely with developers, technical specialists, business stakeholders and external partners to ensure smooth project delivery. Coordinate Agile delivery activities with broader project timelines and commitments. Monitor project progress, provide clear status updates and escalate issues when necessary. Contribute to improving project management processes, tools and ways of working. Support successful implementation, handover and adoption of new solutions. Proven experience successfully managing and delivering IT or technology-related projects. Practical experience with structured project planning, milestone management, risk management and cross-functional coordination. Experience working with software developers, IT specialists or technical implementation teams. Understanding of both Waterfall and Agile project management approaches. Ability to independently manage priorities, take ownership and drive projects forward. Strong stakeholder management, communication and problem-solving skills. Fluent English, both written and spoken. We would consider it an advantage if you have: Experience managing enterprise IT implementations or business transformation projects. Familiarity with business applications such as CRM, ERP, BI or other enterprise platforms. Project management certification (PMP, PRINCE2, IPMA or equivalent). Experience working in an international or technology-driven environment.",
+    "salary": {
+      "lo": 4000,
+      "hi": 7000,
+      "net": false,
+      "period": "month",
+      "currency": "EUR"
+    }
+  },
+  {
+    "id": "cvonline:1682480",
+    "site": "cvonline",
+    "url": "https://www.cvonline.lt/lt/vacancy/1682480",
+    "title": "Marketing Project Manager (B2B Marketing & Employer Branding)",
+    "company": "FL Technics",
+    "details": "2026-11-17",
+    "geo": "",
+    "description": "ABOUT COMPANY: FL Technics is a global provider of tailor-made services for aircraft maintenance, repair, and overhaul (MRO), delivering solutions to commercial aviation customers worldwide. FL Technics operates in a vast network of representative offices, hangars, and shop facilities, as well as the largest independent line maintenance stations network across Europe, Asia Pacific, Africa, the Middle East, and Canada more than 100 line maintenance stations and seven base maintenance locations across multiple continents. Recognized as Top Employer in 2026, awarded by the Top Employers Institute, FL Technics demonstrates continuous effort and investments to create a great work environment and ensure the well-being of the ever-growing team in Lithuania and across the globe. FL Technics is part of Avia Solutions Group, the world's largest ACMI provider, operating a fleet of 192 passenger and cargo aircraft worldwide a leading global aviation services group. We are looking for a creative, proactive, and results-driven Marketing Project Manager to strengthen our B2B market presence and employer brand. YOUR TASKS: Together with marketing manager implement Independently plan, coordinate, and implement B2B marketing and employer branding strategies and projects aligned with business objectives in the aviation sector. Manage employer branding and B2B marketing campaigns using various solutions (social media, media and other channels), ensuring consistent messaging and effective audience engagement. Write inspiring aviation stories: articles, interviews, social media posts and other communication materials in English (B2, C levels) and Lithuanian. Monitor and analyze marketing metrics, market trends and competitor activity, providing insights and recommendations for strategy improvement. Continuously improve marketing strategies based on feedback and data. Manage part of the marketing budget and resources, including project timelines, external agencies, suppliers, and deliverables. Manage a digital campaigns digital marketing campaigns on LinkedIn and Meta, including paid and organic activities, performance monitoring, and optimization. Collaborate with members of the marketing, sales and service teams as well as People & Culture and international colleagues to achieve marketing and business results. Keep abreast of industry trends and best practices. Develop and implement employer branding initiatives in collaboration with People & Culture teams to strengthen FL Technics' reputation as an employer of choice and support talent attraction. Ensure brand consistency across all marketing and employer branding activities, following FL Technics' brand positioning, values, and visual identity. Proactively identify new communication opportunities, creative campaign ideas, and innovative marketing formats to increase brand visibility and engagement. WHAT YOU SHOULD BRING: Strong communication and project management skills, with the ability to oversee multiple initiatives simultaneously and drive them to successful completion. Ability to collaborate effectively with various business leaders to leverage their insights and expertise in shaping marketing strategies. Good knowledge of English and Lithuanian, both written and spoken, with strong content writing and storytelling skills. Deep understanding of B2B marketing and employer branding practices. Ability to create communication campaign strategies and plans based on target audience insights, business objectives, and performance data. Ability to leverage social media and other communication channels, including paid digital advertising and campaign performance analysis. Drive for Results and Business Insight, with a strong sense of ownership, accountability, and initiative. Interest in innovations and ability to share and cultivate them. Ability to manage marketing projects independently, prioritize multiple tasks, and deliver results within agreed timelines and budgets. Strong analytical mindset and ability to translate marketing data into actionable recommendations. Confidence in working with senior business leaders, cross-functional teams, and external partners. WORKING AT FL TECHNICS: Exclusive experience to the aviation business industry. Flexible working hours to promote work-life balance. Work...",
+    "salary": {
+      "lo": 3300,
+      "hi": 3800,
+      "net": false,
+      "period": "month",
+      "currency": "EUR"
+    }
+  },
+  {
+    "id": "cvonline:1687574",
+    "site": "cvonline",
+    "url": "https://www.cvonline.lt/lt/vacancy/1687574",
+    "title": "Senior Supply Chain Manager",
+    "company": "Alliance for Recruitment, UAB",
+    "details": "2026-12-02",
+    "geo": "",
+    "description": "We are looking for a Senior Supply Manager to join a large retail and wholesale company operating across the Baltic states. What will you do? Calculate inventory requirements and plan orders, working with suppliers across Europe and international markets. Plan orders with longer lead times, forecasting demand 4–6 months in advance. Independently manage the entire order process once approved, including supplier communication, transportation coordination, customs procedures, and required documentation. Analyze historical sales and inventory data to forecast demand and calculate order quantities, including more complex orders with limited historical data. Present and justify order calculations and forecasts during internal meetings. Monitor stock availability, on-time deliveries, and other key supply chain performance indicators. Identify supply chain issues, propose practical solutions, and support workload distribution within the team when needed. At least 2 year of experience in supply management, with a solid understanding of the full supply and order planning cycle. Experience managing at least one complete seasonal cycle would be a significant advantage. Strong analytical skills, with the ability to independently analyze data, calculate inventory and order requirements, and work confidently with Excel. A strong sense of ownership and accountability, with the ability to independently manage your area of responsibility from initial calculations through to final delivery. Flexibility, adaptability, and a proactive approach to solving problems in a changing environment. Good English communication skills. Nice to have Experience working with inventory planning or demand forecasting systems. Previous experience as a senior specialist, team coordinator, or team lead. An educational background in mathematics, engineering, economics, or another analytical field. An annual performance bonus of up to one month’s salary, depending on company results. Accident insurance. A hybrid working model. Employee discounts on company products. Parking facilities. A pet-friendly office. An open and collaborative work culture, with the opportunity to actively contribute to ongoing improvements and changes.",
+    "salary": {
+      "lo": 2600,
+      "hi": 3300,
+      "net": false,
+      "period": "month",
+      "currency": "EUR"
+    }
+  },
+  {
+    "id": "cvonline:1684675",
+    "site": "cvonline",
+    "url": "https://www.cvonline.lt/lt/vacancy/1684675",
+    "title": "Key Account Manager",
+    "company": "Nestlē Baltics",
+    "details": "Hybrid · 2026-11-24",
+    "geo": "",
+    "description": "At Nestlé Purina,we’reon a mission to create richer lives for pets, the people who love them, and the planet we share. When you join Purina, you become part of a passionate,high performingteam where everyone belongs — and where your work makes a real difference. We are looking for a commercially driven Key Account Manager to own and grow Purina’s partnerships with leading retailers in Lithuania. Working hand in hand with key customers and our Baltic commercial teams, you will shape and deliver ambitious sales plans, win on the shelf and drive sustainable, profitable growth for some of the world’s most loved pet care brands. Plan the business: build annual customer plans, agree with Joint Business Planning priorities, promo plans, growth opportunities, and KPIs. Deliver results: achieve agreed personal and team KPIs, including OG, market share and profitability. Manage customers: run regular customer meetings, lead negotiations, and follow up agreed actions. Execute in market: manage short- and long-term promotions, in-store activations, new product launches and regular market visits. Plan the category: manage pet food category planning across subcategories and work with Demand Planners to ensure accurate stock needs. 2–3+ years of Key Account Management experience, with a proven track record of delivering top- and bottom-line results. Experience in pet care or a closely related category is a significant advantage; KAM experience in other FMCG categories is also highly valued. Strong negotiation and communication skills, with a talent for building trusted, win-win relationships. Strong planning, organizational, and analytical skills, with a data-driven approach to decisions. Resilient, agile, and positive when facing change and challenges. Fluent Lithuanian and English, both written and spoken. Valid category B driving license and readiness for regular business travel. Flexibility: flexible working hours and the option to work remotely up to 3 days a week. Well-being: additional health and life insurance. Rewards: salary range of EUR 3,700–4,000 Gross per month, plus an annual performance bonus. Mobility: company car for business and private use and free parking at the office. Pet-friendly office: bring your pet to work with you. Growth: worldwide learning and professional development opportunities across the Nestlé network. Great culture: a work atmosphere built on respect, cooperation and openness to diversity. Purpose: the chance to be part of a global family of brands with a purpose. Ifyou’reexcited by turning insight into impact — and want your work to matter for pets,peopleand the planet —we’dlove to hear from you. That’sthe power of Purina. Salary is based on candidate experience and competencies.",
+    "salary": {
+      "lo": 3700,
+      "hi": 4000,
+      "net": false,
+      "period": "month",
+      "currency": "EUR"
+    }
+  },
+  {
+    "id": "cvonline:1689121",
+    "site": "cvonline",
+    "url": "https://www.cvonline.lt/lt/vacancy/1689121",
+    "title": "Manager, Invoice to Pay",
+    "company": "Outokumpu Stainless, UAB",
+    "details": "Hybrid · 2026-12-07",
+    "geo": "",
+    "description": "University degree in Finance, Accounting, Business Administration, or a related field. 7+ years of relevant experience in Invoice to Pay, Procurement, Accounts Payable, or a similar finance operations environment. Proven leadership experience with the ability to motivate, develop, and inspire high-performing teams. Strong end-to-end Procure to Pay process expertise. Solid business and financial understanding, including experience with budgeting, headcount planning, KPI management, and operational performance management. Demonstrated experience in process improvement, standardization, and service excellence, balancing efficiency, quality, controls, and customer experience. Strong digital and data-driven mindset, with experience leveraging automation, analytics, and AI to improve productivity and service delivery. Good understanding of governance, internal controls, and risk management. Excellent stakeholder management, communication, and influencing skills, with the ability to collaborate effectively with operational teams, business partners, and senior leaders. Fluent English skills. Lead and develop the Invoice to Pay organization, building a high-performing team and fostering collaboration, continuous improvement, and a digital mindset. Ensure proper staffing, work allocation, performance management, capability development, engagement and resilience. Oversee the full end-to-end accounts payable operations and month-end closing, ensuring efficient collaboration between Procurement, Operations, Finance, and other stakeholders. Define and deliver the Invoice to Pay AOP, including budget, headcount, resource efficiency and key performance metrics aligned with Finance and business strategy. Drive process standardization, automation and data-driven improvements to enhance efficiency, quality, working capital and customer experience. Develop and maintain end-to-end Invoice to Pay processes in close collaboration with Process Owners, IT and other stakeholders. Ensure strong governance and compliance with proper accounting methods, internal controls, policies, and principles. Act as the escalation point and supporting body for the Invoice to Pay process area. Lead and contribute to transformation, system and Finance strategic initiatives, ensuring successful implementation within Finance Services. Act as the key Invoice to Pay interface with senior management, external partners and service providers. Join the Global Leader in Sustainability: Recognized among the top 100 most sustainable corporations worldwide. Bask in the modern ambiance of our Quadrum business center office (and worry not about parking—we've got you covered!). Enjoy hybrid work model and flexible working hours. Enjoy private health insurance and opportunity for contributions to a 3rd pillar pension fund (from day one!). Delight in partially supported lunches with colleagues and convenient travel arrangements. Flourish in a vibrant Scandinavian company culture where your manager is first and foremost your colleague. Expand your horizons personally and professionally with the Vilnius talent program, e-learning courses, volunteering, loyalty programs, and a host of other rewarding benefits.",
+    "salary": {
+      "lo": 6,
+      "hi": 7,
+      "net": false,
+      "period": "hour",
+      "currency": "EUR"
+    }
+  },
+  {
+    "id": "cvonline:1678516",
+    "site": "cvonline",
+    "url": "https://www.cvonline.lt/lt/vacancy/1678516",
+    "title": "Motor Insurance Product Manager",
+    "company": "ERGO Insurance SE Lietuvos filialas",
+    "details": "Hybrid · 2026-11-09",
+    "geo": "",
+    "description": "We're looking for a Product Manager for our Motor insurance products team — driving product development, harmonization, and analysis across the Baltics. Responsibilities: Lead the development of Motor insurance product concepts, business cases, and specifications. Conduct market and competitor analysis to identify trends, opportunities, and coverage gaps. Drive harmonization of Motor insurance products across the Baltic markets. Ensure and implement product documentation (T&Cs, Sales Instructions, IPIDs, EDMS register) to be accurate, current, and compliant. Ensure regulatory compliance of Motor insurance product documentation. Maintain group guidelines, alerts, and UW Net process content. Develop and deliver training materials for new product launches, features, and terms. Coordinate and lead the implementation of product changes, new underwriting rules, product launches, and product withdrawals. Drive optimization, automation, and AI-supported underwriting initiatives. Lead the harmonization and implementation of underwriting tools and dashboards. Requirements: Higher education in insurance, business, IT, or a related field, or equivalent professional experience. Experience in product management, business analysis, underwriting, or project management. Strong analytical and problem-solving skills, with the ability to balance strategic thinking and attention to detail. Excellent communication, collaboration, and facilitation skills. Experience with user story writing and requirements management tools (e.g., JIRA). Strong organizational skills with the ability to manage documentation accurately and ensure process quality. Ability to work both independently and collaboratively in a cross-functional and international environment. Proactive, self-driven, and focused on delivering high-quality results. Fluent in English, both written and spoken. We offer: Work-Life Balance. Work in a way that suits you – hybrid work model, workations, 5 additional vacation days, and flexible start times. Focus on Professional Growth. Join a successful, growing international company where you can learn, grow, and work towards your career goals. Financial Benefits and More. Health insurance after the probation period, substantial discounts on ERGO insurance products, home office setup compensation and gifts – all for ERGO employees. Supportive Community. A professional and always helpful team is the foundation of our daily work. We strengthen our sense of community through company events, team-building activities, volunteering (with one extra day off for this), and other initiatives. Salary: 3400-4200 €/mon. gross The final offer will depend on candidate‘s knowledge and experience. For applying, please send your CV in English. At ERGO, we ensure equal opportunities for all applicants, regardless of race, color, religion, sex, sexual orientation, age, gender identity or national origin.",
+    "salary": {
+      "lo": 3400,
+      "hi": 4200,
+      "net": false,
+      "period": "month",
+      "currency": "EUR"
+    }
+  }
+]

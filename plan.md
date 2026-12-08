@@ -123,6 +123,11 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   scan; `?empty` = empty profile); imported only under `import.meta.env.DEV`, absent from the build (checked).
   Same mock drives App.test.ts. `<html lang>` follows the language. CV bytes read via FileReader (jsdom has no
   `File.arrayBuffer`). Results has the optional Export CSV/JSON (§10) → `reports/export_run<N>.*` (in reset).
+- D55 A11y: axe-core (dev) runs over all six tabs on the mock, with data and empty (contrast rule off; covered
+  by theme.test.ts incl. focus ring ≥ 3:1). Hidden h2 per tab; persistent live region for toasts (errors
+  `role=alert`); skip link → `main#main`; language buttons carry `lang` + own-language name; decorative
+  emoji `aria-hidden`; job-card tags spelled out ("matched: …", "missing: …", "warning: …", "your skill: …");
+  reset `<dialog>` (native focus trap, Esc) focuses the word field and returns focus; global reduced motion.
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -241,15 +246,19 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   Checked in the real window: ⌘5 Settings (live preview), ⌘6 Profile.
 - 9.4 done (UI 76 tests): mock backend + App.test.ts (load, keyboard tabs, scan→toast→Results, empty profile →
   CV upload/apply, language switch), i18n fallback test, export buttons; D54. P9 code done.
+- 10.2 code done (UI 82 tests): `a11y.test.ts` (axe, skip link, dialog focus), focus/contrast test, `a11y.*`
+  (+ en/lt/ru); D55. Real window: Tab shows the skip link with focus ring. VoiceOver pass left to the user.
+  User test fix: uploaded-but-not-applied CV → Results says so (`app.cvState`), Profile shows a top "Apply" bar
+  and an upload toast with the query count.
 
 ## Open tasks
 
 ### M Thin Mac slice (D30) — after P3, before P4–P9 breadth
-Acceptance (open: live check by the user): `cargo tauri dev` on macOS runs a real polite scan and lists ranked jobs. Later phases extend these
+Acceptance (done 2026-12-08, user live scan): `cargo tauri dev` on macOS runs a real polite scan and lists ranked jobs. Later phases extend these
 pieces instead of rebuilding them.
 
 ### P4 jf-sources (§3)
-Acceptance (open: one manual live smoke run by the user): every fixture parses (snapshots); §15 portal tests pass.
+Acceptance (live smoke run by the user done 2026-12-08): every fixture parses (snapshots); §15 portal tests pass.
 
 ### P7 jf-platform (§9, §13)
 Acceptance (open, needs P8: CLI scan + reset command): on macOS the schedule fires a headless scan and reset
@@ -265,7 +274,8 @@ Acceptance (open for the user, live app): all of §11 reachable without menus; k
 three languages. Covered by App.test.ts on the mock; real-data look still pending (live smoke).
 
 ### P10 i18n + a11y (§11.6, §11.7)
-- 10.1 Review LT/RU wording in context (user). 10.2 A11y pass: labels, aria on tabs/modals/toasts, focus trap, focus ring, reduced motion, VoiceOver check.
+- 10.1 Review LT/RU wording in context (user).
+- 10.2 open: VoiceOver check by the user (code part done, see Status).
 
 ### P11 Packaging
 - 11.1 macOS `app` + `dmg`; then Windows `nsis`/`msi` (WebView2 bootstrapper, AUMID), Linux AppImage/deb (+rpm).

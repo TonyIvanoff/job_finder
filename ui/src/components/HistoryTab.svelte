@@ -15,6 +15,8 @@
   const rows = $derived((app.history ?? []).filter((h) => filterItems([h.item], query).length > 0));
 </script>
 
+<h2 class="visually-hidden">{app.t('tabs.history')}</h2>
+
 {#if app.history === null}
   <p class="muted">{app.t('history.loading')}</p>
 {:else if app.history.length === 0}

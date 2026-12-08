@@ -24,6 +24,8 @@
   }
 </script>
 
+<h2 class="visually-hidden">{app.t('tabs.scans')}</h2>
+
 {#if !app.summary || app.summary.runs.length === 0}
   <p class="muted">{app.t('header.no_scans')}</p>
 {:else}

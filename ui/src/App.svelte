@@ -37,9 +37,10 @@
   }
 </script>
 
+<a class="skip" href="#main">{app.t('a11y.skip')}</a>
 <Header />
 
-<main>
+<main id="main" tabindex="-1">
   <ProgressPanel {nowMs} />
   <Stats />
 
@@ -60,9 +61,25 @@
   </Tabs>
 </main>
 
-<Toasts closeLabel={app.t('app.close')} />
+<Toasts closeLabel={app.t('app.close')} label={app.t('a11y.messages')} />
 
 <style>
+  .skip {
+    position: absolute;
+    left: 0.5rem;
+    top: -3rem;
+    background: var(--jf-accent);
+    color: var(--jf-accent-fg);
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+    z-index: 20;
+  }
+  .skip:focus {
+    top: 0.5rem;
+  }
+  main:focus {
+    outline: none;
+  }
   main {
     padding: 1rem 1.5rem 2rem;
   }

@@ -92,11 +92,14 @@ describe('JobCard', () => {
     expect(el.textContent).toContain('NEW');
     expect(el.textContent).toContain('CVbankas');
     expect(el.textContent).toMatch(/3\s000–4\s000 €/);
-    expect(el.textContent).toContain('✓ backend');
-    expect(el.textContent).toContain('✗ frontend');
-    expect(el.textContent).toContain('⚠ requires german');
-    expect(el.textContent).toContain('★ tokio');
-    expect(r.getByText('✓ backend').getAttribute('title')).toBe('rust, sql');
+    const tags = r.getAllByRole('listitem').map((li) => li.textContent?.replace(/\s+/g, ' ').trim());
+    expect(tags).toEqual([
+      '✓matched: backend: rust, sql',
+      '✗missing: frontend',
+      '⚠warning: requires german',
+      '★your skill: tokio',
+    ]);
+    expect(r.getAllByRole('listitem')[0].getAttribute('title')).toBe('rust, sql');
   });
 
   it('opens the posting through open_target', async () => {
@@ -113,11 +116,22 @@ describe('ResultsTab', () => {
       items: [item(), item({ job_id: 'j2', title: 'PM', company: 'Beta', is_new: false })],
     };
     const r = render(ResultsTab);
-    expect(r.getByText('🆕 New (1)')).toBeTruthy();
-    expect(r.getByText('🕘 History (1)')).toBeTruthy();
+    expect(r.getByRole('heading', { name: 'New (1)' })).toBeTruthy();
+    expect(r.getByRole('heading', { name: 'History (1)' })).toBeTruthy();
     await fireEvent.input(r.getByRole('searchbox'), { target: { value: 'beta' } });
-    expect(r.getByText('🆕 New (0)')).toBeTruthy();
+    expect(r.getByRole('heading', { name: 'New (0)' })).toBeTruthy();
     expect(r.getByText('No new jobs in this scan.')).toBeTruthy();
+  });
+
+  it('CV uploaded but not applied: says so instead of asking to upload', async () => {
+    app.settings = { keywords: [] };
+    app.cvState = 'uploaded';
+    const r = render(ResultsTab);
+    expect(r.getByText(/uploaded but not applied yet/)).toBeTruthy();
+    expect(r.queryByText(/Upload your CV/)).toBeNull();
+    await fireEvent.click(r.getByRole('button', { name: 'Review and apply' }));
+    expect(app.tab).toBe('profile');
+    app.cvState = 'none';
   });
 
   it('empty profile state leads to the Profile tab', async () => {

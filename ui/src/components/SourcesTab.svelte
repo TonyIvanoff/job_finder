@@ -9,6 +9,7 @@
   const zero = $derived(new Set(app.summary?.zero_sources ?? []));
 </script>
 
+<h2 class="visually-hidden">{app.t('tabs.sources')}</h2>
 <p class="muted">{app.t('sources.gentle')}</p>
 
 {#if rows.length === 0}

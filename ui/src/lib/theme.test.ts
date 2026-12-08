@@ -50,6 +50,16 @@ describe('theme contrast', () => {
       });
     }
   }
+  for (const [name, theme] of [
+    ['light', light],
+    ['dark', dark],
+  ] as const) {
+    it(`${name}: focus ring and borders of controls ≥ 3 (non-text)`, () => {
+      expect(contrast(theme['focus'], theme['bg'])).toBeGreaterThanOrEqual(3);
+      expect(contrast(theme['focus'], theme['surface'])).toBeGreaterThanOrEqual(3);
+      expect(contrast(theme['bar-strong'], theme['bg'])).toBeGreaterThanOrEqual(3);
+    });
+  }
   it('danger button: white on #b42318', () => {
     expect(contrast('#ffffff', '#b42318')).toBeGreaterThanOrEqual(4.5);
   });

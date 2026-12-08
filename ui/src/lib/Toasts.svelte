@@ -2,12 +2,13 @@
   // Toasts, bottom right (spec §11). Announced politely; errors assertively.
   import { dismiss, toasts } from './toast-store.svelte';
 
-  let { closeLabel }: { closeLabel: string } = $props();
+  let { closeLabel, label }: { closeLabel: string; label: string } = $props();
 </script>
 
-<div class="toasts">
+<!-- Live regions exist before any toast, so screen readers announce new ones. -->
+<div class="toasts" role="region" aria-label={label} aria-live="polite" aria-relevant="additions">
   {#each toasts as t (t.id)}
-    <div class="toast {t.kind}" role={t.kind === 'error' ? 'alert' : 'status'}>
+    <div class="toast {t.kind}" role={t.kind === 'error' ? 'alert' : undefined}>
       <span>{t.text}</span>
       <button type="button" aria-label={closeLabel} onclick={() => dismiss(t.id)}>×</button>
     </div>

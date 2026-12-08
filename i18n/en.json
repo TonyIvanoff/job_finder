@@ -146,7 +146,9 @@
     "history_empty": "No jobs seen before.",
     "export_csv": "Export CSV",
     "export_json": "Export JSON",
-    "exported": "Saved to {path}"
+    "exported": "Saved to {path}",
+    "cv_not_applied": "Your CV is uploaded but not applied yet. Review the profile and press Apply profile.",
+    "to_apply": "Review and apply"
   },
   "report": {
     "title": "JobFinder report",
@@ -235,7 +237,7 @@
     "date": "Date"
   },
   "card": {
-    "score_label": "Score {score}",
+    "score_label": "Score",
     "fit": "fit {fit}",
     "new": "NEW",
     "seen": "first seen {first} · last seen {last}",
@@ -318,7 +320,9 @@
     "city": "City",
     "apply": "Apply profile",
     "restore": "Restore previous profile",
-    "after_apply": "Profile applied. Re-score (instant, existing jobs) or Scan (new search)."
+    "after_apply": "Profile applied. Re-score (instant, existing jobs) or Scan (new search).",
+    "todo": "Not applied yet — review the profile below, then press Apply profile.",
+    "uploaded": "CV read: {n} search queries found. Review them and press Apply profile."
   },
   "settings": {
     "rescore": "Re-score found jobs",
@@ -377,5 +381,13 @@
   "files": {
     "title": "Files",
     "path": "Data folder: {path}"
+  },
+  "a11y": {
+    "skip": "Skip to content",
+    "messages": "Messages",
+    "matched": "matched:",
+    "missing": "missing:",
+    "warning": "warning:",
+    "own_skill": "your skill:"
   }
 }

@@ -146,7 +146,9 @@
     "history_empty": "Anksčiau matytų skelbimų nėra.",
     "export_csv": "Eksportuoti CSV",
     "export_json": "Eksportuoti JSON",
-    "exported": "Išsaugota: {path}"
+    "exported": "Išsaugota: {path}",
+    "cv_not_applied": "Jūsų CV įkeltas, bet dar nepritaikytas. Peržiūrėkite profilį ir paspauskite „Pritaikyti profilį“.",
+    "to_apply": "Peržiūrėti ir pritaikyti"
   },
   "report": {
     "title": "JobFinder ataskaita",
@@ -235,7 +237,7 @@
     "date": "Data"
   },
   "card": {
-    "score_label": "Įvertis {score}",
+    "score_label": "Įvertis",
     "fit": "atitikimas {fit}",
     "new": "NAUJAS",
     "seen": "pirmą kartą {first} · paskutinį kartą {last}",
@@ -318,7 +320,9 @@
     "city": "Miestas",
     "apply": "Pritaikyti profilį",
     "restore": "Atkurti ankstesnį profilį",
-    "after_apply": "Profilis pritaikytas. Perskaičiuokite (iškart, esami skelbimai) arba ieškokite iš naujo."
+    "after_apply": "Profilis pritaikytas. Perskaičiuokite (iškart, esami skelbimai) arba ieškokite iš naujo.",
+    "todo": "Dar nepritaikyta — peržiūrėkite profilį žemiau ir paspauskite „Pritaikyti profilį“.",
+    "uploaded": "CV perskaitytas: rasta paieškos užklausų: {n}. Peržiūrėkite ir paspauskite „Pritaikyti profilį“."
   },
   "settings": {
     "rescore": "Perskaičiuoti rastus skelbimus",
@@ -377,5 +381,13 @@
   "files": {
     "title": "Failai",
     "path": "Duomenų aplankas: {path}"
+  },
+  "a11y": {
+    "skip": "Pereiti prie turinio",
+    "messages": "Pranešimai",
+    "matched": "atitinka:",
+    "missing": "trūksta:",
+    "warning": "įspėjimas:",
+    "own_skill": "jūsų įgūdis:"
   }
 }

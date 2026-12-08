@@ -34,6 +34,8 @@ class AppStore {
   history = $state<HistoryItem[] | null>(null);
   /** Editable settings (spec §8), as `get_settings` returns them. */
   settings = $state<Record<string, unknown> | null>(null);
+  /** The stored CV's state: none, uploaded (not applied) or applied. */
+  cvState = $state<'none' | 'uploaded' | 'applied'>('none');
   /** Own portals (spec §3.2). */
   portals = $state<PortalView[]>([]);
   tab = $state<Tab>('results');
@@ -89,6 +91,16 @@ class AppStore {
   get profileEmpty(): boolean {
     const k = this.settings?.['keywords'];
     return this.settings !== null && (!Array.isArray(k) || k.length === 0);
+  }
+
+  /** Read whether a CV is stored and applied. */
+  async loadCvState(): Promise<void> {
+    try {
+      const cv = await api.cvGet();
+      this.cvState = cv === null ? 'none' : cv.applied ? 'applied' : 'uploaded';
+    } catch {
+      // Shown as "no CV"; the Profile tab reports errors itself.
+    }
   }
 
   /** Portal id → name, for "★ name" labels. */
@@ -242,7 +254,7 @@ class AppStore {
     } catch {
       return () => {};
     }
-    await Promise.all([this.refresh(), this.poll(), this.loadPortals()]);
+    await Promise.all([this.refresh(), this.poll(), this.loadPortals(), this.loadCvState()]);
     let timer: ReturnType<typeof setTimeout> | undefined;
     const loop = (): void => {
       timer = setTimeout(

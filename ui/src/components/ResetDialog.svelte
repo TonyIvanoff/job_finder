@@ -15,9 +15,21 @@
   const word = $derived(app.t('reset.confirm_word'));
   const enabled = $derived(resetEnabled(typed, word) && !busy && !app.scanning && !app.otherProcess);
 
+  /** Where focus was before the dialog (given back on close). */
+  const opener = typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null;
+  let wordInput: HTMLInputElement | undefined = $state();
+
+  // Native modal: focus stays inside, Esc closes; start in the word field.
   $effect(() => {
     if (dialog && !dialog.open) dialog.showModal();
+    wordInput?.focus();
   });
+
+  /** Closed (button, Esc): hand focus back, then tell the parent. */
+  function closed(): void {
+    opener?.focus?.();
+    onclose();
+  }
 
   /** Delete everything, then reload the (now empty) app state. */
   async function confirm(): Promise<void> {
@@ -35,8 +47,8 @@
   }
 </script>
 
-<dialog bind:this={dialog} aria-labelledby="reset-h" {onclose}>
-  <h2 id="reset-h">🗑 {app.t('reset.title')}</h2>
+<dialog bind:this={dialog} aria-labelledby="reset-h" onclose={closed}>
+  <h2 id="reset-h"><span aria-hidden="true">🗑</span> {app.t('reset.title')}</h2>
   {#if result === null}
     <p>{app.t('reset.lead')}</p>
     <ul>
@@ -47,7 +59,7 @@
     <p><strong>{app.t('reset.undo')}</strong></p>
     <label>
       {app.t('reset.type', { word })}
-      <input type="text" bind:value={typed} autocomplete="off" />
+      <input bind:this={wordInput} type="text" bind:value={typed} autocomplete="off" />
     </label>
     {#if app.scanning || app.otherProcess}
       <p class="warn">{app.err('SCAN_RUNNING')}</p>

@@ -25,8 +25,8 @@
 </script>
 
 <article class="card">
-  <div class="score" aria-label={app.t('card.score_label', { score: dec2(item.score) })}>
-    <strong>{dec2(item.score)}</strong>
+  <div class="score">
+    <strong><span class="visually-hidden">{app.t('card.score_label')} </span>{dec2(item.score)}</strong>
     <span class="bar" aria-hidden="true"><span style:width="{Math.round(item.score * 100)}%"></span></span>
     <span class="muted">{app.t('card.fit', { fit: dec2(item.fit) })}</span>
   </div>
@@ -51,16 +51,28 @@
     </p>
     <ul class="tags">
       {#each Object.entries(a.matched) as [group, terms] (group)}
-        <li class="tag good" title={terms.join(', ')}>✓ {groupText(group, app.t)}</li>
+        <li class="tag good" title={terms.join(', ')}>
+          <span aria-hidden="true">✓</span><span class="visually-hidden">{app.t('a11y.matched')}</span>
+          {groupText(group, app.t)}<span class="visually-hidden">: {terms.join(', ')}</span>
+        </li>
       {/each}
       {#each a.missing as group (group)}
-        <li class="tag">✗ {groupText(group, app.t)}</li>
+        <li class="tag">
+          <span aria-hidden="true">✗</span><span class="visually-hidden">{app.t('a11y.missing')}</span>
+          {groupText(group, app.t)}
+        </li>
       {/each}
       {#each a.flags as flag (flag)}
-        <li class="tag warn">⚠ {flagText(flag, app.t)}</li>
+        <li class="tag warn">
+          <span aria-hidden="true">⚠</span><span class="visually-hidden">{app.t('a11y.warning')}</span>
+          {flagText(flag, app.t)}
+        </li>
       {/each}
       {#each a.custom as skill (skill)}
-        <li class="tag good">★ {skill}</li>
+        <li class="tag good">
+          <span aria-hidden="true">★</span><span class="visually-hidden">{app.t('a11y.own_skill')}</span>
+          {skill}
+        </li>
       {/each}
     </ul>
     <p class="meta">

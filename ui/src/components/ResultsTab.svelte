@@ -26,8 +26,13 @@
 
 {#if app.profileEmpty}
   <div class="empty-profile">
-    <p>{app.t('results.empty_profile')}</p>
-    <button type="button" class="primary" onclick={() => (app.tab = 'profile')}>{app.t('results.to_profile')}</button>
+    {#if app.cvState === 'uploaded'}
+      <p>{app.t('results.cv_not_applied')}</p>
+      <button type="button" class="primary" onclick={() => (app.tab = 'profile')}>{app.t('results.to_apply')}</button>
+    {:else}
+      <p>{app.t('results.empty_profile')}</p>
+      <button type="button" class="primary" onclick={() => (app.tab = 'profile')}>{app.t('results.to_profile')}</button>
+    {/if}
   </div>
 {/if}
 
@@ -49,7 +54,10 @@
   </div>
 
   <section aria-labelledby="new-h">
-    <h2 id="new-h">🆕 {app.t('results.new_section', { n: String(parts.fresh.length) })}</h2>
+    <h2 id="new-h">
+      <span aria-hidden="true">🆕</span>
+      {app.t('results.new_section', { n: String(parts.fresh.length) })}
+    </h2>
     {#if parts.fresh.length === 0}
       <p class="muted">{app.t('results.new_empty')}</p>
     {:else}
@@ -60,7 +68,10 @@
   </section>
 
   <section aria-labelledby="hist-h">
-    <h2 id="hist-h">🕘 {app.t('results.history_section', { n: String(parts.seen.length) })}</h2>
+    <h2 id="hist-h">
+      <span aria-hidden="true">🕘</span>
+      {app.t('results.history_section', { n: String(parts.seen.length) })}
+    </h2>
     {#if parts.seen.length === 0}
       <p class="muted">{app.t('results.history_empty')}</p>
     {:else}

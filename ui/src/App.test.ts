@@ -56,21 +56,24 @@ describe('App on the mock backend', () => {
     const input = r.container.querySelector('input[type=file]') as HTMLInputElement;
     await fireEvent.change(input, { target: { files: [file] } });
     await waitFor(() => expect(r.getByText('my-cv.pdf')).toBeTruthy());
-    const apply = r.getByRole('button', { name: 'Apply profile' }) as HTMLButtonElement;
+    expect(r.getByText(/Not applied yet/)).toBeTruthy();
+    // The top bar's Apply button (the same action sits under the profile).
+    const apply = r.getAllByRole('button', { name: 'Apply profile' })[0] as HTMLButtonElement;
     await waitFor(() => expect(apply.disabled).toBe(false));
     await fireEvent.click(apply);
     await waitFor(() => expect(app.profileEmpty).toBe(false));
-    expect(r.getByRole('status').textContent).toContain('Profile applied');
+    await waitFor(() => expect(r.getByRole('status').textContent).toContain('Profile applied'));
+    expect(r.queryByText(/Not applied yet/)).toBeNull();
   });
 
   it('language buttons switch the whole window', async () => {
     setBackend(mockBackend({ stepMs: 1 }));
     const r = render(App);
     await waitFor(() => expect(r.getByRole('tab', { name: 'Results' })).toBeTruthy());
-    await fireEvent.click(r.getByRole('button', { name: 'LT' }));
+    await fireEvent.click(r.getByRole('button', { name: 'Lietuvių' }));
     await waitFor(() => expect(r.getByRole('tab', { name: 'Rezultatai' })).toBeTruthy());
     expect(document.documentElement.lang).toBe('lt');
-    await fireEvent.click(r.getByRole('button', { name: 'RU' }));
+    await fireEvent.click(r.getByRole('button', { name: 'Русский' }));
     await waitFor(() => expect(r.getByRole('tab', { name: 'Результаты' })).toBeTruthy());
   });
 });

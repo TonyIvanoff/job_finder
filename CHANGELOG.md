@@ -25,7 +25,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); the project 
   page with the funnel, filters, ranking weights, new and earlier jobs, sources and errors (`latest.html`).
 - Command line: `jobfinder scan [--no-open]` runs a scan without the window; `--get <setting>` and
   `--set <setting>=<value>` read and change settings. Logs are kept in the `logs` folder.
+- Accessibility: skip link, screen-reader names for languages, tags and scores, announced messages, focus kept
+  in and returned from the delete dialog, reduced motion respected.
 - Results can be exported as CSV or JSON.
+- An uploaded CV that is not applied yet is now flagged in Results and at the top of Profile / CV, with an
+  Apply button there.
 - All tabs: Results (filter, New / History, full job cards), Full history, Scans, Sources (own portals ★,
   warning after 3 scans with 0 results), Profile / CV (drop or choose a file, edit and apply, restore),
   Settings (search, salary, sources, own portals with test, daily scan, files, delete all data).

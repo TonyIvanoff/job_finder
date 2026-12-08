@@ -7,6 +7,7 @@
   import { app } from '../lib/store.svelte';
   import { dateTimeText } from '../lib/summary';
   import QueryField from './QueryField.svelte';
+  import { toast } from '../lib/toast-store.svelte';
 
   /** Pre-filled "My skills" terms (spec §7.4). */
   const SKILLS_PREFILL = 30;
@@ -36,6 +37,7 @@
   /** Show a CV (new upload or the stored one). */
   function show(v: CvView | null): void {
     cv = v;
+    app.cvState = v === null ? 'none' : v.applied ? 'applied' : 'uploaded';
     groups = Object.fromEntries((v?.skills ?? []).map((g) => [g.group, true]));
     seed++;
   }
@@ -61,7 +63,9 @@
     busy = true;
     applied = false;
     try {
-      show(await call());
+      const v = await call();
+      show(v);
+      toast(app.t('cv.uploaded', { n: String(v.queries.length) }));
     } catch (e) {
       app.fail(e);
     } finally {
@@ -117,6 +121,7 @@
         .filter(([, on]) => on)
         .map(([g]) => g);
       cv = await api.cvApply({ queries, groups: picked, custom_skills: skills });
+      app.cvState = 'applied';
       applied = true;
       await app.loadSettings();
     } catch (e) {
@@ -131,6 +136,7 @@
     busy = true;
     try {
       cv = await api.cvRestore();
+      app.cvState = cv === null ? 'none' : cv.applied ? 'applied' : 'uploaded';
       applied = false;
       await app.loadSettings();
     } catch (e) {
@@ -141,6 +147,7 @@
   }
 </script>
 
+<h2 class="visually-hidden">{app.t('tabs.profile')}</h2>
 <p class="privacy">🔒 {app.t('cv.privacy')}</p>
 
 <div
@@ -178,6 +185,14 @@
 {:else if cv === null}
   <p class="muted">{app.t('cv.none')}</p>
 {:else}
+  {#if !cv.applied && !applied}
+    <div class="todo" role="status">
+      <p>{app.t('cv.todo')}</p>
+      <button type="button" class="primary" onclick={apply} disabled={busy || queries.length === 0}
+        >{app.t('cv.apply')}</button
+      >
+    </div>
+  {/if}
   <section class="cv" aria-label={app.t('cv.parsed')}>
     <p>
       <strong>{cv.file_name}</strong> · {dateTimeText(cv.uploaded_at)} ·
@@ -270,6 +285,22 @@
 {/if}
 
 <style>
+  .todo {
+    background: var(--jf-warn-bg);
+    border-radius: 6px;
+    padding: 0.7rem 1rem;
+    margin-bottom: 1rem;
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+  .todo p {
+    margin: 0;
+  }
   .privacy {
     margin-top: 0;
   }

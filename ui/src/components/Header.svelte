@@ -4,6 +4,9 @@
   import { app } from '../lib/store.svelte';
   import { dateTimeText, latestRun } from '../lib/summary';
 
+  /** Each language's own name (read in that language). */
+  const LANG_NAMES = { en: 'English', lt: 'Lietuvių', ru: 'Русский' } as const;
+
   const busy = $derived(app.scanning || app.otherProcess);
   const last = $derived(latestRun(app.summary));
 </script>
@@ -23,13 +26,19 @@
   <div class="actions">
     <div class="lang" role="group" aria-label={app.t('app.language')}>
       {#each LANGUAGES as l (l)}
-        <button type="button" class="secondary" aria-pressed={app.lang === l} onclick={() => app.chooseLang(l)}
-          >{l.toUpperCase()}</button
+        <button
+          type="button"
+          class="secondary"
+          lang={l}
+          aria-label={LANG_NAMES[l]}
+          aria-pressed={app.lang === l}
+          onclick={() => app.chooseLang(l)}>{l.toUpperCase()}</button
         >
       {/each}
     </div>
     <button type="button" class="primary" onclick={() => app.startScan()} disabled={busy}>
-      {busy ? `⏳ ${app.t('scan.running')}` : `🔎 ${app.t('scan.start')}`}
+      <span aria-hidden="true">{busy ? '⏳' : '🔎'}</span>
+      {busy ? app.t('scan.running') : app.t('scan.start')}
     </button>
   </div>
 </header>

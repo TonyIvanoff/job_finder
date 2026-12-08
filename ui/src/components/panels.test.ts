@@ -48,7 +48,7 @@ describe('Header', () => {
     expect(r2.getByText('Last scan: 2026-11-30 08:20')).toBeTruthy();
     const scan = r2.getByRole('button', { name: /Scanning/ }) as HTMLButtonElement;
     expect(scan.disabled).toBe(true);
-    expect(r2.getByRole('button', { name: 'EN' }).getAttribute('aria-pressed')).toBe('true');
+    expect(r2.getByRole('button', { name: 'English' }).getAttribute('aria-pressed')).toBe('true');
   });
 });
 

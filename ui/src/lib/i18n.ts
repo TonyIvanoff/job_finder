@@ -47,9 +47,14 @@ export function format(template: string, params: Record<string, string>): string
   return template.replace(/\{(\w+)\}/g, (match, name: string) => params[name] ?? match);
 }
 
+/** Look `key` up in `tables[lang]`, then in English; `undefined` if neither has it. */
+export function resolve(tables: Record<Lang, unknown>, lang: Lang, key: string): string | undefined {
+  return lookup(tables[lang], key) ?? lookup(tables.en, key);
+}
+
 /** Translate `key` in `lang`: that language → English fallback → the key. */
 export function translate(lang: Lang, key: string, params: Record<string, string> = {}): string {
-  const value = lookup(TABLES[lang], key) ?? lookup(TABLES.en, key);
+  const value = resolve(TABLES, lang, key);
   if (value === undefined) {
     return key;
   }

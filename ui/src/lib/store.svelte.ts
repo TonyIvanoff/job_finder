@@ -63,6 +63,8 @@ class AppStore {
   setLangLocal(lang: Lang): void {
     this.lang = lang;
     setLang(lang);
+    // Screen readers and hyphenation follow the page language.
+    if (typeof document !== 'undefined') document.documentElement.lang = lang;
   }
 
   /** Switch the language and save it (menus follow). */

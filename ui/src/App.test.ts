@@ -1,0 +1,76 @@
+// Plan 9.4: the whole window on the mock backend — load, tabs by keyboard,
+// a scan with progress and the finished toast, language switch, CV flow.
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/svelte';
+import { afterEach, describe, expect, it } from 'vitest';
+import App from './App.svelte';
+import { setBackend } from './lib/api';
+import { mockBackend } from './lib/mock';
+import { app } from './lib/store.svelte';
+import { toasts } from './lib/toast-store.svelte';
+
+afterEach(() => {
+  cleanup();
+  toasts.splice(0);
+  app.tab = 'results';
+  app.history = null;
+  app.summary = null;
+  app.results = null;
+  app.settings = null;
+  app.setLangLocal('en');
+});
+
+describe('App on the mock backend', () => {
+  it('loads data, switches tabs by keyboard, scans and reloads', async () => {
+    setBackend(mockBackend({ stepMs: 1 }));
+    const r = render(App);
+    await waitFor(() => expect(r.getByText(/New \(3\)/)).toBeTruthy());
+    expect(r.getByText(/Last scan:/)).toBeTruthy();
+    expect(r.getAllByRole('article').length).toBe(6);
+    await fireEvent.click(r.getByRole('button', { name: 'Export CSV' }));
+    await waitFor(() => expect(toasts.some((t) => t.text.startsWith('Saved to /mock'))).toBe(true));
+
+    const results = r.getByRole('tab', { name: 'Results' });
+    await fireEvent.keyDown(results, { key: 'ArrowRight' });
+    expect(app.tab).toBe('history');
+    await waitFor(() => expect(r.getByText(/matched in 6 scan/)).toBeTruthy());
+    await fireEvent.keyDown(r.getByRole('tab', { name: 'Full history' }), { key: 'End' });
+    expect(app.tab).toBe('settings');
+
+    await fireEvent.click(r.getByRole('button', { name: /Scan/ }));
+    await waitFor(() => expect(toasts.some((t) => t.text === '6 matching jobs, 0 new')).toBe(true));
+    expect(app.tab).toBe('results');
+    expect(app.scanning).toBe(false);
+    await waitFor(() => expect(r.getByText(/New \(0\)/)).toBeTruthy());
+  });
+
+  it('empty profile: Scan sends to Profile; upload and apply fill the queries', async () => {
+    setBackend(mockBackend({ stepMs: 1, empty: true }));
+    const r = render(App);
+    await waitFor(() => expect(r.getByText(/Your search profile is empty/)).toBeTruthy());
+    await waitFor(() => expect(r.getByText('No scans yet')).toBeTruthy());
+    await fireEvent.click(r.getByRole('button', { name: /Scan/ }));
+    await waitFor(() => expect(app.tab).toBe('profile'));
+    expect(toasts[0].text).toContain('Upload a CV');
+
+    const file = new File(['x'.repeat(300)], 'my-cv.pdf', { type: 'application/pdf' });
+    const input = r.container.querySelector('input[type=file]') as HTMLInputElement;
+    await fireEvent.change(input, { target: { files: [file] } });
+    await waitFor(() => expect(r.getByText('my-cv.pdf')).toBeTruthy());
+    const apply = r.getByRole('button', { name: 'Apply profile' }) as HTMLButtonElement;
+    await waitFor(() => expect(apply.disabled).toBe(false));
+    await fireEvent.click(apply);
+    await waitFor(() => expect(app.profileEmpty).toBe(false));
+    expect(r.getByRole('status').textContent).toContain('Profile applied');
+  });
+
+  it('language buttons switch the whole window', async () => {
+    setBackend(mockBackend({ stepMs: 1 }));
+    const r = render(App);
+    await waitFor(() => expect(r.getByRole('tab', { name: 'Results' })).toBeTruthy());
+    await fireEvent.click(r.getByRole('button', { name: 'LT' }));
+    await waitFor(() => expect(r.getByRole('tab', { name: 'Rezultatai' })).toBeTruthy());
+    expect(document.documentElement.lang).toBe('lt');
+    await fireEvent.click(r.getByRole('button', { name: 'RU' }));
+    await waitFor(() => expect(r.getByRole('tab', { name: 'Результаты' })).toBeTruthy());
+  });
+});

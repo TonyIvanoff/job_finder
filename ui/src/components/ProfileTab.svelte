@@ -88,8 +88,25 @@
       app.fail({ code: 'TOO_LARGE', detail: '' });
       return;
     }
-    const bytes = Array.from(new Uint8Array(await file.arrayBuffer()));
+    let buf: ArrayBuffer;
+    try {
+      buf = await readFile(file);
+    } catch (e) {
+      app.fail(e);
+      return;
+    }
+    const bytes = Array.from(new Uint8Array(buf));
     await upload(() => api.cvUploadBytes(file.name, bytes));
+  }
+
+  /** A file's bytes (FileReader: works in every webview and in tests). */
+  function readFile(file: File): Promise<ArrayBuffer> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as ArrayBuffer);
+      reader.onerror = () => reject({ code: 'CV_UNREADABLE', detail: '' });
+      reader.readAsArrayBuffer(file);
+    });
   }
 
   /** Apply the edited profile. */

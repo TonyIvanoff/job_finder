@@ -143,7 +143,10 @@
     "new_section": "Новые ({n})",
     "new_empty": "В этом поиске новых вакансий нет.",
     "history_section": "История ({n})",
-    "history_empty": "Ранее виденных вакансий нет."
+    "history_empty": "Ранее виденных вакансий нет.",
+    "export_csv": "Экспорт CSV",
+    "export_json": "Экспорт JSON",
+    "exported": "Сохранено: {path}"
   },
   "report": {
     "title": "Отчёт JobFinder",

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { format, getLang, setLang, t } from './i18n';
+import { format, getLang, resolve, setLang, t, translate } from './i18n';
 
 describe('format', () => {
   it('substitutes known params', () => {
@@ -24,5 +24,22 @@ describe('t', () => {
     setLang('lt');
     expect(getLang()).toBe('lt');
     expect(t('app.not_there')).toBe('app.not_there');
+  });
+});
+
+describe('fallback', () => {
+  const tables = { en: { a: { b: 'English' }, only_en: 'E' }, lt: { a: { b: 'Lietuviškai' } }, ru: {} };
+
+  it('active language → English → undefined', () => {
+    expect(resolve(tables, 'lt', 'a.b')).toBe('Lietuviškai');
+    expect(resolve(tables, 'lt', 'only_en')).toBe('E');
+    expect(resolve(tables, 'ru', 'a.b')).toBe('English');
+    expect(resolve(tables, 'ru', 'a')).toBeUndefined();
+    expect(resolve(tables, 'en', 'nope')).toBeUndefined();
+  });
+
+  it('real tables: params in every language', () => {
+    expect(translate('lt', 'scan.done', { shown: '3', new: '1' })).toContain('3');
+    expect(translate('ru', 'header.last_scan', { date: 'D' })).toContain('D');
   });
 });

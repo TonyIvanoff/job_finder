@@ -143,7 +143,10 @@
     "new_section": "Nauji ({n})",
     "new_empty": "Šioje paieškoje naujų skelbimų nėra.",
     "history_section": "Istorija ({n})",
-    "history_empty": "Anksčiau matytų skelbimų nėra."
+    "history_empty": "Anksčiau matytų skelbimų nėra.",
+    "export_csv": "Eksportuoti CSV",
+    "export_json": "Eksportuoti JSON",
+    "exported": "Išsaugota: {path}"
   },
   "report": {
     "title": "JobFinder ataskaita",

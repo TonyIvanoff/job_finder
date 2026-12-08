@@ -119,6 +119,10 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   + window drop (paths → `cv_upload_path`, only while the Profile tab is open) + file input fallback
   (bytes). Query fields preview via `parse_queries` (Rust) and save its items. Salary target raised to the
   minimum on save. Reset uses a `<dialog>`; gating = Rust `confirm_ok` rule. Error texts for all backend codes.
+- D54 Browser dev: `npm run dev` without a Tauri host uses `lib/mock.ts` (in-memory, invented data, simulated
+  scan; `?empty` = empty profile); imported only under `import.meta.env.DEV`, absent from the build (checked).
+  Same mock drives App.test.ts. `<html lang>` follows the language. CV bytes read via FileReader (jsdom has no
+  `File.arrayBuffer`). Results has the optional Export CSV/JSON (§10) → `reports/export_run<N>.*` (in reset).
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -235,6 +239,8 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
 - 9.3 done (UI 71 tests, `jobfinder` 40): JobCard, Results/History/Scans/Sources/Profile/Settings tabs,
   QueryField, PortalsSection, ResetDialog; `jobs.ts`, `settings-form.ts`; Rust row/summary additions; D53.
   Checked in the real window: ⌘5 Settings (live preview), ⌘6 Profile.
+- 9.4 done (UI 76 tests): mock backend + App.test.ts (load, keyboard tabs, scan→toast→Results, empty profile →
+  CV upload/apply, language switch), i18n fallback test, export buttons; D54. P9 code done.
 
 ## Open tasks
 
@@ -255,9 +261,8 @@ Acceptance (macOS; checked: second launch focuses, ⌘Q quits + saves window.jso
 run with GUI open shows progress.
 
 ### P9 ui (§11) — add en/lt/ru strings with each component
-- 9.4 Mock `invoke` for browser dev; vitest: job card escaping, chart, i18n fallback, validation, reset gating,
-  close banner.
-Acceptance: all of §11 reachable without menus; keyboard-only works; usable in all three languages.
+Acceptance (open for the user, live app): all of §11 reachable without menus; keyboard-only works; usable in all
+three languages. Covered by App.test.ts on the mock; real-data look still pending (live smoke).
 
 ### P10 i18n + a11y (§11.6, §11.7)
 - 10.1 Review LT/RU wording in context (user). 10.2 A11y pass: labels, aria on tabs/modals/toasts, focus trap, focus ring, reduced motion, VoiceOver check.

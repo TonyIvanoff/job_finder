@@ -1,6 +1,8 @@
 <script lang="ts">
   // Results (spec §11.4.1): latest completed run, filter, New / History.
+  import { api } from '../lib/api';
   import { filterItems, splitNew } from '../lib/jobs';
+  import { toast } from '../lib/toast-store.svelte';
   import { app } from '../lib/store.svelte';
   import { dateTimeText } from '../lib/summary';
   import JobCard from './JobCard.svelte';
@@ -9,6 +11,16 @@
 
   const items = $derived(filterItems(app.results?.items ?? [], query));
   const parts = $derived(splitNew(items));
+  /** Export the run's results (spec §10, optional). */
+  async function exportAs(format: 'csv' | 'json'): Promise<void> {
+    try {
+      const path = await api.exportView(format, app.results?.run_id ?? null);
+      toast(app.t('results.exported', { path }));
+    } catch (e) {
+      app.fail(e);
+    }
+  }
+
   const run = $derived(app.summary?.runs.find((r) => r.id === app.results?.run_id) ?? null);
 </script>
 
@@ -30,6 +42,10 @@
     {#if run}
       <span class="muted">{app.t('results.heading', { date: dateTimeText(run.started) })}</span>
     {/if}
+    <span class="export">
+      <button type="button" class="secondary" onclick={() => exportAs('csv')}>{app.t('results.export_csv')}</button>
+      <button type="button" class="secondary" onclick={() => exportAs('json')}>{app.t('results.export_json')}</button>
+    </span>
   </div>
 
   <section aria-labelledby="new-h">
@@ -81,6 +97,11 @@
     border: 1px solid var(--jf-border);
     border-radius: 6px;
     padding: 0.4rem 0.55rem;
+  }
+  .export {
+    margin-left: auto;
+    display: flex;
+    gap: 0.4rem;
   }
   h2 {
     font-size: 1.05rem;

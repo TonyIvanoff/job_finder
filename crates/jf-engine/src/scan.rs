@@ -1069,4 +1069,82 @@ mod tests {
         let (stats2, sources2, _, csv2, html2) = full_scan().await;
         assert_eq!((stats2, sources2, csv2, html2), (stats, sources, csv, html));
     }
+
+    /// Reset completeness (plan 7.4, CLAUDE.md "add every new artifact"):
+    /// everything a scan, its reports, progress and a CV upload + apply write
+    /// is a known artifact, and reset leaves an empty, verified folder.
+    #[tokio::test(start_paused = true)]
+    async fn reset_removes_every_artifact() {
+        use jf_platform::constants::{CONFIG_BACKUP_FILE, CONFIG_FILE, CV_PROFILE_FILE, DB_FILE, SCAN_STATE_FILE};
+        use jf_platform::reset::{ResetHooks, is_known_artifact, reset_all};
+        let r = rig();
+        let data = r.dir.path().to_path_buf();
+        let store = Mutex::new(Store::open(&data.join(DB_FILE)).unwrap());
+        let progress = crate::progress::Progress::new(Arc::new(r.clock.clone()), Some(data.join(SCAN_STATE_FILE)));
+        let lock = data.join("scan.lock");
+        let on = |e: ScanEvent| progress.on(&e);
+        let env = ScanEnv {
+            store: &store,
+            client: &r.client,
+            clock: &r.clock,
+            sources: &r.sources,
+            portal_client: None,
+            portal_robots: None,
+            lock_path: &lock,
+        };
+        let out = run_scan(&cfg(), env, &on).await.unwrap();
+        crate::report::write_run_reports(&data, &store, out.run_id, &cfg()).unwrap();
+        // CV upload, profile state and apply (config + backup).
+        let cv = include_bytes!("../../../fixtures/cv/sample.txt");
+        jf_cv::store::store_cv(&data, jf_cv::extract::CvFormat::Txt, cv).unwrap();
+        let text = String::from_utf8_lossy(cv);
+        let profile = jf_cv::parse::parse_cv(&text, 2026);
+        let patch = jf_cv::profile::build_profile_patch(&profile, &Config::default(), None);
+        jf_cv::profile::apply_patch(&data.join(CONFIG_FILE), &data.join(CONFIG_BACKUP_FILE), &patch).unwrap();
+        let state = jf_cv::profile::CvState {
+            file_name: "sample.txt".into(),
+            uploaded_at: String::new(),
+            profile,
+            patch,
+            applied: true,
+            applied_at: None,
+        };
+        jf_cv::profile::save_state(&data.join(CV_PROFILE_FILE), &state).unwrap();
+        // A scan still "running": its state file is on disk.
+        progress.on(&ScanEvent::Started { run_id: 99 });
+
+        let names: Vec<String> = std::fs::read_dir(&data)
+            .unwrap()
+            .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+            .collect();
+        assert!(names.len() >= 8, "{names:?}");
+        for n in &names {
+            assert!(
+                is_known_artifact(n),
+                "unknown artifact {n}: add it to jf_platform::reset::ARTIFACTS"
+            );
+        }
+
+        /// Hooks over the test's store.
+        struct H<'a>(&'a Mutex<Store>);
+        impl ResetHooks for H<'_> {
+            fn scanning(&self) -> bool {
+                false
+            }
+            fn remove_schedule(&mut self) -> Result<(), String> {
+                Ok(())
+            }
+            fn schedule_installed(&self) -> bool {
+                false
+            }
+            fn close_logging(&mut self) {}
+            fn close_database(&mut self) {
+                *self.0.lock().unwrap() = Store::open(Path::new(":memory:")).unwrap();
+            }
+            fn clear_memory(&mut self) {}
+        }
+        let report = reset_all(&data, &[], &mut H(&store), "DELETE", "DELETE").unwrap();
+        assert!(report.clean() && report.errors.is_empty(), "{report:?}");
+        assert_eq!(std::fs::read_dir(&data).unwrap().count(), 0);
+    }
 }

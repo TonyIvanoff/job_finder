@@ -11,13 +11,16 @@
     "BAD_URL": "Šios nuorodos atidaryti negalima.",
     "NOT_FOUND": "Kol kas nėra ką atidaryti (pvz., ataskaitos nėra iki pirmosios paieškos).",
     "OPEN_FAILED": "Sistema negalėjo to atidaryti.",
+    "NOT_CONFIRMED": "Įrašykite patvirtinimo žodį tiksliai.",
     "unknown": "Įvyko klaida ({code})."
   },
   "notifications": {
     "scan_done": "Tinkamų skelbimų: {shown}, naujų: {new}"
   },
   "menu": {},
-  "reset": {},
+  "reset": {
+    "confirm_word": "TRINTI"
+  },
   "scan": {
     "start": "Ieškoti",
     "running": "Ieškoma…",

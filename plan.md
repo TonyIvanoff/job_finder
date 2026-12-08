@@ -76,6 +76,12 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
 - D47 `open_target` kinds: `url`, `data_folder`, `report` (reports/latest.html), `config`; the page never sends a
   path. "Open config" creates `config.json` as `{}` if missing (no overrides = same settings) instead of
   NOT_FOUND. Checks live in `jf_platform::open` (shared with the CLI, which opens via `open_command`).
+- D48 Reset core in `jf_platform::reset`: `reset_all(data_dir, outside, hooks, typed, word)` empties the whole data
+  folder (so every artifact is covered), removes web-view data outside it (`webview_dirs`), calls `ResetHooks`
+  in order (schedule → logging → database → … → memory), recreates the folder and verifies (remaining paths,
+  schedule left); errors collected, not fatal. `ARTIFACTS` + `is_known_artifact` back a completeness test in
+  jf-engine (scan + reports + progress + CV apply). Confirm word in i18n `reset.confirm_word`, case-insensitive.
+  No old-version folders exist yet (first version). App wiring (`reset_all` command) is P8.
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -175,6 +181,8 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   Firing a headless scan needs the CLI (8.1).
 - 7.3 done: `jf_platform::open` (checked_url, target_path, resolve → NOT_FOUND/BAD_TARGET/BAD_URL, ensure_config,
   open_command per OS; D47); app `open_target` uses it; errors NOT_FOUND / OPEN_FAILED (+ en/lt/ru).
+- 7.4 done (`jf-platform` 20 tests): `reset` (D48), completeness test in jf-engine; NOT_CONFIRMED + confirm word
+  (+ en/lt/ru). P7 code done; acceptance waits for P8.
 
 ## Open tasks
 
@@ -186,10 +194,8 @@ pieces instead of rebuilding them.
 Acceptance (open: one manual live smoke run by the user): every fixture parses (snapshots); §15 portal tests pass.
 
 ### P7 jf-platform (§9, §13)
-- 7.4 Reset (§13): refuse while scanning; order: schedule → logging → DB → webview → delete data children →
-  in-memory state → recreate folder; verification report; localised confirm word; completeness test (add every
-  new artifact to it); neutral profile afterwards.
-Acceptance: builder and reset tests pass; on macOS the schedule fires a headless scan and reset removes it.
+Acceptance (open, needs P8: CLI scan + reset command): on macOS the schedule fires a headless scan and reset
+removes it. Builder and reset tests pass.
 
 ### P8 src-tauri
 - 8.1 CLI (clap) + `--get/--set`; logging (`logs/app.log`, `logs/scan.log`, never CV text); `AppState`;

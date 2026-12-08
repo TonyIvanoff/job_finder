@@ -11,13 +11,16 @@
     "BAD_URL": "This link can't be opened.",
     "NOT_FOUND": "There is nothing to open yet (for example, no report before the first scan).",
     "OPEN_FAILED": "The system could not open it.",
+    "NOT_CONFIRMED": "Type the confirmation word exactly.",
     "unknown": "Something went wrong ({code})."
   },
   "notifications": {
     "scan_done": "{shown} matching jobs, {new} new"
   },
   "menu": {},
-  "reset": {},
+  "reset": {
+    "confirm_word": "DELETE"
+  },
   "scan": {
     "start": "Scan",
     "running": "Scanning…",

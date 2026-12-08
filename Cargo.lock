@@ -2223,6 +2223,7 @@ dependencies = [
  "futures-util",
  "insta",
  "jf-core",
+ "jf-cv",
  "jf-net",
  "jf-platform",
  "jf-sources",

@@ -62,6 +62,7 @@ pub mod constants {
 
 pub mod data_dir;
 pub mod open;
+pub mod reset;
 pub mod scheduler;
 
 #[cfg(test)]

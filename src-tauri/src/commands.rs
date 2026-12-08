@@ -2,26 +2,16 @@
 //! `get_scan_state`, `scan_start`, `get_results`. Errors reach the UI as
 //! `{code, detail}` with stable codes.
 
+use crate::runner::{Sink, scan_and_report};
 use crate::state::{AppState, ScanGuard};
 use jf_core::config::Config;
 use jf_core::overrides::Overrides;
 use jf_engine::lock::ScanLock;
 use jf_engine::progress::{Progress, ProgressState, read_scan_state};
-use jf_engine::report::write_run_reports;
-use jf_engine::scan::{ScanEnv, ScanEvent, ScanOutcome, run_scan};
-use jf_net::clamp::{RateSettings, clamp_rate};
+use jf_engine::scan::ScanEvent;
 use jf_net::clock::{Clock, SystemClock};
-use jf_net::cooldown::CooldownStore;
-use jf_net::events::{NetEvent, NetLog};
-use jf_net::fetch::ReqwestFetcher;
-use jf_net::limiter::{Limiter, RandomJitter};
-use jf_net::retry::PoliteClient;
-use jf_net::robots::RobotsChecker;
-use jf_net::ssrf::SystemResolver;
-use jf_platform::constants::{self, CONFIG_FILE, COOLDOWN_FILE, SCAN_LOCK_FILE, SCAN_STATE_FILE};
+use jf_platform::constants::{self, CONFIG_FILE, SCAN_LOCK_FILE, SCAN_STATE_FILE};
 use jf_platform::open::{Openable, ensure_config, resolve};
-use jf_sources::portal::portal_sources;
-use jf_sources::source::Source;
 use jf_store::queries::ResultWithJob;
 use serde::Serialize;
 use std::path::Path;
@@ -141,11 +131,6 @@ fn load_config(data_dir: &Path) -> Result<Config, CmdError> {
         .map_err(|e| CmdError::new("CONFIG_ERROR", e))
 }
 
-/// The built-in sources, set up from the config.
-fn sources(cfg: &Config) -> Vec<Box<dyn Source>> {
-    jf_sources::sites::built_in(cfg)
-}
-
 /// Start a scan in the background. Progress arrives as [`EV_PROGRESS`]
 /// events, the end as [`EV_FINISHED`].
 #[tauri::command]
@@ -162,19 +147,25 @@ pub fn scan_start(app: AppHandle, state: State<'_, AppState>) -> Result<(), CmdE
     }
     let data_dir = state.data_dir.clone();
     let store = Arc::clone(&state.store);
+    let log = state.log.clone();
     let clock: Arc<dyn Clock> = Arc::new(SystemClock);
     let progress = Arc::new(Progress::new(Arc::clone(&clock), Some(data_dir.join(SCAN_STATE_FILE))));
     let slot = Arc::clone(&state.progress);
     *slot.lock().unwrap_or_else(PoisonError::into_inner) = Some(Arc::clone(&progress));
     tauri::async_runtime::spawn(async move {
         let _guard = guard;
-        let result = scan(&app, &cfg, &data_dir, &store, clock, &progress).await;
-        if let Ok(out) = &result {
-            // Best effort: the scan is saved either way.
-            if let Err(e) = write_run_reports(&data_dir, &store, out.run_id, &cfg) {
-                let _ = app.emit(EV_PROGRESS, ScanEvent::Log(format!("⚠ report: {}", e.code())));
-            }
-        }
+        let sink: Sink = {
+            let (app, progress) = (app.clone(), Arc::clone(&progress));
+            let log = log.clone();
+            Arc::new(move |e: ScanEvent| {
+                progress.on(&e);
+                if let ScanEvent::Log(line) = &e {
+                    log.scan(line);
+                }
+                let _ = app.emit(EV_PROGRESS, e);
+            })
+        };
+        let result = scan_and_report(&cfg, &data_dir, &store, clock, sink).await;
         progress.finish();
         *slot.lock().unwrap_or_else(PoisonError::into_inner) = None;
         let finished = match result {
@@ -194,76 +185,6 @@ pub fn scan_start(app: AppHandle, state: State<'_, AppState>) -> Result<(), CmdE
         let _ = app.emit(EV_FINISHED, finished);
     });
     Ok(())
-}
-
-/// Build the polite client from the config and run one scan.
-async fn scan(
-    app: &AppHandle,
-    cfg: &Config,
-    data_dir: &Path,
-    store: &std::sync::Mutex<jf_store::Store>,
-    clock: Arc<dyn Clock>,
-    progress: &Arc<Progress>,
-) -> Result<ScanOutcome, CmdError> {
-    let emit = |e: ScanEvent| {
-        progress.on(&e);
-        let _ = app.emit(EV_PROGRESS, e);
-    };
-    let clamped = clamp_rate(&RateSettings {
-        interval_seconds: cfg.rate.interval_seconds,
-        per_host: cfg.rate.per_host.clone(),
-        jitter: cfg.rate.jitter,
-        max_retries: cfg.rate.max_retries,
-        cooldown_hours: cfg.rate.cooldown_hours,
-        delay_seconds: cfg.delay_seconds,
-    });
-    let offset = *chrono::Local::now().offset();
-    for w in &clamped.warnings {
-        emit(ScanEvent::Log(w.line(offset)));
-    }
-    let fetcher = ReqwestFetcher::new().map_err(|e| CmdError::new(e.code(), e))?;
-    let limiter = Arc::new(Limiter::new(clamped.limits, Arc::clone(&clock), Arc::new(RandomJitter)));
-    let cooldowns = Arc::new(CooldownStore::load(data_dir.join(COOLDOWN_FILE), clock.wall()));
-    let net_log: NetLog = {
-        let net_app = app.clone();
-        let net_progress = Arc::clone(progress);
-        Arc::new(move |e: NetEvent| {
-            let ev = ScanEvent::Log(e.line(offset));
-            net_progress.on(&ev);
-            let _ = net_app.emit(EV_PROGRESS, ev);
-        })
-    };
-    let client = PoliteClient::new(
-        Arc::new(fetcher),
-        Arc::clone(&limiter),
-        Arc::clone(&clock),
-        clamped.policy,
-    )
-    .with_cooldowns(Arc::clone(&cooldowns))
-    .with_log(Arc::clone(&net_log));
-    // Own portals go through the SSRF-guarded fetcher; same limiter and
-    // cooldowns, so per-host politeness holds across both clients.
-    let portal_fetcher =
-        ReqwestFetcher::for_portals(Arc::new(SystemResolver)).map_err(|e| CmdError::new(e.code(), e))?;
-    let portal_client = Arc::new(
-        PoliteClient::new(Arc::new(portal_fetcher), limiter, Arc::clone(&clock), clamped.policy)
-            .with_cooldowns(cooldowns)
-            .with_log(net_log),
-    );
-    let portal_robots = Arc::new(RobotsChecker::new(Arc::clone(&portal_client)));
-    let mut sources = sources(cfg);
-    sources.extend(portal_sources(&cfg.custom_sources, &portal_client, &portal_robots));
-    let lock_path = data_dir.join(SCAN_LOCK_FILE);
-    let env = ScanEnv {
-        store,
-        client: &client,
-        clock: clock.as_ref(),
-        sources: &sources,
-        portal_client: Some(&portal_client),
-        portal_robots: Some(&portal_robots),
-        lock_path: &lock_path,
-    };
-    run_scan(cfg, env, &emit).await.map_err(|e| CmdError::new(e.code(), e))
 }
 
 /// Open something outside the app (checked in Rust, `jf_platform::open`):

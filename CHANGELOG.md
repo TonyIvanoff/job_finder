@@ -23,4 +23,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); the project 
   Lithuanian queries are searched in English on EU boards and LinkedIn.
 - Each scan writes a report to the `reports` folder: a CSV of all collected jobs (opens in Excel) and an HTML
   page with the funnel, filters, ranking weights, new and earlier jobs, sources and errors (`latest.html`).
+- Command line: `jobfinder scan [--no-open]` runs a scan without the window; `--get <setting>` and
+  `--set <setting>=<value>` read and change settings. Logs are kept in the `logs` folder.
 - Scan progress shows the elapsed time, and a scan started elsewhere (background run) shows its phase and log.

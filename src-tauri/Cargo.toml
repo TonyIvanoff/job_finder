@@ -39,6 +39,7 @@ jf-platform = { path = "../crates/jf-platform" }
 anyhow = "1.0.105"
 chrono = { version = "0.4.45", default-features = false, features = ["std", "clock"] }
 ts-rs = "12.0.1"
+clap = { version = "4", features = ["derive"] }
 
 [dev-dependencies]
 tempfile = "3.27.0"

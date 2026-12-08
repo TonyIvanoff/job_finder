@@ -82,6 +82,13 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   schedule left); errors collected, not fatal. `ARTIFACTS` + `is_known_artifact` back a completeness test in
   jf-engine (scan + reports + progress + CV apply). Confirm word in i18n `reset.confirm_word`, case-insensitive.
   No old-version folders exist yet (first version). App wiring (`reset_all` command) is P8.
+- D49 CLI (clap): no args or only `-psn_…` → window; otherwise strict parsing (typos exit 2, never open the
+  window). `--set`: top-level key must exist, value JSON-else-string, whole config must deserialise and pass
+  `validate_config` before saving (nothing saved on error); `--get` walks the merged settings. Headless scan =
+  `runner::scan_and_report` (shared with the window), prints progress lines + the notification text, writes
+  `scan_state.json`, `logs/scan.log`, reports, opens `latest.html` unless `--no-open`. Logs: own tiny logger,
+  timestamped lines, rotate at 1 MB to `.1`. Still for 8.3: `--scheduled` handoff to a running window, the
+  system notification, window geometry, Windows `AttachConsole`.
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -183,6 +190,9 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   open_command per OS; D47); app `open_target` uses it; errors NOT_FOUND / OPEN_FAILED (+ en/lt/ru).
 - 7.4 done (`jf-platform` 20 tests): `reset` (D48), completeness test in jf-engine; NOT_CONFIRMED + confirm word
   (+ en/lt/ru). P7 code done; acceptance waits for P8.
+- 8.1 done (`jobfinder` 14 tests): `cli` (parse, settings get/set, run_scan, run_settings), `runner` (shared
+  scan + reports), `logging` (app/scan logs), `schedule::target`, startup with schedule self-repair; D49.
+  Checked by hand: `--get`, unknown key, bad subcommand, `--help`, `scan --no-open` → NO_KEYWORDS + app.log.
 
 ## Open tasks
 
@@ -198,8 +208,6 @@ Acceptance (open, needs P8: CLI scan + reset command): on macOS the schedule fir
 removes it. Builder and reset tests pass.
 
 ### P8 src-tauri
-- 8.1 CLI (clap) + `--get/--set`; logging (`logs/app.log`, `logs/scan.log`, never CV text); `AppState`;
-  startup: data dir → store → interrupted fix-up → schedule repair → window geometry.
 - 8.2 Commands (list above), errors as `{code, detail}`; capabilities main-only; strict CSP
   (`default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self';
   connect-src ipc: http://ipc.localhost`); progress forwarder.

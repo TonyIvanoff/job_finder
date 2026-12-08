@@ -9,7 +9,11 @@
 //! `ui://close-blocked`; the scan finishes and saves. When idle, closing
 //! quits. Menus, tray, CLI and the scheduled path come in P8.
 
+pub mod cli;
 pub mod commands;
+pub mod logging;
+pub mod runner;
+pub mod schedule;
 pub mod state;
 
 use state::AppState;
@@ -23,9 +27,59 @@ fn scanning(app: &tauri::AppHandle) -> bool {
     app.try_state::<AppState>().is_some_and(|s| s.is_scanning())
 }
 
-/// Build and run the Tauri application.
-#[cfg_attr(mobile, tauri::mobile_entry_point)]
+/// Entry point: the command line decides between the window and a CLI mode
+/// (spec §12).
 pub fn run() {
+    let args: Vec<std::ffi::OsString> = std::env::args_os().collect();
+    let mode = match cli::parse(&args) {
+        Ok(m) => m,
+        Err((msg, code)) => {
+            if code == 0 {
+                print!("{msg}");
+            } else {
+                eprint!("{msg}");
+            }
+            std::process::exit(code);
+        }
+    };
+    if mode == cli::Mode::Gui {
+        return run_gui();
+    }
+    let dir = match jf_platform::data_dir::resolve() {
+        Ok(d) => d,
+        Err(e) => {
+            eprintln!("DATA_DIR_ERROR: {e}");
+            std::process::exit(1);
+        }
+    };
+    let code = match mode {
+        cli::Mode::Scan { open, scheduled } => cli::run_scan(&dir, open, scheduled),
+        cli::Mode::Settings { get, set } => cli::run_settings(&dir, &get, &set),
+        cli::Mode::Gui => 0,
+    };
+    std::process::exit(code);
+}
+
+/// Startup (plan 8.1): data folder → database → interrupted-run fix-up
+/// (in `AppState::open`) → schedule self-repair. Window geometry comes with
+/// 8.3 (D13).
+fn startup() -> anyhow::Result<AppState> {
+    let dir = jf_platform::data_dir::resolve()?;
+    let state = AppState::open(&dir)?;
+    state.log.app(&format!("started v{}", env!("CARGO_PKG_VERSION")));
+    if let Some(t) = schedule::target() {
+        match jf_platform::scheduler::repair(&t) {
+            Ok(true) => state.log.app("daily schedule re-registered for this app location"),
+            Ok(false) => {}
+            Err(e) => state.log.app(&format!("schedule repair failed: {}", e.code())),
+        }
+    }
+    Ok(state)
+}
+
+/// Build and run the window.
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+fn run_gui() {
     let app = tauri::Builder::default()
         // Second launch: focus (and unminimise) the existing window instead
         // of starting a copy. The forwarded args carry `--scheduled` in P8
@@ -40,8 +94,7 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
-            let dir = jf_platform::data_dir::resolve()?;
-            app.manage(AppState::open(&dir)?);
+            app.manage(startup()?);
             Ok(())
         })
         .on_window_event(|window, event| {

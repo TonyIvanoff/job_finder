@@ -1,5 +1,6 @@
 //! App state shared by commands, events and the close guard (plan M3).
 
+use crate::logging::Logger;
 use jf_engine::progress::Progress;
 use jf_platform::constants::{DB_FILE, SCAN_LOCK_FILE};
 use jf_store::Store;
@@ -16,6 +17,8 @@ pub struct AppState {
     pub store: Arc<Mutex<Store>>,
     /// Set while this process runs a scan (close guard, D3).
     pub scanning: Arc<AtomicBool>,
+    /// Log files.
+    pub log: Logger,
     /// Progress of this process's running scan, for polling.
     pub progress: Arc<Mutex<Option<Arc<Progress>>>>,
 }
@@ -34,6 +37,7 @@ impl AppState {
             store: Arc::new(Mutex::new(store)),
             scanning: Arc::new(AtomicBool::new(false)),
             progress: Arc::new(Mutex::new(None)),
+            log: Logger::new(data_dir),
         })
     }
 

@@ -4,6 +4,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { setBackend, type Backend } from '../lib/api';
 import type { ResultItem } from '../lib/bindings/ResultItem';
 import { app } from '../lib/store.svelte';
+import HistoryTab from './HistoryTab.svelte';
 import JobCard from './JobCard.svelte';
 import ResetDialog from './ResetDialog.svelte';
 import ResultsTab from './ResultsTab.svelte';
@@ -202,5 +203,28 @@ describe('ResetDialog', () => {
     await Promise.resolve();
     expect(del.disabled).toBe(true);
     app.scanning = false;
+  });
+});
+
+describe('long lists (D60)', () => {
+  it('Full history draws 100 cards at a time, filter searches all', async () => {
+    app.history = Array.from({ length: 250 }, (_, i) => ({
+      item: item({ job_id: `j${i}`, title: i === 240 ? 'Needle Manager' : `Job ${i}` }),
+      times_matched: 1,
+      in_latest: true,
+      first_seen: '2026-12-01T08:00:00',
+    }));
+    const { getAllByRole, getByRole, queryByRole } = render(HistoryTab);
+    const cards = () => getAllByRole('article').length;
+    expect(cards()).toBe(100);
+    await fireEvent.click(getByRole('button', { name: 'Show 100 more (150 left)' }));
+    expect(cards()).toBe(200);
+    await fireEvent.click(getByRole('button', { name: 'Show 50 more (50 left)' }));
+    expect(cards()).toBe(250);
+    expect(queryByRole('button', { name: /Show .* more/ })).toBeNull();
+    await fireEvent.input(getByRole('searchbox'), { target: { value: 'needle' } });
+    expect(cards()).toBe(1);
+    expect(getByRole('button', { name: 'Needle Manager' })).toBeTruthy();
+    app.history = null;
   });
 });

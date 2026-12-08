@@ -4,6 +4,8 @@ import {
   filterItems,
   flagText,
   groupText,
+  moreCount,
+  PAGE,
   placeText,
   queryDisplay,
   regionText,
@@ -81,5 +83,13 @@ describe('placeText', () => {
     expect(placeText('Vilnius, Lithuania', 'vilnius, lithuania ')).toBe('Vilnius, Lithuania');
     expect(placeText('Vilnius', 'Hybrid')).toBe('Vilnius · Hybrid');
     expect(placeText(null, '', undefined)).toBe('');
+  });
+});
+
+describe('moreCount', () => {
+  it('adds up to one page of the hidden rest', () => {
+    expect(moreCount(250, PAGE)).toBe(PAGE);
+    expect(moreCount(250, 200)).toBe(50);
+    expect(moreCount(80, PAGE)).toBe(0);
   });
 });

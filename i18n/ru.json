@@ -144,6 +144,7 @@
     "new_empty": "В этом поиске новых вакансий нет.",
     "history_section": "История ({n})",
     "history_empty": "Ранее виденных вакансий нет.",
+    "show_more": "Показать ещё {n} (осталось {left})",
     "export_csv": "Экспорт CSV",
     "export_json": "Экспорт JSON",
     "exported": "Сохранено: {path}",

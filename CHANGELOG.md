@@ -14,6 +14,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); the project 
 
 ### Added
 
+- Long lists show 100 jobs at a time with a **Show more** button; Full history's filter stays visible.
+- Faster statistics and Full history with large data (database index, upgraded automatically).
+
 - Only the tab content scrolls: the header, statistics, tabs and the Results filter / export bar stay in
   place.
 

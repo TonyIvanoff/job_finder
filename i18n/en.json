@@ -144,6 +144,7 @@
     "new_empty": "No new jobs in this scan.",
     "history_section": "History ({n})",
     "history_empty": "No jobs seen before.",
+    "show_more": "Show {n} more ({left} left)",
     "export_csv": "Export CSV",
     "export_json": "Export JSON",
     "exported": "Saved to {path}",

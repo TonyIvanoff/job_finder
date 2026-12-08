@@ -148,6 +148,12 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   row stay put, only the tab panel scrolls (`overflow-y: auto`); Results' filter/export bar and Profile's
   "apply" bar are sticky (`top: -1rem`, over the panel padding). Shorter windows fall back to page scroll so
   the list is never squeezed.
+- D60 Performance (12.2): opt-in `crates/jf-store/tests/perf.rs` (`cargo test -p jf-store --release --test perf
+  -- --ignored --nocapture`) fills 50k jobs / 500 runs × 1500 results via `save_run` and times every read
+  query (best of 3, limit 200 ms). Before: summary 331 ms, history 1136 ms. Fix: schema v2 partial index
+  `ix_results_shown(job_id, run_id) WHERE shown = 1`; `history` as one GROUP BY CTE instead of per-row
+  subqueries. After (M-series, release): summary 6.5, history ~165 (50k rows), others ≤ 21 ms. UI draws long
+  lists 100 cards at a time with "Show more" (`lib/Paged.svelte`, `PAGE`); filters search all rows.
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -283,6 +289,9 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   upgraded); Rust 375 tests, UI 84. Rest of 12.2 (per-OS QA, rate-limit run, performance, 1.0.0 docs) open.
   Real window: data + events load with the narrowed capability. User request: only results scroll (D59),
   checked by scrolling the real window.
+- 12.2 performance done (D60): schema v2 index + history rewrite, all queries < 200 ms at 50k/500; paged
+  lists (+ sticky Full history filter); `/tmp/jf` DB migrated to v2 by the dev app. Rust 375 (+2 ignored),
+  UI 86.
 
 ## Open tasks
 
@@ -315,7 +324,7 @@ three languages. Covered by App.test.ts on the mock; real-data look still pendin
   Linux AppImage/deb (+rpm); build, run all gates, fix OS issues, verify close guard, tray,
   notifications, scheduler, reset.
 - 12.2 QA scenarios per OS (install → CV → scan → results → schedule → reset → uninstall); rate-limit
-  observation run; security re-check per OS (Mac part done, D58); performance (50k jobs / 500 runs: queries <200 ms); README + CHANGELOG 1.0.0.
+  observation run; security re-check per OS (Mac part done, D58); performance re-check per OS (`perf.rs`, D60); README + CHANGELOG 1.0.0.
 
 ### P13 After v1
 Updater (D9) · advanced settings (AHP matrix, weights, clamped rates, FX) · job states + notes · description

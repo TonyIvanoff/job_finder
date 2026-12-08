@@ -231,12 +231,12 @@ impl Store {
     pub fn history(&self) -> Result<Vec<HistoryRow>, StoreError> {
         let latest = self.latest_done_run()?.unwrap_or(0);
         let mut stmt = self.conn.prepare(&format!(
-            "SELECT {RESULT_JOB_COLS},
-                    (SELECT count(*) FROM results x WHERE x.job_id = r.job_id AND x.shown = 1),
-                    EXISTS(SELECT 1 FROM results y WHERE y.job_id = r.job_id AND y.run_id = ?1)
-             FROM results r JOIN jobs j ON j.id = r.job_id
-             WHERE r.shown = 1
-               AND r.run_id = (SELECT max(run_id) FROM results z WHERE z.job_id = r.job_id AND z.shown = 1)
+            "WITH s AS (SELECT job_id, max(run_id) AS last_run, count(*) AS times
+                        FROM results WHERE shown = 1 GROUP BY job_id)
+             SELECT {RESULT_JOB_COLS}, s.times,
+                    EXISTS(SELECT 1 FROM results y WHERE y.run_id = ?1 AND y.job_id = r.job_id)
+             FROM s JOIN results r ON r.run_id = s.last_run AND r.job_id = s.job_id
+                    JOIN jobs j ON j.id = r.job_id
              ORDER BY r.score DESC"
         ))?;
         let rows = stmt.query_map([latest], |r| {

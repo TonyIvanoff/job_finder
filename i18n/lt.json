@@ -144,6 +144,7 @@
     "new_empty": "Šioje paieškoje naujų skelbimų nėra.",
     "history_section": "Istorija ({n})",
     "history_empty": "Anksčiau matytų skelbimų nėra.",
+    "show_more": "Rodyti dar {n} (liko {left})",
     "export_csv": "Eksportuoti CSV",
     "export_json": "Eksportuoti JSON",
     "exported": "Išsaugota: {path}",

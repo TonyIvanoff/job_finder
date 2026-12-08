@@ -6,6 +6,8 @@
   import { app } from '../lib/store.svelte';
   import { dateTimeText } from '../lib/summary';
   import JobCard from './JobCard.svelte';
+  import Paged from '../lib/Paged.svelte';
+  import type { ResultItem } from '../lib/bindings/ResultItem';
 
   let query = $state('');
 
@@ -20,6 +22,12 @@
       app.fail(e);
     }
   }
+
+  /** "Show more" button text. */
+  const moreLabel = (n: number, left: number): string =>
+    app.t('results.show_more', { n: String(n), left: String(left) });
+  /** Key of a job row. */
+  const jobKey = (item: ResultItem): string => item.job_id;
 
   const run = $derived(app.summary?.runs.find((r) => r.id === app.results?.run_id) ?? null);
 </script>
@@ -61,9 +69,11 @@
     {#if parts.fresh.length === 0}
       <p class="muted">{app.t('results.new_empty')}</p>
     {:else}
-      {#each parts.fresh as item (item.job_id)}
-        <JobCard {item} portalNames={app.portalNames} />
-      {/each}
+      <Paged items={parts.fresh} key={jobKey} {moreLabel}>
+        {#snippet row(item: ResultItem)}
+          <JobCard {item} portalNames={app.portalNames} />
+        {/snippet}
+      </Paged>
     {/if}
   </section>
 
@@ -75,9 +85,11 @@
     {#if parts.seen.length === 0}
       <p class="muted">{app.t('results.history_empty')}</p>
     {:else}
-      {#each parts.seen as item (item.job_id)}
-        <JobCard {item} portalNames={app.portalNames} />
-      {/each}
+      <Paged items={parts.seen} key={jobKey} {moreLabel}>
+        {#snippet row(item: ResultItem)}
+          <JobCard {item} portalNames={app.portalNames} />
+        {/snippet}
+      </Paged>
     {/if}
   </section>
 {/if}

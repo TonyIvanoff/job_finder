@@ -67,9 +67,15 @@ CREATE TABLE results(
 CREATE INDEX ix_results_job ON results(job_id);
 ";
 
+/// Schema v2 (plan 12.2, D60): a partial index over shown results, so the
+/// all-time match count and Full history stay fast at 50k jobs / 500 runs.
+const SCHEMA_V2: &str = "
+CREATE INDEX ix_results_shown ON results(job_id, run_id) WHERE shown = 1;
+";
+
 /// Schema migrations, in order: entry `i` upgrades `user_version` `i` → `i + 1`.
 /// Changes are **additive only** (new tables/columns with defaults; CLAUDE.md).
-const MIGRATIONS: &[&str] = &[SCHEMA_V1];
+const MIGRATIONS: &[&str] = &[SCHEMA_V1, SCHEMA_V2];
 
 /// Errors from the store.
 #[derive(Debug, thiserror::Error)]
@@ -275,7 +281,7 @@ mod tests {
     fn schema_v1_matches_spec() {
         let dir = tempfile::tempdir().unwrap();
         let store = Store::open(&dir.path().join("jobs.db")).unwrap();
-        assert_eq!(store.user_version().unwrap(), 1);
+        assert_eq!(store.user_version().unwrap(), 2);
 
         let t = |pairs: &[(&str, &str)]| -> Vec<(String, String)> {
             pairs.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect()
@@ -341,6 +347,16 @@ mod tests {
             )
             .unwrap();
         assert!(ix.contains("results(job_id)"));
+        // v2: partial index over shown results (D60).
+        let shown: String = store
+            .conn
+            .query_row(
+                "SELECT sql FROM sqlite_master WHERE type = 'index' AND name = 'ix_results_shown'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert!(shown.contains("results(job_id, run_id) WHERE shown = 1"));
         // runs.id autoincrements.
         store
             .conn

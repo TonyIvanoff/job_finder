@@ -155,3 +155,11 @@ export function placeText(...parts: (string | null | undefined)[]): string {
   }
   return out.join(' · ');
 }
+
+/** Job cards drawn at a time; "Show more" adds the next page (keeps 50k-row history responsive, D60). */
+export const PAGE = 100;
+
+/** How many more cards the next "Show more" adds: up to one page of what is still hidden. */
+export function moreCount(total: number, shown: number): number {
+  return Math.min(PAGE, Math.max(0, total - shown));
+}

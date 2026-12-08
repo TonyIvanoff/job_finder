@@ -39,6 +39,9 @@ pub enum ScanError {
     /// The lock file failed.
     #[error(transparent)]
     Lock(LockError),
+    /// Re-score needs a completed scan first.
+    #[error("there is no completed scan to re-score")]
+    NoScanYet,
     /// The database failed.
     #[error(transparent)]
     Store(#[from] StoreError),
@@ -51,6 +54,7 @@ impl ScanError {
             Self::NoKeywords => "NO_KEYWORDS",
             Self::ScanRunning => "SCAN_RUNNING",
             Self::Lock(_) => "LOCK_ERROR",
+            Self::NoScanYet => "NO_SCAN_YET",
             Self::Store(e) => e.code(),
         }
     }
@@ -110,6 +114,9 @@ pub struct RunStats {
     pub new: usize,
     /// Shown and first seen within the "New" window.
     pub recent: usize,
+    /// For a re-score: the scan whose jobs were re-scored.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rescore_of: Option<i64>,
 }
 
 /// A finished scan.
@@ -153,17 +160,20 @@ impl std::fmt::Debug for ScanEnv<'_> {
 
 /// Run `f` with the database locked (a poisoned lock still holds a valid
 /// connection).
-fn db<T>(store: &Mutex<Store>, f: impl FnOnce(&mut Store) -> Result<T, StoreError>) -> Result<T, StoreError> {
+pub(crate) fn db<T>(
+    store: &Mutex<Store>,
+    f: impl FnOnce(&mut Store) -> Result<T, StoreError>,
+) -> Result<T, StoreError> {
     f(&mut store.lock().unwrap_or_else(PoisonError::into_inner))
 }
 
 /// Stored timestamp for a wall-clock instant (local time, spec §2.3).
-fn stamp(t: DateTime<Utc>) -> String {
+pub(crate) fn stamp(t: DateTime<Utc>) -> String {
     to_iso(t.with_timezone(&Local).naive_local())
 }
 
 /// The stored region name.
-fn region_str(r: Region) -> &'static str {
+pub(crate) fn region_str(r: Region) -> &'static str {
     match r {
         Region::Lt => "lt",
         Region::Eu => "eu",
@@ -348,6 +358,14 @@ async fn fetch_details(
     futures_util::future::join_all(work).await
 }
 
+/// Take the scan lock (another scan or re-score → `SCAN_RUNNING`).
+pub(crate) fn acquire(path: &Path) -> Result<ScanLock, ScanError> {
+    ScanLock::try_acquire(path).map_err(|e| match e {
+        LockError::Busy => ScanError::ScanRunning,
+        other => ScanError::Lock(other),
+    })
+}
+
 /// Run a scan.
 pub async fn run_scan(
     cfg: &Config,
@@ -357,10 +375,7 @@ pub async fn run_scan(
     if cfg.keywords.iter().all(|k| k.trim().is_empty()) {
         return Err(ScanError::NoKeywords);
     }
-    let _lock = ScanLock::try_acquire(env.lock_path).map_err(|e| match e {
-        LockError::Busy => ScanError::ScanRunning,
-        other => ScanError::Lock(other),
-    })?;
+    let _lock = acquire(env.lock_path)?;
 
     let started = env.clock.wall();
     let now = stamp(started);
@@ -533,7 +548,7 @@ pub async fn run_scan(
 }
 
 /// One result row.
-fn result_row<'a>(
+pub(crate) fn result_row<'a>(
     job: &'a Job,
     region: Region,
     e: &EvaluatedJob<String>,
@@ -954,5 +969,57 @@ mod tests {
         assert!(uses_english(&Stub("linkedin", Region::Lt)));
         assert!(!uses_english(&Stub("cvbankas", Region::Lt)));
         assert!(!uses_english(&Stub("custom_x", Region::Lt)));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn rescore_without_network() {
+        use crate::rescore::{RESCORE_REGIONS, rescore};
+        let r = rig();
+        let store = Mutex::new(Store::open(&r.dir.path().join("jobs.db")).unwrap());
+        let lock = r.dir.path().join("scan.lock");
+        let none = |_: ScanEvent| {};
+        assert_eq!(
+            rescore(&cfg(), &store, &r.clock, &lock, &none).unwrap_err().code(),
+            "NO_SCAN_YET"
+        );
+        let first = scan(&r, &store, &cfg()).await.0.unwrap();
+
+        // Same settings: same results, still new; a new run marked rescore.
+        let events = Mutex::new(Vec::new());
+        let on = |e: ScanEvent| events.lock().unwrap().push(e);
+        let again = rescore(&cfg(), &store, &r.clock, &lock, &on).unwrap();
+        assert_ne!(again.run_id, first.run_id);
+        assert_eq!(again.stats.rescore_of, Some(first.run_id));
+        assert_eq!(
+            (again.stats.shown, again.stats.new, again.stats.raw),
+            (first.stats.shown, first.stats.new, 60)
+        );
+        assert_eq!(again.sources, first.sources);
+        assert_eq!(events.lock().unwrap()[0], ScanEvent::Started { run_id: again.run_id });
+        let run = store.lock().unwrap().get_run(again.run_id).unwrap().unwrap();
+        assert_eq!((run.status.as_str(), run.regions.as_str()), ("done", RESCORE_REGIONS));
+        let stats: serde_json::Value = serde_json::from_str(run.stats_json.as_deref().unwrap()).unwrap();
+        assert_eq!(stats["rescore_of"], first.run_id);
+
+        // Stop word "manager": jobs drop; relaxing it again (re-score of a
+        // re-score) brings them back from the original scan (D44).
+        let mut strict = cfg();
+        strict.exclude = vec!["manager".into()];
+        let cut = rescore(&strict, &store, &r.clock, &lock, &none).unwrap();
+        assert!(cut.stats.after_exclude < 60);
+        assert_eq!(cut.stats.rescore_of, Some(first.run_id));
+        let back = rescore(&cfg(), &store, &r.clock, &lock, &none).unwrap();
+        assert_eq!(
+            (back.stats.after_exclude, back.stats.rescore_of),
+            (60, Some(first.run_id))
+        );
+        assert_eq!(store.lock().unwrap().run_jobs(back.run_id).unwrap().len(), 60);
+
+        // Refused while a scan holds the lock.
+        let _held = ScanLock::try_acquire(&lock).unwrap();
+        assert_eq!(
+            rescore(&cfg(), &store, &r.clock, &lock, &none).unwrap_err().code(),
+            "SCAN_RUNNING"
+        );
     }
 }

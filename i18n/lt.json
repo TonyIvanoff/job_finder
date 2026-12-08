@@ -6,6 +6,7 @@
   "errors": {
     "NO_KEYWORDS": "Dar nėra paieškos užklausų. Įkelkite CV arba nurodykite užklausas nustatymuose.",
     "SCAN_RUNNING": "Paieška jau vyksta.",
+    "NO_SCAN_YET": "Pirmiausia reikia bent vienos baigtos paieškos.",
     "CONFIG_ERROR": "Nepavyko perskaityti nustatymų failo.",
     "BAD_URL": "Šios nuorodos atidaryti negalima.",
     "unknown": "Įvyko klaida ({code})."

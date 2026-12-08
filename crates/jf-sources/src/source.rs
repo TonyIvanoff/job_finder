@@ -41,7 +41,7 @@ impl std::fmt::Debug for CollectCtx<'_> {
 }
 
 /// How a source's run ended (spec §5 "per-source status").
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, serde::Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum SourceState {
     /// Finished (possibly with some failed requests).
@@ -58,7 +58,7 @@ pub enum SourceState {
 }
 
 /// Per-source status saved with the run.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, serde::Deserialize)]
 pub struct SourceStatus {
     /// Source key.
     pub source: String,

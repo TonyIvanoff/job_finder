@@ -60,6 +60,9 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
 - D43 `scan_state.json` is written only after the run starts (lock held), at most once a second (phase changes
   at once), via `.json.tmp` + rename, and removed when the scan ends; a scan refused at the lock never touches
   another scan's file. Reset must also remove a leftover `scan_state.json.tmp`.
+- D44 Re-score uses the last completed *scan*: if the last done run is a re-score, follow `stats.rescore_of`
+  back, so jobs cut by one re-score's stop words return when they are relaxed. It copies that scan's per-source
+  status, keeps "new" for jobs new in that scan, and takes the scan lock (refused while scanning).
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -146,6 +149,8 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
 - 6.3 done: `jf-engine::progress` (Progress: phase, elapsed, 60-line ring, `scan_state.json` D43;
   read_scan_state); `get_scan_state` returns progress (ours or the other process's); UI shows elapsed time
   (+ en/lt/ru) and another process's phase/log. Errors/stats were already in place.
+- 6.4 done: `jf-engine::rescore` (D44; NO_SCAN_YET + en/lt/ru), `stats.rescore_of`; SourceStatus deserialises.
+  Command `rescore_start` comes with P8.
 
 ## Open tasks
 
@@ -157,7 +162,6 @@ pieces instead of rebuilding them.
 Acceptance (open: one manual live smoke run by the user): every fixture parses (snapshots); §15 portal tests pass.
 
 ### P6 jf-engine (§5, §10)
-- 6.4 `rescore` (needs a done run, no network, new run `regions="rescore"`, `stats.rescore_of`).
 - 6.5 Reports: CSV (BOM, §10 columns) and askama HTML (funnel, filters, AHP + CR, New, History, sources, ≤15
   errors) → `reports/jobs_<date>.{csv,html}` + `latest.html`. Notification text per language.
 - 6.6 Offline end-to-end test: fake fetcher + fake clock → run row, results, stats, reports (snapshot).

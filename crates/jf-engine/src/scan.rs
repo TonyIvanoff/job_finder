@@ -1,20 +1,20 @@
-//! The scan pipeline, minimal slice (spec §5; plan M2): pre-check → lock →
-//! run row → ① collect → stop words → cached descriptions → ③ evaluate →
-//! save jobs, results and the finished run in one transaction.
-//!
-//! Detail pages (②), reports and notifications come later (P6); this slice
-//! is what they extend.
+//! The scan pipeline (spec §5): pre-check → lock → run row → ① collect
+//! (LT queries on LT sites, English twins on EU boards + LinkedIn, D34) →
+//! stop words → cached descriptions → ② detail pages within the caps →
+//! ③ evaluate → save jobs, results and the finished run in one transaction.
 
 use crate::lock::{LockError, ScanLock};
 use chrono::{DateTime, Duration, Local, Utc};
 use jf_core::config::{Config, Region, Site};
 use jf_core::evaluate::{EvaluatedJob, PoolJob, evaluate};
-use jf_core::fit::Analysis;
+use jf_core::fit::{Analysis, quick_title_score};
 use jf_core::job::JobText;
 use jf_core::salary::RawSalary;
 use jf_core::text::has_term;
 use jf_net::clock::Clock;
-use jf_net::retry::PoliteClient;
+use jf_net::retry::{PoliteClient, PoliteError};
+use jf_net::robots::RobotsChecker;
+use jf_sources::detail::{detail_url, needs_detail, parse_detail};
 use jf_sources::job::Job;
 use jf_sources::source::{CollectCtx, Source, SourceStatus};
 use jf_store::jobs::JobRow;
@@ -23,7 +23,7 @@ use jf_store::runs::{RunSave, RunStatus};
 use jf_store::time::to_iso;
 use jf_store::{Store, StoreError};
 use serde::Serialize;
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::Path;
 use std::sync::{Mutex, PoisonError};
 
@@ -63,6 +63,8 @@ impl ScanError {
 pub enum Phase {
     /// ① Collect listings.
     Collect,
+    /// ② Open full descriptions.
+    Details,
     /// ③ Analyse.
     Analyse,
     /// Saving.
@@ -132,6 +134,11 @@ pub struct ScanEnv<'a> {
     pub clock: &'a dyn Clock,
     /// Available sources; the config picks which run.
     pub sources: &'a [Box<dyn Source>],
+    /// Client over the SSRF-guarded fetcher for own portals' detail pages
+    /// (none → portal jobs get no detail page).
+    pub portal_client: Option<&'a PoliteClient>,
+    /// robots.txt checker for own portals' detail pages.
+    pub portal_robots: Option<&'a RobotsChecker>,
     /// `scan.lock` in the data folder.
     pub lock_path: &'a Path,
 }
@@ -201,6 +208,146 @@ fn selected<'s>(cfg: &Config, sources: &'s [Box<dyn Source>]) -> Vec<&'s dyn Sou
         .collect()
 }
 
+/// The search keywords for English-language sources (D34): each Lithuanian
+/// query replaced by its English twin, duplicates dropped.
+pub fn english_keywords(keywords: &[String], twins: &BTreeMap<String, String>) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for k in keywords {
+        let q = twins.get(k).map_or(k.as_str(), |t| t.trim());
+        if !q.is_empty() && !out.iter().any(|x| x == q) {
+            out.push(q.to_string());
+        }
+    }
+    out
+}
+
+/// Whether a source searches with the English twins: EU boards and both
+/// LinkedIn searches (D34).
+fn uses_english(src: &dyn Source) -> bool {
+    src.region() == Region::Eu || src.key() == jf_sources::sites::linkedin::KEY
+}
+
+/// Choose detail pages (spec §5 step 6, §4 caps): jobs without a
+/// description and a quick title score > 0, highest first, within
+/// `max_details` and the per-site caps. Returns the chosen pool indices and
+/// the number left over ("queued") per site.
+pub fn pick_details(pool: &[(Job, Region)], cfg: &Config) -> (Vec<usize>, HashMap<String, usize>) {
+    let mut scored: Vec<(u32, usize)> = pool
+        .iter()
+        .enumerate()
+        .filter(|(_, (j, _))| needs_detail(j))
+        .filter_map(|(i, (j, _))| {
+            let text = JobText {
+                title: &j.title,
+                company: &j.company,
+                details: &j.details,
+                description: "",
+                url: &j.url,
+            };
+            let score = quick_title_score(&text, cfg);
+            (score > 0).then_some((score, i))
+        })
+        .collect();
+    scored.sort_by_key(|(score, i)| (std::cmp::Reverse(*score), *i));
+    let mut picked = Vec::new();
+    let mut per_site: HashMap<&str, u32> = HashMap::new();
+    let mut queued: HashMap<String, usize> = HashMap::new();
+    for (_, i) in scored {
+        let site = pool[i].0.site.as_str();
+        let used = per_site.entry(site).or_default();
+        let cap = cfg.max_details_per_site.get(site).copied().unwrap_or(u32::MAX);
+        if picked.len() < cfg.max_details as usize && *used < cap {
+            *used += 1;
+            picked.push(i);
+        } else {
+            *queued.entry(site.to_string()).or_default() += 1;
+        }
+    }
+    (picked, queued)
+}
+
+/// Detail pages fetched for one site.
+struct SiteDetails {
+    /// Source key.
+    site: String,
+    /// Pool index → parsed detail.
+    details: Vec<(usize, jf_sources::detail::Detail)>,
+    /// Requests made.
+    requests: usize,
+    /// Picked but not fetched (site paused or no portal client).
+    left: usize,
+    /// Last error.
+    error: Option<String>,
+}
+
+/// Fetch the picked detail pages: sites in parallel, one site's pages in
+/// order (the limiter keeps each host polite). Own portals go through the
+/// portal client and robots.txt; a cooldown stops that site.
+async fn fetch_details(
+    env: &ScanEnv<'_>,
+    pool: &[(Job, Region)],
+    picked: &[usize],
+    log: &(dyn Fn(String) + Send + Sync),
+) -> Vec<SiteDetails> {
+    let mut by_site: BTreeMap<&str, Vec<usize>> = BTreeMap::new();
+    for &i in picked {
+        by_site.entry(pool[i].0.site.as_str()).or_default().push(i);
+    }
+    let work = by_site.into_iter().map(|(site, idxs)| async move {
+        let portal = site.starts_with("custom_");
+        let mut out = SiteDetails {
+            site: site.to_string(),
+            details: Vec::new(),
+            requests: 0,
+            left: 0,
+            error: None,
+        };
+        let client = if portal { env.portal_client } else { Some(env.client) };
+        let Some(client) = client else {
+            out.left = idxs.len();
+            return out;
+        };
+        for (n, &i) in idxs.iter().enumerate() {
+            let job = &pool[i].0;
+            let url = detail_url(job);
+            if portal {
+                match env.portal_robots.map(|r| r.allowed(&url)) {
+                    Some(fut) => match fut.await {
+                        Ok(true) => {}
+                        Ok(false) => continue,
+                        Err(PoliteError::Cooldown { .. } | PoliteError::Paused { .. }) => {
+                            out.left = idxs.len() - n;
+                            break;
+                        }
+                        Err(e) => {
+                            out.error = Some(e.to_string());
+                            continue;
+                        }
+                    },
+                    None => continue,
+                }
+            }
+            out.requests += 1;
+            match client.get(&url).await {
+                Ok(resp) if resp.is_success() => {
+                    log(format!("📄 {site} {}", job.title));
+                    if let Some(d) = parse_detail(site, &resp.body) {
+                        out.details.push((i, d));
+                    }
+                }
+                Ok(resp) => out.error = Some(format!("HTTP {} for {url}", resp.status)),
+                Err(PoliteError::Cooldown { .. } | PoliteError::Paused { .. }) => {
+                    out.left = idxs.len() - n;
+                    break;
+                }
+                Err(e) => out.error = Some(e.to_string()),
+            }
+        }
+        out
+    });
+    futures_util::future::join_all(work).await
+}
+
 /// Run a scan.
 pub async fn run_scan(
     cfg: &Config,
@@ -233,6 +380,7 @@ pub async fn run_scan(
         .map(|k| k.trim().to_string())
         .filter(|k| !k.is_empty())
         .collect();
+    let english = english_keywords(&keywords, &cfg.keyword_twins);
     let log = |line: String| on(ScanEvent::Log(line));
     let ctx = CollectCtx {
         client: env.client,
@@ -242,8 +390,17 @@ pub async fn run_scan(
         known: &known,
         log: &log,
     };
+    let ctx_en = CollectCtx {
+        keywords: &english,
+        ..ctx
+    };
     let chosen = selected(cfg, env.sources);
-    let collected = futures_util::future::join_all(chosen.iter().map(|s| s.collect(&ctx))).await;
+    let collected = futures_util::future::join_all(
+        chosen
+            .iter()
+            .map(|s| s.collect(if uses_english(*s) { &ctx_en } else { &ctx })),
+    )
+    .await;
 
     let mut stats = RunStats::default();
     let mut sources = Vec::new();
@@ -272,6 +429,32 @@ pub async fn run_scan(
         sources.push(c.status);
     }
     stats.after_exclude = pool.len();
+
+    // ② Detail pages for the most promising jobs without a description.
+    let (picked, mut queued) = pick_details(&pool, cfg);
+    if !picked.is_empty() {
+        on(ScanEvent::Phase(Phase::Details));
+        let fetched = fetch_details(&env, &pool, &picked, &log).await;
+        for site in fetched {
+            for (idx, detail) in site.details {
+                let job = &mut pool[idx].0;
+                job.description = Some(detail.description);
+                if job.salary.is_none() {
+                    job.salary = detail.salary;
+                }
+            }
+            *queued.entry(site.site.clone()).or_default() += site.left;
+            if let Some(st) = sources.iter_mut().find(|st| st.source == site.site) {
+                st.requests += site.requests;
+                if let Some(e) = site.error {
+                    st.error(&e);
+                }
+            }
+        }
+    }
+    for st in &mut sources {
+        st.queued = queued.get(&st.source).copied().unwrap_or(0);
+    }
     stats.analyzed_full = pool.iter().filter(|(j, _)| j.description.is_some()).count();
 
     // ③ Analyse.
@@ -433,6 +616,10 @@ mod tests {
                 remoteok::FEED_URL.to_string(),
                 include_str!("../../../fixtures/remoteok/listing.json").to_string(),
             ),
+            (
+                DETAIL_URL.to_string(),
+                include_str!("../../../fixtures/cvbankas/detail.html").to_string(),
+            ),
         ]);
         let limiter = Arc::new(Limiter::new(
             RateLimits::default(),
@@ -453,6 +640,9 @@ mod tests {
         }
     }
 
+    /// The cvbankas job whose detail page is captured.
+    const DETAIL_URL: &str = "https://www.cvbankas.lt/rinkodaros-ir-turinio-kurimo-specialistas-e-kaune/1-14198416";
+
     /// A config scanning "manager", one page per keyword.
     fn cfg() -> Config {
         Config {
@@ -472,6 +662,8 @@ mod tests {
             client: &r.client,
             clock: &r.clock,
             sources: &r.sources,
+            portal_client: None,
+            portal_robots: None,
             lock_path: &lock,
         };
         let out = run_scan(cfg, env, &on).await;
@@ -634,6 +826,8 @@ mod tests {
             client: &r.client,
             clock: &r.clock,
             sources: &r.sources,
+            portal_client: None,
+            portal_robots: None,
             lock_path: &lock,
         };
         let fut = run_scan(&c, env, &on);
@@ -654,5 +848,111 @@ mod tests {
             "mid-word and blank terms never hit"
         );
         assert!(!excluded(&j, &[]));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn detail_pages_fill_descriptions_within_caps() {
+        let r = rig();
+        let store = Mutex::new(Store::open(&r.dir.path().join("jobs.db")).unwrap());
+        let mut c = cfg();
+        c.keywords = vec!["rinkodaros".into()];
+        c.profile.target_roles = vec!["turinio kurimo".into()];
+        c.max_details = 1;
+        // The listing for "rinkodaros" is the captured "manager" page.
+        let mut pages = HashMap::new();
+        pages.insert(
+            cvbankas::listing_url("rinkodaros", 0),
+            include_str!("../../../fixtures/cvbankas/listing.html").to_string(),
+        );
+        pages.insert(
+            DETAIL_URL.to_string(),
+            include_str!("../../../fixtures/cvbankas/detail.html").to_string(),
+        );
+        let limiter = Arc::new(Limiter::new(
+            RateLimits::default(),
+            Arc::new(r.clock.clone()),
+            Arc::new(FixedJitter(0.0)),
+        ));
+        let client = PoliteClient::new(
+            Arc::new(Fixtures { pages }),
+            limiter,
+            Arc::new(r.clock.clone()),
+            RetryPolicy::default(),
+        );
+        let r = Rig {
+            client,
+            sources: vec![Box::new(Cvbankas)],
+            ..r
+        };
+        let (out, events) = scan(&r, &store, &c).await;
+        let out = out.unwrap();
+        assert!(events.contains(&ScanEvent::Phase(Phase::Details)));
+        assert!(
+            events
+                .iter()
+                .any(|e| matches!(e, ScanEvent::Log(l) if l.starts_with("📄 cvbankas Rinkodaros")))
+        );
+        assert_eq!(out.stats.analyzed_full, 1);
+        let cb = &out.sources[0];
+        assert_eq!(cb.requests, 2, "listing + one detail page");
+        assert!(cb.queued > 0, "the other matching jobs wait for the next scan");
+        let jobs = store.lock().unwrap().cached_details().unwrap();
+        assert!(
+            jobs.get("cvbankas:1-14198416")
+                .is_some_and(|d| d.description.len() > 200)
+        );
+
+        // Next scan: the description comes from the cache, the next job is opened.
+        let (out2, _) = scan(&r, &store, &c).await;
+        assert!(out2.unwrap().stats.analyzed_full >= 1);
+    }
+
+    #[test]
+    fn picking_details() {
+        let job =
+            |id: &str, site: &str, title: &str| (Job::new(site, id, &format!("https://x.lt/{id}"), title), Region::Lt);
+        let mut with_desc = job("4", "a", "Project manager");
+        with_desc.0 = with_desc.0.description("known");
+        let pool = vec![
+            job("1", "a", "Cook"),
+            job("2", "a", "Project manager"),
+            job("3", "linkedin", "IT project manager"),
+            with_desc,
+            job("5", "linkedin", "Project lead"),
+            job("6", "a", "Manager"),
+        ];
+        let mut c = Config {
+            keywords: vec!["project manager".into()],
+            max_details_per_site: BTreeMap::from([("linkedin".into(), 1)]),
+            ..Config::default()
+        };
+        c.profile.target_roles = vec!["it project manager".into()];
+        let (picked, queued) = pick_details(&pool, &c);
+        assert_eq!(
+            picked,
+            [2, 1, 5],
+            "highest score first; linkedin capped at 1; cook and known skipped"
+        );
+        assert_eq!(queued.get("linkedin"), Some(&1));
+        c.max_details = 1;
+        let (picked, queued) = pick_details(&pool, &c);
+        assert_eq!(picked, [2]);
+        assert_eq!(queued.values().sum::<usize>(), 3);
+    }
+
+    #[test]
+    fn english_twins_for_eu_sources() {
+        let kws: Vec<String> = vec![
+            "projektų vadovė".into(),
+            "project manager".into(),
+            "scrum master".into(),
+        ];
+        let twins = BTreeMap::from([("projektų vadovė".to_string(), "project manager".to_string())]);
+        assert_eq!(english_keywords(&kws, &twins), ["project manager", "scrum master"]);
+        assert_eq!(english_keywords(&kws, &BTreeMap::new()), kws);
+        assert!(uses_english(&Stub("jobicy", Region::Eu)));
+        assert!(uses_english(&Stub("linkedin", Region::Lt)));
+        assert!(!uses_english(&Stub("cvbankas", Region::Lt)));
+        assert!(!uses_english(&Stub("custom_x", Region::Lt)));
     }
 }

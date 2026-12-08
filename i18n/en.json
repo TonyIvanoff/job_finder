@@ -19,6 +19,7 @@
     "done": "{shown} matching jobs, {new} new",
     "phase": {
       "collect": "① Collecting listings",
+      "details": "② Opening full descriptions",
       "analyse": "③ Analysing",
       "save": "Saving results"
     },

@@ -54,6 +54,9 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
 - D41 Profile patch: basic-level languages count as not known (no bonus, still penalised); a second "Apply" keeps
   the first `config.backup.json`, so "Restore" returns to the settings from before any CV. New config key
   `keyword_twins` (LT query → EN twin, replaces wholesale); routing by source region is part of 6.2.
+- D42 No separate `ScanContext` type: `run_scan` + `ScanEnv` (from M2) already hold the 6.1 pieces. LinkedIn
+  (LT too) searches the English twins, like the EU boards; LT sites and portals of region LT use the LT queries.
+  Portal detail pages go through the portal client + the shared robots checker (`ScanEnv.portal_*`).
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -133,6 +136,10 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
 - 5.3 done (`jf-cv` 19 tests): `profile` (build_profile_patch §7.3 with optional ApplyEdits §7.4, CvState in
   `cv_profile.json`, apply_patch with backup, restore_backup → NO_BACKUP); config `keyword_twins`; constants
   `CV_PROFILE_FILE`, `CV_DIR`. **P5 done.**
+- 6.1–6.2 done (`jf-engine` 16 tests): English-twin keywords for EU boards + LinkedIn (`english_keywords`), stage ②
+  `pick_details` (quick title score, `max_details` + per-site caps, rest queued per source) and `fetch_details`
+  (sites parallel, cooldown stops a site, requests/errors into source status); Phase `details` (+ en/lt/ru);
+  `portal_sources` takes a shared robots checker; D42.
 
 ## Open tasks
 
@@ -144,12 +151,6 @@ pieces instead of rebuilding them.
 Acceptance (open: one manual live smoke run by the user): every fixture parses (snapshots); §15 portal tests pass.
 
 ### P6 jf-engine (§5, §10)
-- 6.1 `ScanContext` (config snapshot, store, fetcher, clock, cooldowns, progress channel); scan lock
-  (SCAN_RUNNING); pre-check NO_KEYWORDS; create run; load caches/known ids/cooldowns.
-- 6.2 Stage ① collect (selected regions, enabled sites + portals; LT sites search `keywords`, EU boards +
-  LinkedIn use the `keyword_twins` English form, D34), stop words on title+company+details+URL,
-  reuse cached descriptions. Stage ② details by quick title score >0 within `max_details`/per-site caps; rest
-  "queued". Stage ③ evaluate → upsert jobs + results + finish run in one transaction.
 - 6.3 Progress (phase, elapsed, 60-line ring) as events + `scan_state.json`; per-source errors never stop a scan;
   stats (raw, after_exclude, analyzed_full, cut_geo, cut_salary, cut_score, shown, new, recent).
 - 6.4 `rescore` (needs a done run, no network, new run `regions="rescore"`, `stats.rescore_of`).

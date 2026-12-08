@@ -14,6 +14,7 @@ use jf_net::events::{NetEvent, NetLog};
 use jf_net::fetch::ReqwestFetcher;
 use jf_net::limiter::{Limiter, RandomJitter};
 use jf_net::retry::PoliteClient;
+use jf_net::robots::RobotsChecker;
 use jf_net::ssrf::SystemResolver;
 use jf_platform::constants::{self, CONFIG_FILE, COOLDOWN_FILE, SCAN_LOCK_FILE};
 use jf_sources::portal::portal_sources;
@@ -212,14 +213,17 @@ async fn scan(
             .with_cooldowns(cooldowns)
             .with_log(net_log),
     );
+    let portal_robots = Arc::new(RobotsChecker::new(Arc::clone(&portal_client)));
     let mut sources = sources(cfg);
-    sources.extend(portal_sources(&cfg.custom_sources, &portal_client));
+    sources.extend(portal_sources(&cfg.custom_sources, &portal_client, &portal_robots));
     let lock_path = data_dir.join(SCAN_LOCK_FILE);
     let env = ScanEnv {
         store,
         client: &client,
         clock: clock.as_ref(),
         sources: &sources,
+        portal_client: Some(&portal_client),
+        portal_robots: Some(&portal_robots),
         lock_path: &lock_path,
     };
     run_scan(cfg, env, &emit).await.map_err(|e| CmdError::new(e.code(), e))

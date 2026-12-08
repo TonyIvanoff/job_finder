@@ -19,6 +19,7 @@
     "done": "Tinkamų skelbimų: {shown}, naujų: {new}",
     "phase": {
       "collect": "① Renkami skelbimai",
+      "details": "② Atidaromi pilni aprašymai",
       "analyse": "③ Analizuojama",
       "save": "Išsaugomi rezultatai"
     },

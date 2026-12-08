@@ -606,13 +606,17 @@ impl Source for PortalSource {
     }
 }
 
-/// Sources for the enabled portals, sharing one portal client.
-pub fn portal_sources(portals: &[CustomSource], client: &Arc<PoliteClient>) -> Vec<Box<dyn Source>> {
-    let robots = Arc::new(RobotsChecker::new(Arc::clone(client)));
+/// Sources for the enabled portals, sharing one portal client and one
+/// robots.txt checker (the scan uses the same pair for detail pages).
+pub fn portal_sources(
+    portals: &[CustomSource],
+    client: &Arc<PoliteClient>,
+    robots: &Arc<RobotsChecker>,
+) -> Vec<Box<dyn Source>> {
     portals
         .iter()
         .filter(|p| p.enabled)
-        .map(|p| Box::new(PortalSource::new(p.clone(), Arc::clone(client), Arc::clone(&robots))) as Box<dyn Source>)
+        .map(|p| Box::new(PortalSource::new(p.clone(), Arc::clone(client), Arc::clone(robots))) as Box<dyn Source>)
         .collect()
 }
 
@@ -895,7 +899,8 @@ mod tests {
         let b = portal("bl", "https://blocked.test/jobs");
         let mut off = portal("off", "https://off.test/");
         off.enabled = false;
-        let sources = portal_sources(&[a, b, off], &c);
+        let robots = Arc::new(RobotsChecker::new(Arc::clone(&c)));
+        let sources = portal_sources(&[a, b, off], &c, &robots);
         assert_eq!(sources.len(), 2);
         assert_eq!((sources[0].key(), sources[0].region()), ("custom_ex", Region::Eu));
         let keywords: Vec<String> = vec!["pm".into(), "cto".into()];

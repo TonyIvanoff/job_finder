@@ -3,4 +3,4 @@
 /**
  * The scan phases shown in progress (spec §5).
  */
-export type Phase = "collect" | "analyse" | "save";
+export type Phase = "collect" | "details" | "analyse" | "save";

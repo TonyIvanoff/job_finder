@@ -47,6 +47,10 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   zip with deflate only, own RTF stripper with code pages via encoding_rs. Codes: UNSUPPORTED_FORMAT,
   DOC_UNSUPPORTED, EMPTY_FILE, TOO_LARGE, SCANNED_OR_EMPTY, CV_UNREADABLE. Sample CV (fictional) in
   `fixtures/cv/`; DOCX/ODT/RTF/DOC made with macOS `textutil`, PDF with `cupsfilter`. Reset (7.4) must cover `cv/`.
+- D40 CV parser choices beyond §7.2: year ranges inside an Education section are not experience; a title keeps 3
+  words when the two before the role noun are a taxonomy term ("service desk lead"); Lithuanian titles = role stem
+  + ≤3-letter ending (not `vadovavimas`) with genitive/acronym modifiers; a lone role noun counts only at a line
+  start; "Head of X" titles; English twins live in `CvProfile.query_twins`.
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -120,6 +124,9 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   RTF, TXT/MD with BOM/UTF-16; tidy), `store` (`cv/cv.<ext>`, only the latest; stored_cv); D39.
 - 5.0 done (awaiting user review): `spec/07a-cv-data.md` — taxonomy, group→query map, 16 languages (language-form
   stems, not country names), cities, role nouns, title reduction words, C-level map, LT→EN role map; §7.2 notes D34.
+- 5.2 done (`jf-cv` 14 tests; `jf-core::text::find_term_cv`): `data` (§7a constants + consistency test), `parse`
+  (parse_cv: titles, skills, languages + basic, years, senior, city, queries ≤7, LT→EN twins; D40). §15 sample CV
+  and an all-Lithuanian CV (`fixtures/cv/sample_lt.txt`) pass.
 
 ## Open tasks
 
@@ -131,9 +138,8 @@ pieces instead of rebuilding them.
 Acceptance (open: one manual live smoke run by the user): every fixture parses (snapshots); §15 portal tests pass.
 
 ### P5 jf-cv (§7)
-- 5.2 (after the user's review of §7a) Encode §7a as constants. Parse: titles (≤12), skills, languages + basic level (30 chars), years from ranges, seniority, city, queries (≤7). A Lithuanian title query also yields its English form via the
-  LT→EN role map (LT for LT sites, EN for EU boards + LinkedIn; D34). §15 test + an all-Lithuanian CV test.
-- 5.3 `build_profile_patch` (§7.3); `cv_profile.json`; apply with edits + backup `config.backup.json`; restore.
+- 5.3 `build_profile_patch` (§7.3); `cv_profile.json`; carry `query_twins` into config so LT sites get the LT query
+  and EU boards + LinkedIn the English twin (D34; routing in the scan, 6.2); apply with edits + backup `config.backup.json`; restore.
   Tests (no junior roles for a senior CV).
 Acceptance: §15 CV test passes; every format extracts with no OS tools.
 

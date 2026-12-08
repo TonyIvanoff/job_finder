@@ -6,5 +6,7 @@
 //!
 //! The parsing parts stay pure: extracted text in, structured profile out.
 
+pub mod data;
 pub mod extract;
+pub mod parse;
 pub mod store;

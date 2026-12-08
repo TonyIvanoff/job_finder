@@ -72,18 +72,43 @@ fn match_term(term: &str, text: &str, cv: bool) -> bool {
     if term.is_empty() {
         return text.chars().any(is_word_char);
     }
+    !term_positions(&term, &text, cv, true).is_empty()
+}
+
+/// Byte offsets in `text` (already normalised with [`norm`]) where the
+/// normalised `term` matches under the CV rule ([`has_term_cv`]). Empty term
+/// → none. Used where the CV parser needs what follows a match (spec §7.2
+/// "within 30 chars after the language").
+pub fn find_term_cv(term: &str, text: &str) -> Vec<usize> {
+    let term = norm(term);
+    if term.is_empty() {
+        return Vec::new();
+    }
+    term_positions(&term, text, true, false)
+}
+
+/// Match offsets of a non-empty normalised `term` in normalised `text`;
+/// `first_only` stops at the first hit.
+fn term_positions(term: &str, text: &str, cv: bool, first_only: bool) -> Vec<usize> {
     let whole_word = term.chars().count() <= 3;
-    text.char_indices().any(|(i, _)| {
-        if !text[i..].starts_with(term.as_str()) {
-            return false;
+    let mut out = Vec::new();
+    for (i, _) in text.char_indices() {
+        if !text[i..].starts_with(term) {
+            continue;
         }
         let free_before = match text[..i].chars().next_back() {
             None => true,
             Some(c) => !(is_word_char(c) || cv && cv_glue(c)),
         };
         let word_end = !whole_word || text[i + term.len()..].chars().next().is_none_or(|c| !is_word_char(c));
-        free_before && word_end
-    })
+        if free_before && word_end {
+            out.push(i);
+            if first_only {
+                break;
+            }
+        }
+    }
+    out
 }
 
 /// The CV rule's extra left-glue characters (spec §6.1, task 1.2.3): `+`, `#`,
@@ -315,5 +340,14 @@ mod tests {
         assert_eq!(slug_words(""), "");
         assert_eq!(slug_words("www.cvbankas.lt/vadovas/"), "www.cvbankas.lt vadovas");
         assert_eq!(slug_words("https://x.lt/a\u{0661}\u{0662}\u{0663}b"), "a b");
+    }
+
+    #[test]
+    fn find_term_cv_positions() {
+        let t = norm("German basic; Germany, c# and .net");
+        assert_eq!(find_term_cv("german", &t), vec![0, 14]);
+        assert_eq!(find_term_cv("net", &t), Vec::<usize>::new());
+        assert_eq!(find_term_cv("c#", &t), vec![23]);
+        assert!(find_term_cv("", &t).is_empty());
     }
 }

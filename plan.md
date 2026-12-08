@@ -36,6 +36,9 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   any time-zone-limited job look EU-eligible), else "Worldwide".
 - D36 cvonline listing JSON carries the full description (`positionContent`) → no detail fetch. WWR is parsed
   with quick-xml (its `<region>` element is not exposed by feed-rs); feed-rs stays for custom portals (4.4).
+- D37 Detail pages: microdata `JobPosting` (cvbankas) is read after JSON-LD; the text fallback uses `<main>`
+  when present (job headers live in a `<header>` inside it, cv.lt). JSON-LD is parsed leniently (entity-escaped
+  script on cvonline, raw newlines on WWR).
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -97,6 +100,9 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
 - 4.2 done (`jf-sources`, 39 tests + 10 snapshots): `card` (shared article-card parser), sites `cvmarket`, `cvlt`,
   `cvonline` (`__NEXT_DATA__`), `jobicy`, `himalayas` (D35), `wwr` (quick-xml, D36), `linkedin` (LT + EU,
   OR-groups); `collect_per_keyword`; `sites::built_in(cfg)` wired into `scan_start` (all 10 sources).
+- 4.3 done (`jf-sources`, 44 tests): `detail` (parse_detail: LinkedIn block + criteria + salary, JSON-LD
+  JobPosting incl. `@graph`/arrays/baseSalary, microdata, text fallback ≤12 000; detail_url, needs_detail; D37);
+  `html::element_text` with skip list. Not yet called by the scan (stage ② is 6.2).
 
 ## Open tasks
 
@@ -105,8 +111,6 @@ Acceptance (open: live check by the user): `cargo tauri dev` on macOS runs a rea
 pieces instead of rebuilding them.
 
 ### P4 jf-sources (§3)
-- 4.3 Detail pages (§3.4): JSON-LD JobPosting (incl. `@graph`, arrays, baseSalary); LinkedIn detail; fallback
-  page text without nav/header/footer/aside/form/script/style, ≤12 000 chars. Tests.
 - 4.4 Custom portals (§3.2): model + validation (≤30); `detect_job_links` 6-step algorithm (§15 fixture);
   RSS/Atom via feed-rs; `portal_test` (SSRF + robots → found/kind/pattern/≤8 samples or ROBOTS_BLOCKED /
   NO_JOBS_FOUND / LOAD_ERROR); `portal_add` only after a successful test of the same URL. Tests.

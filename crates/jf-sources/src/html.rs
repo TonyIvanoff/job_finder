@@ -86,8 +86,14 @@ pub fn text_chunks_skipping(el: ElementRef<'_>, classes: &[&str]) -> Vec<String>
 /// and styles are dropped.
 pub fn html_to_text(html: &str) -> String {
     let doc = Html::parse_fragment(html);
+    element_text(doc.root_element(), &[])
+}
+
+/// Plain text of an element, as [`html_to_text`], also leaving out the
+/// elements named in `skip` (e.g. `nav`, `footer`).
+pub fn element_text(el: ElementRef<'_>, skip: &[&str]) -> String {
     let mut raw = String::new();
-    walk(doc.root_element(), &mut raw);
+    walk(el, skip, &mut raw);
     let mut out = String::new();
     let mut blank = false;
     for line in raw.lines() {
@@ -143,14 +149,15 @@ pub fn fix_mojibake(s: &str) -> String {
     out
 }
 
-/// Append an element's text to `out`, with newlines around blocks.
-fn walk(el: ElementRef<'_>, out: &mut String) {
+/// Append an element's text to `out`, with newlines around blocks; elements
+/// in [`SKIP`] or `skip` are left out.
+fn walk(el: ElementRef<'_>, skip: &[&str], out: &mut String) {
     for child in el.children() {
         match child.value() {
             Node::Text(t) => out.push_str(t),
             Node::Element(e) => {
                 let name = e.name();
-                if SKIP.contains(&name) {
+                if SKIP.contains(&name) || skip.contains(&name) {
                     continue;
                 }
                 let block = BLOCK.contains(&name);
@@ -161,7 +168,7 @@ fn walk(el: ElementRef<'_>, out: &mut String) {
                     out.push_str("• ");
                 }
                 if let Some(c) = ElementRef::wrap(child) {
-                    walk(c, out);
+                    walk(c, skip, out);
                 }
                 if block {
                     out.push('\n');

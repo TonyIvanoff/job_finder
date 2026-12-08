@@ -1,0 +1,42 @@
+---
+source: crates/jf-sources/src/detail.rs
+expression: d.description
+---
+Location: Kaunas, Lithuania (Hybrid)
+Position Summary
+SYNCHRO+ is Bentley Systems’ next-generation 4D construction planning tool. On major infrastructure projects (railways, bridges, highways, energy), construction teams use 4D planning to link 3D engineering models with project schedules and see how a build comes together before work starts on site.
+SYNCHRO+ is a Windows desktop application based on Electron (React, TypeScript), with AI capabilities built across the product. Today we are a team of 11 (software developers, AI engineers, and QA), mostly in Kaunas with teammates in Vilnius and Dublin.
+The team is up and running and shipping. We are hiring an Engineering Manager in Kaunas to focus on two things: maturing how we work and helping our people grow.
+Responsibilities
+• Grow the people: Run regular 1-on-1s, give honest feedback, coach engineers at different career stages, handle performance and progression, and lead hiring as the team evolves.
+• Mature how we work: Bring clear structure to how we plan, estimate, review, test, and release, and keep collaboration easy across locations. Make delivery predictable without burying an 11-person team in heavy process.
+• Shape what we build: Work side by side with Product and Design on roadmap priorities, scope, and trade-offs early, before work turns into tickets.
+• Stay close to the tech: Day-to-day coding isn't part of this job, but you will act as a technical sounding board on architecture, desktop performance, quality, and practical AI use both inside the product and in how we build software.
+
+Qualifications
+• Direct experience managing software engineers, including coaching, performance conversations, hiring, and team health.
+• A track record of taking a growing team and tightening its delivery and quality practices while keeping good momentum.
+• A hands-on software engineering background strong enough to follow architectural decisions and system trade-offs. Familiarity with TypeScript/React, Electron or desktop software, or shipping AI features is useful, though you don't need every box ticked.
+• Plain, direct communication in English, written and spoken.
+• Experience in construction tech, BIM, CAD, or geospatial software is a plus, as is a genuine interest in complex, domain-heavy problems.
+
+Let’s talk
+If this sounds like a problem worth your time, send over your CV in English. First calls are a two-way conversation: we’ll share where SYNCHRO+ and the team stand today, what still needs work, and hear how you’d approach it.
+If you are employed full-time, the salary for this position ranges from 7,500 EUR gross (before taxes-Lithuania) depending on knowledge and experience.
+This is a Hybrid role.
+What We Offer
+• Step into a collaborative work environment where ideas flourish, and teamwork propels us forward towards shared success.
+• An attractive salary and benefits package.
+• Bentley Impact Day: take a day off from work to volunteer with an organization of your choice.
+• Celebrate milestone achievements and moments that matter through our colleague recognition award programs and our Bentley Achievers platform.
+• A commitment to inclusion, belonging and colleague wellbeing through global initiatives and resource groups.
+• Be part of a company committed to making a real difference by advancing the world’s infrastructure for better quality of life, where your contributions help build a more sustainable, connected, and resilient world. Discover our latest user success stories for an insight into our global impact.
+
+Who We Are
+Bentley Systems (Nasdaq: BSY) is the infrastructure engineering software company. We provide innovative software to advance the world’s infrastructure – sustaining both the global economy and environment. Our industry-leading software solutions are used by professionals, and organizations of every size, for the design, construction, and operations of roads and bridges, rail and transit, water and wastewater, public works and utilities, buildings and campuses, mining, and industrial facilities. Our offerings, powered by the iTwin Platform for infrastructure digital twins, include MicroStation and Bentley Open applications for modeling and simulation, Seequent’s software for geoprofessionals, and Bentley Infrastructure Cloud encompassing ProjectWise for project delivery, SYNCHRO for construction management, and AssetWise for asset operations. Bentley Systems’ 5,200 colleagues generate annual revenues of more than $1 billion in 194 countries.
+Equal Opportunity Employer
+Bentley is proud to be an equal opportunity employer and considers for employment all qualified applicants without regard to race, color, gender/gender identity, sexual orientation, disability, marital status, religion/belief, national origin, caste, age, or any other characteristic protected by local law or unrelated to job qualifications.
+
+Seniority level: Not Applicable
+Employment type: Full-time
+Industries: Software Development

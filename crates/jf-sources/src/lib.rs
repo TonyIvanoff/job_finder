@@ -8,6 +8,7 @@
 //! Parsing stays pure: HTML/JSON/RSS in, `Job` listings out.
 
 pub mod card;
+pub mod detail;
 pub mod html;
 pub mod job;
 pub mod sites;

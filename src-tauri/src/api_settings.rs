@@ -134,6 +134,12 @@ pub fn set_ui_lang(app: tauri::AppHandle, lang: String) -> Result<(), CmdError> 
     crate::actions::switch_lang(&app, &lang)
 }
 
+/// Change the interface scale (0.85–1.25): saved, then the window zooms.
+#[tauri::command]
+pub fn set_ui_scale(app: tauri::AppHandle, scale: f64) -> Result<(), CmdError> {
+    crate::actions::set_scale(&app, scale)
+}
+
 #[cfg(test)]
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used)]

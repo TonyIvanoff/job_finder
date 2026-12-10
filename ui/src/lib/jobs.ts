@@ -41,6 +41,30 @@ export function filterItems<I extends Pick<ResultItem, 'title' | 'company' | 'si
   });
 }
 
+/** A Full history group: the jobs one scan showed first. */
+export interface RunGroup<R> {
+  /** Run id. */
+  run: number;
+  /** When the run started (ISO). */
+  started: string;
+  /** Its jobs, in input order. */
+  rows: R[];
+}
+
+/** Group rows by the scan that first showed them, newest scan first; row order inside a group is kept. */
+export function groupByRun<R extends { first_run: number; first_run_started: string }>(rows: R[]): RunGroup<R>[] {
+  const by = new Map<number, RunGroup<R>>();
+  for (const r of rows) {
+    let g = by.get(r.first_run);
+    if (!g) {
+      g = { run: r.first_run, started: r.first_run_started, rows: [] };
+      by.set(r.first_run, g);
+    }
+    g.rows.push(r);
+  }
+  return [...by.values()].sort((a, b) => b.run - a.run);
+}
+
 /** Split into New (never seen before) and History. */
 export function splitNew<I extends Pick<ResultItem, 'is_new'>>(items: I[]): { fresh: I[]; seen: I[] } {
   return { fresh: items.filter((i) => i.is_new), seen: items.filter((i) => !i.is_new) };

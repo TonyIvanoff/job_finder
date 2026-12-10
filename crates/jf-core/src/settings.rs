@@ -23,7 +23,7 @@
 use serde_json::{Map, Value};
 use thiserror::Error;
 
-use crate::config::Config;
+use crate::config::{Config, UI_SCALE_MAX, UI_SCALE_MIN};
 
 /// Max search queries (spec §8).
 pub const MAX_KEYWORDS: usize = 25;
@@ -44,8 +44,9 @@ pub const MAX_SOURCE_ID: usize = 12;
 /// The "Daily scan" row is the OS scheduler, not a config key. Everything
 /// listed under "Advanced (config file only)" is deliberately absent; the
 /// `profile.*` exception is `profile.custom_skills`, which the table lists.
-pub const SETTINGS_KEYS: [&str; 15] = [
+pub const SETTINGS_KEYS: [&str; 16] = [
     "ui_lang",
+    "ui_scale",
     "regions",
     "keywords",
     "profile.custom_skills",
@@ -208,6 +209,8 @@ pub fn validate_config(cfg: &Config) -> Result<(), SettingsError> {
             max: MAX_CUSTOM_SKILLS,
         });
     }
+    // §8: interface scale — 85–125 %.
+    check_interval("ui_scale", cfg.ui_scale, UI_SCALE_MIN, UI_SCALE_MAX)?;
     // §8: score and fit thresholds — numbers 0–1.
     check_interval("min_score", cfg.min_score, 0.0, 1.0)?;
     check_interval("min_fit", cfg.min_fit, 0.0, 1.0)?;
@@ -283,6 +286,7 @@ mod tests {
     fn full_patch() -> Value {
         json!({
             "ui_lang": "lt",
+            "ui_scale": 1.1,
             "regions": ["lt", "eu"],
             "keywords": ["rust"],
             "exclude": ["junior"],
@@ -471,6 +475,32 @@ mod tests {
                 max: 1.0
             })
         );
+    }
+
+    #[test]
+    fn ui_scale_is_85_to_125_percent() {
+        for ok in [0.85, 1.0, 1.25] {
+            let cfg = Config {
+                ui_scale: ok,
+                ..Default::default()
+            };
+            assert!(validate_config(&cfg).is_ok(), "{ok}");
+        }
+        for bad in [0.8, 1.3, f64::NAN] {
+            let cfg = Config {
+                ui_scale: bad,
+                ..Default::default()
+            };
+            assert_eq!(
+                validate_config(&cfg),
+                Err(SettingsError::OutOfRange {
+                    key: "ui_scale".to_string(),
+                    min: 0.85,
+                    max: 1.25
+                }),
+                "{bad}"
+            );
+        }
     }
 
     #[test]

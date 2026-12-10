@@ -20,4 +20,12 @@ in_latest: boolean,
 /**
  * First seen.
  */
-first_seen: string, };
+first_seen: string, 
+/**
+ * The scan that first showed it (its History group).
+ */
+first_run: number, 
+/**
+ * When that scan started.
+ */
+first_run_started: string, };

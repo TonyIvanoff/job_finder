@@ -15,6 +15,7 @@ import {
   sourceStatus,
   splitComma,
   splitNew,
+  groupByRun,
 } from './jobs';
 import { translate } from './i18n';
 
@@ -37,6 +38,17 @@ describe('jobs helpers', () => {
   it('new vs history', () => {
     const s = splitNew(items);
     expect([s.fresh.length, s.seen.length]).toEqual([1, 1]);
+  });
+
+  it('groups history by first scan, newest first, order kept', () => {
+    const row = (id: string, run: number) => ({ id, first_run: run, first_run_started: `t${run}` });
+    const g = groupByRun([row('a', 1), row('b', 3), row('c', 1), row('d', 2), row('e', 3)]);
+    expect(g.map((x) => [x.run, x.started, x.rows.map((r) => r.id).join('')])).toEqual([
+      [3, 't3', 'be'],
+      [2, 't2', 'd'],
+      [1, 't1', 'ac'],
+    ]);
+    expect(groupByRun([])).toEqual([]);
   });
 
   it('numbers and labels', () => {

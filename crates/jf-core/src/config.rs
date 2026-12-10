@@ -233,6 +233,11 @@ pub struct ProfileConfig {
     pub red_flag_penalty: f64,
 }
 
+/// Smallest interface scale (85 %, spec §8).
+pub const UI_SCALE_MIN: f64 = 0.85;
+/// Largest interface scale (125 %, spec §8).
+pub const UI_SCALE_MAX: f64 = 1.25;
+
 /// The full application configuration (spec §3.1, §4, §6, §8).
 ///
 /// `config.json` stores **only user overrides** and is written only when the
@@ -260,6 +265,9 @@ pub struct Config {
     pub sites: Vec<Site>,
     /// Interface language (spec §8).
     pub ui_lang: UiLang,
+    /// Interface scale, [`UI_SCALE_MIN`]–[`UI_SCALE_MAX`] (1.0 = 100 %, spec §8):
+    /// the window's zoom, so text, tables and controls all grow or shrink.
+    pub ui_scale: f64,
     /// Selected regions; at least one required (spec §8).
     pub regions: Vec<Region>,
     /// The user's own portals (spec §3.2), max 30.
@@ -495,6 +503,7 @@ impl Default for Config {
             locations: words(&DEF_LOCATIONS),
             sites: Site::ALL.to_vec(),
             ui_lang: UiLang::default(),
+            ui_scale: 1.0,
             regions: vec![Region::default(), Region::Eu],
             custom_sources: Vec::new(),
             linkedin_location: "Lithuania".to_string(),
@@ -611,6 +620,7 @@ mod tests {
         let d = Config::default();
         // Spec §8 / §3.1 closed sets and their defaults.
         assert_eq!(d.ui_lang, UiLang::En);
+        assert!((d.ui_scale - 1.0).abs() < f64::EPSILON);
         assert_eq!(d.regions, vec![Region::Lt, Region::Eu]);
         assert_eq!(d.sites, Site::ALL.to_vec());
         assert_eq!(d.sites.len(), 10);

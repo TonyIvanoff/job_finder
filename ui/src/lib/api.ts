@@ -95,6 +95,7 @@ export const api = {
   saveSettings: (patch: Record<string, unknown>) => call<Settings>('save_settings', { patch }),
   parseQueries: (text: string, max: number) => call<QueryPreview>('parse_queries', { text, max }),
   setUiLang: (lang: string) => call<void>('set_ui_lang', { lang }),
+  setUiScale: (scale: number) => call<void>('set_ui_scale', { scale }),
   cvGet: () => call<CvView | null>('cv_get'),
   cvUploadPath: (path: string) => call<CvView>('cv_upload_path', { path }),
   cvUploadBytes: (name: string, bytes: number[]) => call<CvView>('cv_upload_bytes', { name, bytes }),

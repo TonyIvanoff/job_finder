@@ -23,9 +23,9 @@ describe('App on the mock backend', () => {
   it('loads data, switches tabs by keyboard, scans and reloads', async () => {
     setBackend(mockBackend({ stepMs: 1 }));
     const r = render(App);
-    await waitFor(() => expect(r.getByText(/New \(3\)/)).toBeTruthy());
+    await waitFor(() => expect(r.getByText(/New job ads \(3\)/)).toBeTruthy());
     expect(r.getByText(/Last scan:/)).toBeTruthy();
-    expect(r.getAllByRole('article').length).toBe(6);
+    expect(r.getAllByRole('article').length).toBe(3); // only the new job ads
     await fireEvent.click(r.getByRole('button', { name: 'Export CSV' }));
     await waitFor(() => expect(toasts.some((t) => t.text.startsWith('Saved to /mock'))).toBe(true));
 
@@ -40,7 +40,7 @@ describe('App on the mock backend', () => {
     await waitFor(() => expect(toasts.some((t) => t.text === '6 matching jobs, 0 new')).toBe(true));
     expect(app.tab).toBe('results');
     expect(app.scanning).toBe(false);
-    await waitFor(() => expect(r.getByText(/New \(0\)/)).toBeTruthy());
+    await waitFor(() => expect(r.getByText(/No new job ads have been posted/)).toBeTruthy());
   });
 
   it('empty profile: Scan sends to Profile; upload and apply fill the queries', async () => {

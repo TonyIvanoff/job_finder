@@ -10,6 +10,7 @@ import ResetDialog from './ResetDialog.svelte';
 import ResultsTab from './ResultsTab.svelte';
 import SettingsTab from './SettingsTab.svelte';
 import SourcesTab from './SourcesTab.svelte';
+import TopBar from './TopBar.svelte';
 
 /** A result row. */
 function item(over: Partial<ResultItem> = {}): ResultItem {
@@ -61,6 +62,7 @@ beforeAll(() => {
       if (cmd === 'parse_queries') return { items: [], total: 0, warnings: [] } as T;
       if (cmd === 'schedule_get') return { enabled: false, time: null } as T;
       if (cmd === 'save_settings') return { values: {} } as T;
+      if (cmd === 'set_ui_scale') return null as T;
       throw { code: 'NOT_MOCKED', detail: cmd };
     },
     listen: async () => () => {},
@@ -111,17 +113,28 @@ describe('JobCard', () => {
 });
 
 describe('ResultsTab', () => {
-  it('New and History sections with counts, and the filter', async () => {
+  it('shows only the new job ads, with the filter', async () => {
     app.results = {
       run_id: 1,
       items: [item(), item({ job_id: 'j2', title: 'PM', company: 'Beta', is_new: false })],
     };
     const r = render(ResultsTab);
-    expect(r.getByRole('heading', { name: 'New (1)' })).toBeTruthy();
-    expect(r.getByRole('heading', { name: 'History (1)' })).toBeTruthy();
+    expect(r.getByRole('heading', { name: 'New job ads (1)' })).toBeTruthy();
+    expect(r.getAllByRole('article')).toHaveLength(1);
+    expect(r.queryByText('PM')).toBeNull();
     await fireEvent.input(r.getByRole('searchbox'), { target: { value: 'beta' } });
-    expect(r.getByRole('heading', { name: 'New (0)' })).toBeTruthy();
-    expect(r.getByText('No new jobs in this scan.')).toBeTruthy();
+    expect(r.getByRole('heading', { name: 'New job ads (0)' })).toBeTruthy();
+    expect(r.getByText('No new job ads match the filter.')).toBeTruthy();
+  });
+
+  it('no new job ads: says so and links to the full history', async () => {
+    app.results = { run_id: 2, items: [item({ is_new: false })] };
+    const r = render(ResultsTab);
+    expect(r.getByText('No new job ads have been posted since the last scan.')).toBeTruthy();
+    expect(r.queryAllByRole('article')).toHaveLength(0);
+    await fireEvent.click(r.getByRole('button', { name: 'Open full history' }));
+    expect(app.tab).toBe('history');
+    app.tab = 'results';
   });
 
   it('CV uploaded but not applied: says so instead of asking to upload', async () => {
@@ -206,6 +219,59 @@ describe('ResetDialog', () => {
   });
 });
 
+describe('TopBar', () => {
+  it('UI scale slider: 85–125 %, applied only on release, reset to 100 %', async () => {
+    app.settings = { ui_scale: 1 };
+    const r = render(TopBar);
+    const slider = r.getByRole('slider', { name: 'Interface scale' }) as HTMLInputElement;
+    expect([slider.min, slider.max, slider.step, slider.value]).toEqual(['85', '125', '5', '100']);
+    expect(r.queryByRole('button', { name: 'Reset to 100%' })).toBeNull();
+    // Dragging: WebKit fires change on every step; nothing is applied until the pointer is released.
+    await fireEvent.pointerDown(slider);
+    await fireEvent.input(slider, { target: { value: '90' } });
+    await fireEvent.change(slider, { target: { value: '90' } });
+    await fireEvent.input(slider, { target: { value: '110' } });
+    await fireEvent.change(slider, { target: { value: '110' } });
+    expect(r.getByText('110%')).toBeTruthy();
+    expect(calls.some((c) => c.cmd === 'set_ui_scale')).toBe(false);
+    await fireEvent.pointerUp(window);
+    expect(calls.filter((c) => c.cmd === 'set_ui_scale')).toEqual([{ cmd: 'set_ui_scale', args: { scale: 1.1 } }]);
+    expect(app.scale).toBe(110);
+    // Keyboard: each key release applies.
+    await fireEvent.input(slider, { target: { value: '115' } });
+    await fireEvent.keyUp(slider, { key: 'ArrowRight' });
+    expect(app.scale).toBe(115);
+    await fireEvent.click(r.getByRole('button', { name: 'Reset to 100%' }));
+    expect(calls).toContainEqual({ cmd: 'set_ui_scale', args: { scale: 1 } });
+    expect(app.scale).toBe(100);
+  });
+});
+
+describe('HistoryTab', () => {
+  it('groups by the scan that first showed a job, newest scan first', () => {
+    const h = (id: string, run: number, started: string) => ({
+      item: item({ job_id: id, title: `Job ${id}` }),
+      times_matched: 1,
+      in_latest: true,
+      first_seen: started,
+      first_run: run,
+      first_run_started: started,
+    });
+    app.history = [
+      h('a', 2, '2026-12-09T08:00:00'),
+      h('b', 2, '2026-12-09T08:00:00'),
+      h('c', 1, '2026-12-01T08:00:00'),
+    ];
+    const r = render(HistoryTab);
+    const heads = r.getAllByRole('heading', { level: 2 }).map((e) => e.textContent?.trim());
+    expect(heads.slice(1)).toEqual(['Scan 2026-12-09 08:00 · 2 jobs', 'Scan 2026-12-01 08:00 · 1 jobs']);
+    const older = r.getByRole('region', { name: 'Scan 2026-12-01 08:00 · 1 jobs' });
+    expect(older.textContent).toContain('Job c');
+    expect(older.textContent).not.toContain('Job a');
+    app.history = null;
+  });
+});
+
 describe('long lists (D60)', () => {
   it('Full history draws 100 cards at a time, filter searches all', async () => {
     app.history = Array.from({ length: 250 }, (_, i) => ({
@@ -213,6 +279,8 @@ describe('long lists (D60)', () => {
       times_matched: 1,
       in_latest: true,
       first_seen: '2026-12-01T08:00:00',
+      first_run: 1,
+      first_run_started: '2026-12-01T08:00:00',
     }));
     const { getAllByRole, getByRole, queryByRole } = render(HistoryTab);
     const cards = () => getAllByRole('article').length;

@@ -12,6 +12,7 @@ import type { ScanEvent } from './bindings/ScanEvent';
 import type { SummaryView } from './bindings/SummaryView';
 import { errorMessage, isLang, setLang, translate, type Lang } from './i18n';
 import { toast } from './toast-store.svelte';
+import { scalePercent } from './scale';
 
 /** Log lines kept in the progress panel. */
 export const LOG_LINES = 60;
@@ -73,6 +74,23 @@ class AppStore {
   async chooseLang(lang: Lang): Promise<void> {
     this.setLangLocal(lang);
     await api.setUiLang(lang).catch(this.fail);
+  }
+
+  /** Interface scale in percent (from the settings; 100 until they load). */
+  get scale(): number {
+    return scalePercent(this.settings?.['ui_scale']);
+  }
+
+  /** Save a new interface scale (percent); the window zooms. Kept on failure. */
+  async chooseScale(percent: number): Promise<void> {
+    const before = this.settings;
+    this.settings = { ...(this.settings ?? {}), ui_scale: percent / 100 };
+    try {
+      await api.setUiScale(percent / 100);
+    } catch (e) {
+      this.settings = before;
+      this.fail(e);
+    }
   }
 
   /** Reload summary, results and (if loaded) history. */

@@ -3,6 +3,7 @@
 | Setting | Key | Default | UI control / rules |
 |---|---|---|---|
 | Interface language | `ui_lang` | `en` | EN/LT/RU buttons in the header + menu; only en/lt/ru accepted |
+| Interface scale | `ui_scale` | `1.0` | slider in the top bar, 85–125 % in 5 % steps (+ "Reset to 100%"); the window zooms, so text, tables and controls all scale |
 | Regions | `regions` | `["lt","eu"]` | checkboxes "🇱🇹 Lithuania — all formats", "🌍 Europe — remote"; at least one required |
 | Search queries | `keywords` | `[]` | text area with quote parsing (§8.1), max 25, each ≤60 chars, case-insensitive dedupe |
 | Skills & abilities | `profile.custom_skills` | `[]` | same parser, max 60 |

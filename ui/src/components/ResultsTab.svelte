@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Results (spec §11.4.1): latest completed run, filter, New / History.
+  // Results (spec §11.4.1): only the job ads new in the latest completed run; older ones live in Full history.
   import { api } from '../lib/api';
   import { filterItems, splitNew } from '../lib/jobs';
   import { toast } from '../lib/toast-store.svelte';
@@ -11,8 +11,9 @@
 
   let query = $state('');
 
-  const items = $derived(filterItems(app.results?.items ?? [], query));
-  const parts = $derived(splitNew(items));
+  /** New jobs of the run, before the filter. */
+  const fresh = $derived(splitNew(app.results?.items ?? []).fresh);
+  const shown = $derived(filterItems(fresh, query));
   /** Export the run's results (spec §10, optional). */
   async function exportAs(format: 'csv' | 'json'): Promise<void> {
     try {
@@ -64,28 +65,19 @@
   <section aria-labelledby="new-h">
     <h2 id="new-h">
       <span aria-hidden="true">🆕</span>
-      {app.t('results.new_section', { n: String(parts.fresh.length) })}
+      {app.t('results.new_section', { n: String(shown.length) })}
     </h2>
-    {#if parts.fresh.length === 0}
-      <p class="muted">{app.t('results.new_empty')}</p>
+    {#if fresh.length === 0}
+      <div class="none">
+        <p>{app.t('results.new_empty')}</p>
+        <button type="button" class="secondary" onclick={() => (app.tab = 'history')}>
+          {app.t('results.to_history')}
+        </button>
+      </div>
+    {:else if shown.length === 0}
+      <p class="muted">{app.t('results.new_filtered_empty')}</p>
     {:else}
-      <Paged items={parts.fresh} key={jobKey} {moreLabel}>
-        {#snippet row(item: ResultItem)}
-          <JobCard {item} portalNames={app.portalNames} />
-        {/snippet}
-      </Paged>
-    {/if}
-  </section>
-
-  <section aria-labelledby="hist-h">
-    <h2 id="hist-h">
-      <span aria-hidden="true">🕘</span>
-      {app.t('results.history_section', { n: String(parts.seen.length) })}
-    </h2>
-    {#if parts.seen.length === 0}
-      <p class="muted">{app.t('results.history_empty')}</p>
-    {:else}
-      <Paged items={parts.seen} key={jobKey} {moreLabel}>
+      <Paged items={shown} key={jobKey} {moreLabel}>
         {#snippet row(item: ResultItem)}
           <JobCard {item} portalNames={app.portalNames} />
         {/snippet}
@@ -132,6 +124,15 @@
     margin-left: auto;
     display: flex;
     gap: 0.4rem;
+  }
+  .none {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .none p {
+    margin: 0;
   }
   h2 {
     font-size: 1.05rem;

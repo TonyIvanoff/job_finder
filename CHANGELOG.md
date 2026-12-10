@@ -6,6 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); the project 
 
 ## [Unreleased]
 
+### Changed
+
+- **Results** now shows only the job ads that are new in the latest scan. When there are none, it says so
+  and offers a button to the full history.
+- **Full history** is divided by scan date, newest scan on top: each job is listed under the scan that
+  first found it.
+- The **Edit** menu (Undo, Redo, Cut, Copy, Paste, Select All) now follows the interface language.
+
+### Added
+
+- **Interface scale** slider in a bar at the top of the window: 85 % to 125 % (default 100 %). Text, tables
+  and buttons all grow or shrink; the choice is remembered.
+
 ### Security
 
 - The window may now only listen for app events and open the file picker; everything else goes through

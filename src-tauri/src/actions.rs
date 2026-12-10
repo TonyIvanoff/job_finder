@@ -93,6 +93,33 @@ pub fn ui_lang(data_dir: &Path) -> &'static str {
         .unwrap_or("en")
 }
 
+/// The saved interface scale (1.0 if the config can't be read).
+pub fn ui_scale(data_dir: &Path) -> f64 {
+    jf_core::overrides::Overrides::load(&data_dir.join(jf_platform::constants::CONFIG_FILE))
+        .and_then(|o| o.config())
+        .map(|c| c.ui_scale)
+        .unwrap_or(1.0)
+}
+
+/// Zoom the main window's page to `scale` (text, tables, controls all follow).
+pub fn apply_scale(app: &AppHandle, scale: f64) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.set_zoom(scale);
+    }
+}
+
+/// Save and apply a new interface scale; out-of-range values are refused
+/// (`OUT_OF_RANGE`) and nothing changes.
+pub fn set_scale(app: &AppHandle, scale: f64) -> Result<(), CmdError> {
+    let state = app.state::<AppState>();
+    crate::api_settings::save_patch(
+        &state.data_dir.join(jf_platform::constants::CONFIG_FILE),
+        &serde_json::json!({ "ui_scale": scale }),
+    )?;
+    apply_scale(app, scale);
+    Ok(())
+}
+
 /// Build (or rebuild) the app and tray menus in `lang`.
 pub fn install_menus(app: &AppHandle, lang: &str) -> tauri::Result<()> {
     app.set_menu(build_menu(app, lang)?)?;
@@ -197,6 +224,7 @@ pub fn restore_and_show(app: &AppHandle, data_dir: &Path) {
     let Some(w) = app.get_webview_window("main") else {
         return;
     };
+    apply_scale(app, ui_scale(data_dir));
     if let Some(g) = window_state::load(data_dir) {
         let monitors: Vec<window_state::Area> = w
             .available_monitors()

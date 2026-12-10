@@ -4,6 +4,10 @@
     "language": "Kalba",
     "close": "Uždaryti"
   },
+  "scale": {
+    "label": "Sąsajos mastelis",
+    "reset": "Atkurti 100%"
+  },
   "errors": {
     "NO_KEYWORDS": "Dar nėra paieškos užklausų. Įkelkite CV arba nurodykite užklausas nustatymuose.",
     "SCAN_RUNNING": "Paieška jau vyksta.",
@@ -69,6 +73,12 @@
     "about": "Apie JobFinder",
     "settings": "Nustatymai…",
     "hide": "Slėpti JobFinder",
+    "undo": "Anuliuoti",
+    "redo": "Pakartoti",
+    "cut": "Iškirpti",
+    "copy": "Kopijuoti",
+    "paste": "Įklijuoti",
+    "select_all": "Pažymėti viską",
     "quit": "Išeiti iš JobFinder",
     "edit": "Taisa",
     "scan": "Paieška",
@@ -140,10 +150,10 @@
     "filter": "Filtras",
     "filter_hint": "Filtruoti pagal pavadinimą, įmonę, svetainę, vietą",
     "heading": "Paieška {date} · surikiuota pagal tinkamumą",
-    "new_section": "Nauji ({n})",
-    "new_empty": "Šioje paieškoje naujų skelbimų nėra.",
-    "history_section": "Istorija ({n})",
-    "history_empty": "Anksčiau matytų skelbimų nėra.",
+    "new_section": "Nauji skelbimai ({n})",
+    "new_empty": "Nuo paskutinės paieškos naujų skelbimų nepaskelbta.",
+    "new_filtered_empty": "Filtrą atitinkančių naujų skelbimų nėra.",
+    "to_history": "Atverti visą istoriją",
     "show_more": "Rodyti dar {n} (liko {left})",
     "export_csv": "Eksportuoti CSV",
     "export_json": "Eksportuoti JSON",
@@ -260,7 +270,8 @@
     "count": "Skelbimų: {n}",
     "matched": "tiko {n} paieškose",
     "present": "yra paskutinėje paieškoje",
-    "gone": "nerasta paskutinėje paieškoje"
+    "gone": "nerasta paskutinėje paieškoje",
+    "group": "Paieška {date} · skelbimų: {n}"
   },
   "scans": {
     "rescore": "perskaičiavimas",

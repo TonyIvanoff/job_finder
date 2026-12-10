@@ -60,6 +60,7 @@ export function mockBackend(opts: MockOptions = {}): Backend {
 
   let settings: Record<string, unknown> = {
     ui_lang: 'en',
+    ui_scale: 1,
     regions: ['lt', 'eu'],
     keywords: opts.empty ? [] : ['project manager', 'scrum'],
     'profile.custom_skills': ['jira'],
@@ -193,6 +194,9 @@ export function mockBackend(opts: MockOptions = {}): Backend {
           times_matched: i + 1,
           in_latest: i !== 5,
           first_seen: item.first_seen,
+          // New jobs were first shown by the latest scan; the rest by an earlier one (not in `runs`).
+          first_run: item.is_new ? 1 : 0,
+          first_run_started: item.is_new ? '2026-12-08T08:00:00Z' : '2026-12-01T08:00:00Z',
         }));
       case 'get_settings':
         return { values: settings };
@@ -219,6 +223,11 @@ export function mockBackend(opts: MockOptions = {}): Backend {
         ];
         return { items: unique.slice(0, max), total: unique.length, warnings };
       }
+      case 'set_ui_scale':
+        settings = { ...settings, ui_scale: a.scale };
+        // Browser dev only: the real window zooms in Rust.
+        if (typeof document !== 'undefined') document.documentElement.style.setProperty('zoom', String(a.scale));
+        return null;
       case 'set_ui_lang':
         settings = { ...settings, ui_lang: a.lang };
         emit('ui://lang', a.lang);

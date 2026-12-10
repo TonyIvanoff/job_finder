@@ -177,9 +177,15 @@ pub struct HistoryItem {
     pub in_latest: bool,
     /// First seen.
     pub first_seen: String,
+    /// The scan that first showed it (its History group).
+    #[ts(type = "number")]
+    pub first_run: i64,
+    /// When that scan started.
+    pub first_run_started: String,
 }
 
-/// Every job ever shown, best score first.
+/// Every job ever shown, grouped by the scan that first showed it (newest
+/// first), best score first within a scan.
 #[tauri::command]
 pub fn get_history(state: State<'_, AppState>) -> Result<Vec<HistoryItem>, CmdError> {
     let store = state.store.lock().unwrap_or_else(PoisonError::into_inner);
@@ -192,6 +198,8 @@ pub fn get_history(state: State<'_, AppState>) -> Result<Vec<HistoryItem>, CmdEr
             item: item_of(h.latest),
             times_matched: h.times_matched,
             in_latest: h.in_latest,
+            first_run: h.first_run,
+            first_run_started: h.first_run_started,
         })
         .collect())
 }
@@ -400,6 +408,8 @@ pub fn reset_all(app: AppHandle, state: State<'_, AppState>, confirm_word: Strin
     }
     state.log.reopen(&state.data_dir);
     state.log.app("all data deleted");
+    // Settings are gone: back to 100 %.
+    crate::actions::apply_scale(&app, 1.0);
     Ok(ResetView {
         clean: report.clean(),
         remaining: report

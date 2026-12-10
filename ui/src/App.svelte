@@ -7,6 +7,7 @@
   import Tabs from './lib/Tabs.svelte';
   import Toasts from './lib/Toasts.svelte';
   import Header from './components/Header.svelte';
+  import TopBar from './components/TopBar.svelte';
   import ProgressPanel from './components/ProgressPanel.svelte';
   import Stats from './components/Stats.svelte';
   import ResultsTab from './components/ResultsTab.svelte';
@@ -39,6 +40,7 @@
 
 <a class="skip" href="#main">{app.t('a11y.skip')}</a>
 <div class="shell">
+  <TopBar />
   <Header />
 
   <main id="main" tabindex="-1">

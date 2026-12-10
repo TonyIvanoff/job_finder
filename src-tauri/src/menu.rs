@@ -107,6 +107,23 @@ pub fn menu_spec() -> Vec<(&'static str, Vec<Entry>)> {
     ]
 }
 
+impl SystemItem {
+    /// The i18n key of its label: the system's own labels follow the OS
+    /// language, so every item is named in the interface language.
+    pub fn key(self) -> &'static str {
+        match self {
+            Self::About => "menu.about",
+            Self::Hide => "menu.hide",
+            Self::Undo => "menu.undo",
+            Self::Redo => "menu.redo",
+            Self::Cut => "menu.cut",
+            Self::Copy => "menu.copy",
+            Self::Paste => "menu.paste",
+            Self::SelectAll => "menu.select_all",
+        }
+    }
+}
+
 /// The tray menu: id and i18n key.
 pub const TRAY_ITEMS: [(&str, &str); 3] = [
     ("scan_now", "menu.scan_now"),
@@ -135,16 +152,20 @@ pub fn build_menu<R: Runtime>(app: &AppHandle<R>, lang: &str) -> tauri::Result<M
                 }
                 Entry::Fixed(id, label) => sub.item(&MenuItemBuilder::with_id(id, label).build(app)?),
                 Entry::Separator => sub.separator(),
-                Entry::System(s) => sub.item(&match s {
-                    SystemItem::About => PredefinedMenuItem::about(app, Some(&tr(lang, "menu.about")), None)?,
-                    SystemItem::Hide => PredefinedMenuItem::hide(app, Some(&tr(lang, "menu.hide")))?,
-                    SystemItem::Undo => PredefinedMenuItem::undo(app, None)?,
-                    SystemItem::Redo => PredefinedMenuItem::redo(app, None)?,
-                    SystemItem::Cut => PredefinedMenuItem::cut(app, None)?,
-                    SystemItem::Copy => PredefinedMenuItem::copy(app, None)?,
-                    SystemItem::Paste => PredefinedMenuItem::paste(app, None)?,
-                    SystemItem::SelectAll => PredefinedMenuItem::select_all(app, None)?,
-                }),
+                Entry::System(s) => {
+                    let label = tr(lang, s.key());
+                    let text = Some(label.as_str());
+                    sub.item(&match s {
+                        SystemItem::About => PredefinedMenuItem::about(app, text, None)?,
+                        SystemItem::Hide => PredefinedMenuItem::hide(app, text)?,
+                        SystemItem::Undo => PredefinedMenuItem::undo(app, text)?,
+                        SystemItem::Redo => PredefinedMenuItem::redo(app, text)?,
+                        SystemItem::Cut => PredefinedMenuItem::cut(app, text)?,
+                        SystemItem::Copy => PredefinedMenuItem::copy(app, text)?,
+                        SystemItem::Paste => PredefinedMenuItem::paste(app, text)?,
+                        SystemItem::SelectAll => PredefinedMenuItem::select_all(app, text)?,
+                    })
+                }
             };
         }
         menu = menu.item(&sub.build()?);
@@ -175,7 +196,7 @@ mod tests {
         let mut accels = HashSet::new();
         let mut keys: Vec<&str> = spec.iter().map(|(t, _)| *t).collect();
         keys.extend(TRAY_ITEMS.iter().map(|(_, k)| *k));
-        keys.extend(["menu.about", "menu.hide", "menu.show"]);
+        keys.push("menu.show");
         for (_, entries) in &spec {
             for e in entries {
                 match e {
@@ -187,7 +208,8 @@ mod tests {
                         }
                     }
                     Entry::Fixed(id, _) => assert!(ids.insert(*id)),
-                    _ => {}
+                    Entry::System(s) => keys.push(s.key()),
+                    Entry::Separator => {}
                 }
             }
         }

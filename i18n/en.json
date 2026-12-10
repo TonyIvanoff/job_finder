@@ -4,6 +4,10 @@
     "language": "Language",
     "close": "Close"
   },
+  "scale": {
+    "label": "Interface scale",
+    "reset": "Reset to 100%"
+  },
   "errors": {
     "NO_KEYWORDS": "No search queries yet. Upload a CV or set queries in Settings.",
     "SCAN_RUNNING": "A scan is already running.",
@@ -69,6 +73,12 @@
     "about": "About JobFinder",
     "settings": "Settings…",
     "hide": "Hide JobFinder",
+    "undo": "Undo",
+    "redo": "Redo",
+    "cut": "Cut",
+    "copy": "Copy",
+    "paste": "Paste",
+    "select_all": "Select All",
     "quit": "Quit JobFinder",
     "edit": "Edit",
     "scan": "Scan",
@@ -140,10 +150,10 @@
     "filter": "Filter",
     "filter_hint": "Filter by title, company, site, location",
     "heading": "Scan {date} · sorted by best match",
-    "new_section": "New ({n})",
-    "new_empty": "No new jobs in this scan.",
-    "history_section": "History ({n})",
-    "history_empty": "No jobs seen before.",
+    "new_section": "New job ads ({n})",
+    "new_empty": "No new job ads have been posted since the last scan.",
+    "new_filtered_empty": "No new job ads match the filter.",
+    "to_history": "Open full history",
     "show_more": "Show {n} more ({left} left)",
     "export_csv": "Export CSV",
     "export_json": "Export JSON",
@@ -260,7 +270,8 @@
     "count": "{n} jobs",
     "matched": "matched in {n} scan(s)",
     "present": "present in last scan",
-    "gone": "not found in last scan"
+    "gone": "not found in last scan",
+    "group": "Scan {date} · {n} jobs"
   },
   "scans": {
     "rescore": "re-score",

@@ -1,10 +1,11 @@
 <script lang="ts">
-  // Full history (spec §11.4.2): every job that ever passed, latest result.
+  // Full history (spec §11.4.2): every job that ever passed, latest result, grouped by the scan that first
+  // showed it (newest scan first, best score first inside a scan).
   import { onMount } from 'svelte';
-  import { filterItems } from '../lib/jobs';
+  import { filterItems, groupByRun, moreCount, PAGE } from '../lib/jobs';
   import { app } from '../lib/store.svelte';
+  import { dateTimeText } from '../lib/summary';
   import JobCard from './JobCard.svelte';
-  import Paged from '../lib/Paged.svelte';
   import type { HistoryItem } from '../lib/bindings/HistoryItem';
 
   let query = $state('');
@@ -14,13 +15,22 @@
     if (app.history === null) void app.loadHistory();
   });
 
-  /** "Show more" button text. */
-  const moreLabel = (n: number, left: number): string =>
-    app.t('results.show_more', { n: String(n), left: String(left) });
+  const rows = $derived((app.history ?? []).filter((h) => filterItems([h.item], query).length > 0));
+
+  /** Cards drawn now (D60: long lists one page at a time); starts over when the rows change. */
+  let limit = $state(PAGE);
+  $effect(() => {
+    void rows;
+    limit = PAGE;
+  });
+
+  /** Jobs per scan over all filtered rows (group headings count hidden cards too). */
+  const totals = $derived(new Map(groupByRun(rows).map((g) => [g.run, g.rows.length])));
+  const groups = $derived(groupByRun(rows.slice(0, limit)));
+  const next = $derived(moreCount(rows.length, limit));
+
   /** Key of a history row. */
   const rowKey = (h: HistoryItem): string => h.item.job_id;
-
-  const rows = $derived((app.history ?? []).filter((h) => filterItems([h.item], query).length > 0));
 </script>
 
 <h2 class="visually-hidden">{app.t('tabs.history')}</h2>
@@ -37,15 +47,25 @@
     </label>
     <span class="muted">{app.t('history.count', { n: String(rows.length) })}</span>
   </div>
-  <Paged items={rows} key={rowKey} {moreLabel}>
-    {#snippet row(h: HistoryItem)}
-      <JobCard
-        item={h.item}
-        portalNames={app.portalNames}
-        extra={`${app.t('history.matched', { n: String(h.times_matched) })} · ${app.t(h.in_latest ? 'history.present' : 'history.gone')}`}
-      />
-    {/snippet}
-  </Paged>
+  {#each groups as g (g.run)}
+    <section aria-labelledby={`run-${g.run}`}>
+      <h2 id={`run-${g.run}`}>
+        {app.t('history.group', { date: dateTimeText(g.started), n: String(totals.get(g.run) ?? g.rows.length) })}
+      </h2>
+      {#each g.rows as h (rowKey(h))}
+        <JobCard
+          item={h.item}
+          portalNames={app.portalNames}
+          extra={`${app.t('history.matched', { n: String(h.times_matched) })} · ${app.t(h.in_latest ? 'history.present' : 'history.gone')}`}
+        />
+      {/each}
+    </section>
+  {/each}
+  {#if next > 0}
+    <button type="button" class="secondary more" onclick={() => (limit += PAGE)}>
+      {app.t('results.show_more', { n: String(next), left: String(rows.length - limit) })}
+    </button>
+  {/if}
 {/if}
 
 <style>
@@ -68,5 +88,13 @@
     border: 1px solid var(--jf-border);
     border-radius: 6px;
     padding: 0.4rem 0.55rem;
+  }
+  section h2 {
+    font-size: 1.05rem;
+    margin: 1.2rem 0 0.2rem;
+  }
+  .more {
+    display: block;
+    margin: 1rem auto;
   }
 </style>

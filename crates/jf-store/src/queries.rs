@@ -185,6 +185,10 @@ pub struct HistoryRow {
     pub times_matched: i64,
     /// Whether the newest completed run collected it (shown or not).
     pub in_latest: bool,
+    /// The run that first showed it (its History group).
+    pub first_run: i64,
+    /// When that run started (ISO).
+    pub first_run_started: String,
 }
 
 /// A job's cached detail-page data, reused instead of re-fetching.
@@ -226,24 +230,30 @@ pub struct RunJob {
 }
 
 impl Store {
-    /// Every job ever shown, each with its latest shown result, best score
-    /// first.
+    /// Every job ever shown, each with its latest shown result, grouped by
+    /// the run that first showed it: newest run first, best score first
+    /// within a run.
     pub fn history(&self) -> Result<Vec<HistoryRow>, StoreError> {
         let latest = self.latest_done_run()?.unwrap_or(0);
         let mut stmt = self.conn.prepare(&format!(
-            "WITH s AS (SELECT job_id, max(run_id) AS last_run, count(*) AS times
+            "WITH s AS (SELECT job_id, max(run_id) AS last_run, min(run_id) AS first_run,
+                               count(*) AS times
                         FROM results WHERE shown = 1 GROUP BY job_id)
              SELECT {RESULT_JOB_COLS}, s.times,
-                    EXISTS(SELECT 1 FROM results y WHERE y.run_id = ?1 AND y.job_id = r.job_id)
+                    EXISTS(SELECT 1 FROM results y WHERE y.run_id = ?1 AND y.job_id = r.job_id),
+                    s.first_run, f.started
              FROM s JOIN results r ON r.run_id = s.last_run AND r.job_id = s.job_id
                     JOIN jobs j ON j.id = r.job_id
-             ORDER BY r.score DESC"
+                    LEFT JOIN runs f ON f.id = s.first_run
+             ORDER BY s.first_run DESC, r.score DESC"
         ))?;
         let rows = stmt.query_map([latest], |r| {
             Ok(HistoryRow {
                 latest: result_with_job(r)?,
                 times_matched: r.get(20)?,
                 in_latest: r.get(21)?,
+                first_run: r.get(22)?,
+                first_run_started: r.get::<_, Option<String>>(23)?.unwrap_or_default(),
             })
         })?;
         Ok(rows.collect::<Result<_, _>>()?)
@@ -612,7 +622,7 @@ pub(crate) mod tests {
     }
 
     /// History: one row per job ever shown, from its latest shown run, with
-    /// the match count and presence in the latest done run; best score first.
+    /// the match count, presence in the latest done run and first shown run.
     #[test]
     fn history_aggregation() {
         let (_dir, mut store) = store();
@@ -643,7 +653,7 @@ pub(crate) mod tests {
         add_run(&mut store, "t3", RunStatus::Interrupted, &[("a:3", 0.9, false, false)]);
 
         let h = store.history().unwrap();
-        let view: Vec<(&str, i64, f64, i64, bool)> = h
+        let view: Vec<(&str, i64, f64, i64, bool, i64)> = h
             .iter()
             .map(|r| {
                 (
@@ -652,17 +662,48 @@ pub(crate) mod tests {
                     r.latest.result.score,
                     r.times_matched,
                     r.in_latest,
+                    r.first_run,
                 )
             })
             .collect();
         assert_eq!(
             view,
             vec![
-                ("a:1", r2, 0.8, 2, true), // latest shown result is run 2
-                ("a:2", 1, 0.7, 1, true),  // shown only in run 1; collected (hidden) in run 2
+                ("a:1", r2, 0.8, 2, true, 1), // latest shown result is run 2, first shown in run 1
+                ("a:2", 1, 0.7, 1, true, 1),  // shown only in run 1; collected (hidden) in run 2
             ]
         );
         assert_eq!(h[0].latest.job.title, "a:1");
+        assert_eq!(h[0].first_run_started, "t1");
+    }
+
+    /// History groups: newest first-shown run first, best score first inside a run.
+    #[test]
+    fn history_grouped_by_first_run() {
+        let (_dir, mut store) = store();
+        add_jobs(&mut store, &["a:1", "a:2", "a:3", "a:4"], "t0");
+        add_run(
+            &mut store,
+            "t1",
+            RunStatus::Done,
+            &[("a:1", 0.9, true, true), ("a:2", 0.2, true, true)],
+        );
+        let r2 = add_run(
+            &mut store,
+            "t2",
+            RunStatus::Done,
+            &[
+                ("a:1", 0.9, true, false),
+                ("a:3", 0.3, true, true),
+                ("a:4", 0.5, true, true),
+            ],
+        );
+        let h = store.history().unwrap();
+        let order: Vec<(&str, i64)> = h
+            .iter()
+            .map(|r| (r.latest.result.job_id.as_str(), r.first_run))
+            .collect();
+        assert_eq!(order, vec![("a:4", r2), ("a:3", r2), ("a:1", 1), ("a:2", 1)]);
     }
 
     /// Known ids with first_seen; cached details only for jobs with a description.

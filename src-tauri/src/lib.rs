@@ -180,6 +180,7 @@ fn run_gui(scheduled: bool) {
             api_settings::save_settings,
             api_settings::parse_queries,
             api_settings::set_ui_lang,
+            api_settings::set_ui_scale,
             api_cv::cv_get,
             api_cv::cv_upload_path,
             api_cv::cv_upload_bytes,

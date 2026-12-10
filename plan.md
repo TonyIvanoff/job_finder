@@ -154,6 +154,18 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   `ix_results_shown(job_id, run_id) WHERE shown = 1`; `history` as one GROUP BY CTE instead of per-row
   subqueries. After (M-series, release): summary 6.5, history ~165 (50k rows), others ≤ 21 ms. UI draws long
   lists 100 cards at a time with "Show more" (`lib/Paged.svelte`, `PAGE`); filters search all rows.
+- D61 Results / Full history split (user request): Results shows only the latest run's new jobs (`is_new`);
+  none → "no new job ads" message + button to Full history. Full history groups each job under the run that
+  first *showed* it (`min(run_id) WHERE shown = 1`, + that run's start), newest run first, best score inside;
+  paging still 100 cards at a time across groups (heading counts include hidden cards). A job first collected
+  hidden and shown later sits under the later run although it was not "new" there. history 172 ms at 50k.
+- D62 UI scale + menu labels (user request): config key `ui_scale` (default 1.0, 0.85–1.25, whitelisted, checked in
+  `validate_config`); `set_ui_scale` saves it and zooms the page with `WebviewWindow::set_zoom` (WKWebView
+  pageZoom, macOS 11+), applied again at window show and set to 1.0 after reset. Native zoom rather than CSS so
+  the fixed layout (D59) sees the smaller viewport. Slider in `TopBar.svelte` (a labelled region) applies on
+  pointerup (window) / keyup only — WebKit fires `change` on every drag step, and zooming mid-drag made it jump.
+  Predefined Edit items (Undo…Select All) get i18n labels via `SystemItem::key`; the native menu bar itself
+  does not scale (OS-drawn).
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -292,6 +304,8 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
 - 12.2 performance done (D60): schema v2 index + history rewrite, all queries < 200 ms at 50k/500; paged
   lists (+ sticky Full history filter); `/tmp/jf` DB migrated to v2 by the dev app. Rust 375 (+2 ignored),
   UI 86.
+- User request (D61): Results = new job ads only; Full history grouped by scan, newest first. Rust 376, UI 89.
+- User request (D62): UI scale slider 85–125 % in a top bar (window zoom); Edit menu translated. Rust 377, UI 91.
 
 ## Open tasks
 

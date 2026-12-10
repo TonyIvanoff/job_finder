@@ -225,8 +225,6 @@ export function mockBackend(opts: MockOptions = {}): Backend {
       }
       case 'set_ui_scale':
         settings = { ...settings, ui_scale: a.scale };
-        // Browser dev only: the real window zooms in Rust.
-        if (typeof document !== 'undefined') document.documentElement.style.setProperty('zoom', String(a.scale));
         return null;
       case 'set_ui_lang':
         settings = { ...settings, ui_lang: a.lang };

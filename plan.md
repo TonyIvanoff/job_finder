@@ -160,12 +160,12 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   paging still 100 cards at a time across groups (heading counts include hidden cards). A job first collected
   hidden and shown later sits under the later run although it was not "new" there. history 172 ms at 50k.
 - D62 UI scale + menu labels (user request): config key `ui_scale` (default 1.0, 0.85–1.25, whitelisted, checked in
-  `validate_config`); `set_ui_scale` saves it and zooms the page with `WebviewWindow::set_zoom` (WKWebView
-  pageZoom, macOS 11+), applied again at window show and set to 1.0 after reset. Native zoom rather than CSS so
-  the fixed layout (D59) sees the smaller viewport. Slider in `TopBar.svelte` (a labelled region) applies on
-  pointerup (window) / keyup only — WebKit fires `change` on every drag step, and zooming mid-drag made it jump.
-  Predefined Edit items (Undo…Select All) get i18n labels via `SystemItem::key`; the native menu bar itself
-  does not scale (OS-drawn).
+  `validate_config`), saved by `set_ui_scale`. Scaling is CSS, not window zoom: `html { font-size: 16px ×
+  --ui-scale }` and every page size is rem/em; the top bar (`TopBar.svelte`, labelled region) uses px only, so
+  it never moves. (Window zoom `set_zoom` + a CSS counter-zoom on the bar was tried: the bar still resized in
+  WKWebView and the slider jumped.) The page follows the slider live; the value is saved on pointerup / keyup
+  (WebKit fires `change` on every drag step). Reset reloads settings → 100 %. Predefined Edit items (Undo…Select
+  All) get i18n labels via `SystemItem::key`; the native menu bar does not scale (OS-drawn).
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture

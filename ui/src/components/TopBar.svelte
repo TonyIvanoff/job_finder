@@ -1,22 +1,27 @@
 <script lang="ts">
-  // Top bar (user request, D62): the interface scale slider, 85–125 %. The window zooms (Rust) only when the
-  // pointer or key is released: WebKit fires `change` on every step while dragging, and zooming mid-drag moves
-  // the slider under the pointer, so the value jumped back and forth.
+  // Top bar (user request, D62): the interface scale slider, 85–125 %. The page's root font size follows the
+  // slider live (every size below is in rem); this bar uses px only, so it never moves or resizes. The value is
+  // saved when the pointer or key is released (WebKit fires `change` on every drag step).
   import { app } from '../lib/store.svelte';
   import { SCALE_MAX, SCALE_MIN, SCALE_STEP } from '../lib/scale';
 
-  /** The slider's value while it is being moved; null = show the saved scale. */
+  /** The slider's value while it is being moved; null = the saved scale. */
   let moving = $state<number | null>(null);
   /** A pointer is holding the slider. */
   let dragging = false;
   const value = $derived(moving ?? app.scale);
 
-  /** Live value while moving (shown, not applied). */
+  // Scale the page (root font size, app.css) to the shown value, live while moving.
+  $effect(() => {
+    document.documentElement.style.setProperty('--ui-scale', String(value / 100));
+  });
+
+  /** Live value while moving. */
   function onInput(e: Event): void {
     moving = Number((e.currentTarget as HTMLInputElement).value);
   }
 
-  /** Save and zoom to the moved value, if it changed. */
+  /** Save the moved value, if it changed. */
   async function commit(): Promise<void> {
     const v = moving;
     if (v === null) return;
@@ -50,34 +55,43 @@
   />
   <!-- The slider announces the value itself (aria-valuetext); a second live element would repeat it. -->
   <span class="value" aria-hidden="true">{value}%</span>
-  {#if value !== 100}
-    <button type="button" class="secondary small" onclick={() => app.chooseScale(100)}>
-      {app.t('scale.reset')}
-    </button>
-  {/if}
+  <!-- Always present (hidden at 100 %) so the slider never shifts. -->
+  <button
+    type="button"
+    class="secondary reset"
+    style:visibility={value === 100 ? 'hidden' : 'visible'}
+    onclick={() => app.chooseScale(100)}
+  >
+    {app.t('scale.reset')}
+  </button>
 </section>
 
 <style>
+  /* px only: the bar must not follow the interface scale. */
   .topbar {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 0.6rem;
-    padding: 0.3rem 1.5rem;
+    gap: 9px;
+    height: 34px;
+    padding: 0 24px;
     border-bottom: 1px solid var(--jf-border);
     background: var(--jf-surface);
-    font-size: 0.85rem;
+    font-size: 13px;
+    line-height: 1;
+    flex-shrink: 0;
   }
   input[type='range'] {
-    width: 9rem;
+    width: 150px;
+    margin: 0;
     accent-color: var(--jf-accent);
   }
   .value {
-    min-width: 3.2em;
+    width: 40px;
     font-variant-numeric: tabular-nums;
   }
-  .small {
-    padding: 0.15rem 0.5rem;
-    font-size: 0.8rem;
+  .reset {
+    padding: 3px 8px;
+    font-size: 12px;
   }
 </style>

@@ -408,8 +408,6 @@ pub fn reset_all(app: AppHandle, state: State<'_, AppState>, confirm_word: Strin
     }
     state.log.reopen(&state.data_dir);
     state.log.app("all data deleted");
-    // Settings are gone: back to 100 %.
-    crate::actions::apply_scale(&app, 1.0);
     Ok(ResetView {
         clean: report.clean(),
         remaining: report

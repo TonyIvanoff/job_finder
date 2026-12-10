@@ -134,10 +134,15 @@ pub fn set_ui_lang(app: tauri::AppHandle, lang: String) -> Result<(), CmdError> 
     crate::actions::switch_lang(&app, &lang)
 }
 
-/// Change the interface scale (0.85–1.25): saved, then the window zooms.
+/// Save the interface scale (0.85–1.25; the page scales itself). Out of
+/// range → `OUT_OF_RANGE`, nothing saved.
 #[tauri::command]
-pub fn set_ui_scale(app: tauri::AppHandle, scale: f64) -> Result<(), CmdError> {
-    crate::actions::set_scale(&app, scale)
+pub fn set_ui_scale(state: State<'_, AppState>, scale: f64) -> Result<(), CmdError> {
+    save_patch(
+        &state.data_dir.join(CONFIG_FILE),
+        &serde_json::json!({ "ui_scale": scale }),
+    )
+    .map(|_| ())
 }
 
 #[cfg(test)]
@@ -160,6 +165,21 @@ mod tests {
             ]
         );
         assert!(flatten(&json!(3)).is_empty());
+    }
+
+    /// The scale is saved in range only; a refused value leaves config.json alone.
+    #[test]
+    fn ui_scale_saved_in_range_only() {
+        let dir = tempfile::tempdir().unwrap();
+        let config = dir.path().join("config.json");
+        let v = save_patch(&config, &json!({"ui_scale": 1.25})).unwrap();
+        assert_eq!(v["ui_scale"], json!(1.25));
+        let before = std::fs::read_to_string(&config).unwrap();
+        assert_eq!(
+            save_patch(&config, &json!({"ui_scale": 1.3})).unwrap_err().code,
+            "OUT_OF_RANGE"
+        );
+        assert_eq!(std::fs::read_to_string(&config).unwrap(), before);
     }
 
     #[test]

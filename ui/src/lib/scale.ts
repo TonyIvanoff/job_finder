@@ -1,4 +1,4 @@
-// Interface scale (spec §8 `ui_scale`): a slider in whole percent; the window zooms in Rust.
+// Interface scale (spec §8 `ui_scale`): a slider in whole percent; the page's root font size follows it.
 
 /** Smallest scale, percent. */
 export const SCALE_MIN = 85;

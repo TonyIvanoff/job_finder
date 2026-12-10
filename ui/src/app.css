@@ -44,6 +44,11 @@
   box-sizing: border-box;
 }
 
+/* Interface scale (§8 `ui_scale`, set by TopBar): every size is in rem/em, so the whole page follows. */
+html {
+  font-size: calc(16px * var(--ui-scale, 1));
+}
+
 body {
   margin: 0;
   background: var(--jf-bg);
@@ -59,7 +64,7 @@ body {
     'Helvetica Neue',
     Arial,
     sans-serif;
-  font-size: 15px;
+  font-size: 0.9375rem; /* 15px at 100 % */
   line-height: 1.45;
 }
 

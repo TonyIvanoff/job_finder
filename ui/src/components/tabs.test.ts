@@ -225,7 +225,8 @@ describe('TopBar', () => {
     const r = render(TopBar);
     const slider = r.getByRole('slider', { name: 'Interface scale' }) as HTMLInputElement;
     expect([slider.min, slider.max, slider.step, slider.value]).toEqual(['85', '125', '5', '100']);
-    expect(r.queryByRole('button', { name: 'Reset to 100%' })).toBeNull();
+    // At 100 % the reset button keeps its place but is hidden (the slider never shifts).
+    expect(r.getByText('Reset to 100%').style.visibility).toBe('hidden');
     // Dragging: WebKit fires change on every step; nothing is applied until the pointer is released.
     await fireEvent.pointerDown(slider);
     await fireEvent.input(slider, { target: { value: '90' } });
@@ -233,6 +234,8 @@ describe('TopBar', () => {
     await fireEvent.input(slider, { target: { value: '110' } });
     await fireEvent.change(slider, { target: { value: '110' } });
     expect(r.getByText('110%')).toBeTruthy();
+    // The page follows live while dragging; saving waits for the release.
+    expect(document.documentElement.style.getPropertyValue('--ui-scale')).toBe('1.1');
     expect(calls.some((c) => c.cmd === 'set_ui_scale')).toBe(false);
     await fireEvent.pointerUp(window);
     expect(calls.filter((c) => c.cmd === 'set_ui_scale')).toEqual([{ cmd: 'set_ui_scale', args: { scale: 1.1 } }]);

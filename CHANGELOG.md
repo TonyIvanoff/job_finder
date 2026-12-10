@@ -17,7 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); the project 
 ### Added
 
 - **Interface scale** slider in a bar at the top of the window: 85 % to 125 % (default 100 %). Text, tables
-  and buttons all grow or shrink; the choice is remembered.
+  and buttons all grow or shrink (the bar itself keeps its size); the choice is remembered.
 
 ### Security
 

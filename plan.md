@@ -182,6 +182,9 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   from details (LT boards). Dropped right after stop words (not opened/analysed/stored; `cut_age`, Scans column).
   The user's 22-min scan was ~18 min LinkedIn 429 back-offs; LinkedIn already searches `f_TPR=r604800`
   (past week), so the limit mainly saves LT/cvonline detail pages. No early paging stop (LT boards take ~1 min).
+- D65 LinkedIn detail cap 12 → 4 per LinkedIn source (`max_details_per_site` default): the user's scan spent
+  ~18 of 22 min in LinkedIn 429 back-offs on detail pages. Fewer requests, same pauses; the rest is queued for
+  later scans. Users with an override in `config.json` keep theirs.
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -326,6 +329,7 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
 - User request (D63): favourites, applied/rejected status, archive of 90-day-old ads + clear, Apply button with
   the ad's apply link; tabs Favourites/Archive, 3 stats cards. Rust 387, UI 96; app boots on schema v3.
 - User request (D64): skip ads older than `max_age_days` (30) before detail pages; posting dates per source.
+- User request (D65): LinkedIn detail pages per scan 12 → 4 per source (fewer 429 waits).
 
 ## Open tasks
 

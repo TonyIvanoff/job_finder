@@ -527,7 +527,7 @@ impl Default for Config {
             ]),
             pages_per_keyword: 2,
             max_details: 40,
-            max_details_per_site: BTreeMap::from([("linkedin".to_string(), 12), ("linkedin_eu".to_string(), 12)]),
+            max_details_per_site: BTreeMap::from([("linkedin".to_string(), 4), ("linkedin_eu".to_string(), 4)]),
             new_window_hours: 24,
             max_age_days: 30,
             rate: RateConfig::default(),
@@ -641,8 +641,8 @@ mod tests {
         assert_eq!(d.rate.cooldown_hours, 6.0);
         assert_eq!(d.pages_per_keyword, 2);
         assert_eq!(d.max_details, 40);
-        assert_eq!(d.max_details_per_site.get("linkedin"), Some(&12));
-        assert_eq!(d.max_details_per_site.get("linkedin_eu"), Some(&12));
+        assert_eq!(d.max_details_per_site.get("linkedin"), Some(&4));
+        assert_eq!(d.max_details_per_site.get("linkedin_eu"), Some(&4));
         assert!(d.stop_paging_when_no_new);
         // Spec §6.3 salary defaults and FX table.
         assert_eq!(d.salary.min, 0.0);
@@ -886,7 +886,7 @@ mod tests {
         assert!(!cfg.profile.title_red_flags.contains_key("developer role (coding)"));
         assert_eq!(cfg.min_fit, 0.6);
         // Everything else keeps its default.
-        assert_eq!(cfg.max_details_per_site.get("linkedin"), Some(&12));
+        assert_eq!(cfg.max_details_per_site.get("linkedin"), Some(&4));
         assert_eq!(cfg.ui_lang, UiLang::En);
     }
 }

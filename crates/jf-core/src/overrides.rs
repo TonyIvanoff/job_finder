@@ -387,7 +387,7 @@ mod tests {
         // Defaults-only keys survive the merge.
         assert_eq!(
             merged.get("max_details_per_site").unwrap().get("linkedin"),
-            Some(&json!(12))
+            Some(&json!(4))
         );
         // REPLACE_WHOLE: the user's map replaces the defaults wholesale.
         assert_eq!(
@@ -397,7 +397,7 @@ mod tests {
         let config = overrides.config().unwrap();
         assert_eq!(config.min_score, 0.7);
         assert!(!config.profile.title_red_flags.contains_key("sales"));
-        assert_eq!(config.max_details_per_site.get("linkedin"), Some(&12));
+        assert_eq!(config.max_details_per_site.get("linkedin"), Some(&4));
     }
 
     #[test]

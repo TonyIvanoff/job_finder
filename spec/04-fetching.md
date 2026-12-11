@@ -11,7 +11,7 @@
 | Cooldown | if still failing, or `Retry-After` > 300 s → host paused for max(Retry-After, **6 h**), saved to `cooldown.json`, survives restarts |
 | Cooled-down host | skipped for the rest of the scan; status "site asks to slow down (429), paused until DD.MM HH:MM" |
 | Paging | `pages_per_keyword` = 2; stop when the page is empty, adds nothing new, or (setting on) has only already-known jobs |
-| Detail pages per scan | `max_details` = 40 total; per site cap: linkedin 12, linkedin_eu 12; the rest is "queued" for the next scan |
+| Detail pages per scan | `max_details` = 40 total; per site cap: linkedin 4, linkedin_eu 4 (D65: LinkedIn throttles detail pages with 429); the rest is "queued" for the next scan |
 | Description cache | jobs already in the DB with a description are never fetched again |
 | Request headers | desktop browser User-Agent, `Accept-Language: lt,en;q=0.8` |
 | Timeout | 25 s (robots.txt 15 s) |

@@ -21,6 +21,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); the project 
 
 ### Changed
 
+- Scans are faster: at most 4 LinkedIn job pages (and 4 LinkedIn EU) are opened per scan instead of 12 each.
+  LinkedIn slows the app down with long waits when it opens many; the remaining LinkedIn ads get opened
+  in later scans.
+
 - **Results** now shows only the job ads that are new in the latest scan. When there are none, it says so
   and offers a button to the full history.
 - **Full history** is divided by scan date, newest scan on top: each job is listed under the scan that

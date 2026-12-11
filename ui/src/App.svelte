@@ -52,6 +52,10 @@
         <ResultsTab />
       {:else if app.tab === 'history'}
         <HistoryTab />
+      {:else if app.tab === 'favourites'}
+        <HistoryTab kind="favourites" />
+      {:else if app.tab === 'archive'}
+        <HistoryTab kind="archive" />
       {:else if app.tab === 'scans'}
         <ScansTab />
       {:else if app.tab === 'sources'}

@@ -18,7 +18,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": "EUR"
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvonline:1678500",
@@ -35,7 +36,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": "EUR"
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvonline:1678760",
@@ -52,7 +54,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": "EUR"
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvonline:1672275",
@@ -69,7 +72,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": "EUR"
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvonline:1678193",
@@ -86,7 +90,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": "EUR"
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvonline:1682480",
@@ -103,7 +108,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": "EUR"
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvonline:1687574",
@@ -120,7 +126,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": "EUR"
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvonline:1684675",
@@ -137,7 +144,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": "EUR"
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvonline:1689121",
@@ -154,7 +162,8 @@ expression: jobs
       "net": false,
       "period": "hour",
       "currency": "EUR"
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvonline:1678516",
@@ -171,6 +180,7 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": "EUR"
-    }
+    },
+    "apply_url": null
   }
 ]

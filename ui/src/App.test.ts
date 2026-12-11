@@ -13,6 +13,8 @@ afterEach(() => {
   toasts.splice(0);
   app.tab = 'results';
   app.history = null;
+  app.favourites = null;
+  app.archive = null;
   app.summary = null;
   app.results = null;
   app.settings = null;
@@ -64,6 +66,42 @@ describe('App on the mock backend', () => {
     await waitFor(() => expect(app.profileEmpty).toBe(false));
     await waitFor(() => expect(r.getByRole('status').textContent).toContain('Profile applied'));
     expect(r.queryByText(/Not applied yet/)).toBeNull();
+  });
+
+  it('favourite and status from Results; Favourites and Archive tabs; clear archive (D63)', async () => {
+    setBackend(mockBackend({ stepMs: 1 }));
+    const r = render(App);
+    await waitFor(() => expect(r.getAllByRole('article').length).toBe(3));
+    const stat = (label: string): string | undefined =>
+      r
+        .getAllByRole('listitem')
+        .find((li) => li.textContent?.endsWith(label))
+        ?.textContent?.replace(label, '')
+        .trim();
+    expect(stat('Favourites')).toBe('0');
+
+    const first = r.getAllByRole('article')[0];
+    await fireEvent.click(first.querySelector('button[aria-label="Add to favourites"]') as HTMLButtonElement);
+    await fireEvent.click([...first.querySelectorAll('button')].find((b) => b.textContent === 'Applied')!);
+    await waitFor(() => expect(stat('Favourites')).toBe('1'));
+    expect(stat('Applied')).toBe('1');
+
+    await fireEvent.click(r.getByRole('tab', { name: 'Favourites' }));
+    await waitFor(() => expect(r.getAllByRole('article').length).toBe(1));
+    expect(r.getByRole('button', { name: /Applied/ }).getAttribute('aria-pressed')).toBe('true');
+
+    await fireEvent.click(r.getByRole('tab', { name: 'Archive' }));
+    await waitFor(() => expect(r.getAllByRole('article').length).toBe(2));
+    // Favouriting an archived ad brings it back to the history.
+    await fireEvent.click(r.getAllByRole('button', { name: 'Add to favourites' })[0]);
+    await waitFor(() => expect(r.getAllByRole('article').length).toBe(1));
+    await fireEvent.click(r.getByRole('button', { name: 'Clear archive' }));
+    await fireEvent.click(r.getByRole('button', { name: 'Delete permanently' }));
+    await waitFor(() => expect(r.getByText('The archive is empty.')).toBeTruthy());
+    await waitFor(() => expect(toasts.some((t) => t.text === 'Deleted 1 archived job ads.')).toBe(true));
+
+    await fireEvent.click(r.getByRole('tab', { name: 'Favourites' }));
+    await waitFor(() => expect(r.getAllByRole('article').length).toBe(2));
   });
 
   it('language buttons switch the whole window', async () => {

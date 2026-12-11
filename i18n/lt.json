@@ -63,7 +63,9 @@
     "TOO_MANY_PORTALS": "Daugiausia 30 savų portalų.",
     "UNCLOSED_QUOTE": "Neuždarytos kabutės.",
     "UNSUPPORTED_FORMAT": "Nepalaikomas failo tipas. Naudokite PDF, DOCX, RTF, ODT, TXT arba MD.",
-    "unknown": "Įvyko klaida ({code})."
+    "unknown": "Įvyko klaida ({code}).",
+    "BAD_STATUS": "Nežinoma būsena.",
+    "DB_NO_JOB": "Šio skelbimo nebėra."
   },
   "notifications": {
     "scan_done": "Tinkamų skelbimų: {shown}, naujų: {new}"
@@ -99,7 +101,9 @@
     "open_data_folder": "Atidaryti duomenų aplanką",
     "open_report": "Atidaryti HTML ataskaitą",
     "open_config": "Atidaryti config.json",
-    "show": "Rodyti langą"
+    "show": "Rodyti langą",
+    "favourites": "Mėgstami",
+    "archive": "Archyvas"
   },
   "reset": {
     "confirm_word": "TRINTI",
@@ -223,7 +227,9 @@
     "scans": "Paieškos",
     "sources": "Šaltiniai",
     "profile": "Profilis / CV",
-    "settings": "Nustatymai"
+    "settings": "Nustatymai",
+    "favourites": "Mėgstami",
+    "archive": "Archyvas"
   },
   "header": {
     "last_scan": "Paskutinė paieška: {date}",
@@ -236,7 +242,10 @@
     "collected": "Surinkta skelbimų",
     "matched_total": "Tinkami per visą laiką",
     "jobs_total": "Skelbimų duomenų bazėje",
-    "runs_total": "Iš viso paieškų"
+    "runs_total": "Iš viso paieškų",
+    "favourites": "Mėgstami",
+    "applied": "Kandidatuota",
+    "rejected": "Atmesta"
   },
   "chart": {
     "title": "Paskutinės 20 paieškų",
@@ -262,7 +271,16 @@
     "red_flag": {
       "sales": "pardavimų darbas",
       "developer role (coding)": "programuotojo darbas"
-    }
+    },
+    "favourite_add": "Pridėti prie mėgstamų",
+    "favourite_remove": "Pašalinti iš mėgstamų",
+    "status_label": "Jūsų būsena",
+    "applied": "Kandidatuota",
+    "rejected": "Atmesta",
+    "apply": "Kandidatuoti",
+    "apply_hint": "Atidaryti kandidatavimo puslapį",
+    "apply_hint_ad": "Atidaryti skelbimą (atskiros kandidatavimo nuorodos nerasta)",
+    "archived": "archyvuota {date}"
   },
   "history": {
     "loading": "Įkeliama…",
@@ -401,5 +419,17 @@
     "missing": "trūksta:",
     "warning": "įspėjimas:",
     "own_skill": "jūsų įgūdis:"
+  },
+  "favourites": {
+    "empty": "Mėgstamų dar nėra. Pažymėkite skelbimą ☆, kad jis liktų čia."
+  },
+  "archive": {
+    "hint": "Skelbimai, pirmą kartą rasti daugiau nei prieš 90 dienų, perkeliami čia automatiškai. Mėgstami niekada nearchyvuojami.",
+    "empty": "Archyvas tuščias.",
+    "clear": "Išvalyti archyvą",
+    "confirm": "Visam laikui ištrinti {n} archyvuotus skelbimus? To atšaukti negalima.",
+    "confirm_yes": "Ištrinti visam laikui",
+    "cancel": "Atšaukti",
+    "cleared": "Ištrinta archyvuotų skelbimų: {n}."
   }
 }

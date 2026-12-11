@@ -83,6 +83,8 @@ pub fn menu_spec() -> Vec<(&'static str, Vec<Entry>)> {
                 Item("view_sources", "menu.sources", Some("CmdOrCtrl+4")),
                 Item("view_settings", "menu.settings_tab", Some("CmdOrCtrl+5")),
                 Item("view_profile", "menu.profile", Some("CmdOrCtrl+6")),
+                Item("view_favourites", "menu.favourites", Some("CmdOrCtrl+7")),
+                Item("view_archive", "menu.archive", Some("CmdOrCtrl+8")),
                 Separator,
                 Item("refresh", "menu.refresh", Some("CmdOrCtrl+R")),
                 Item("reload", "menu.reload", Some("CmdOrCtrl+Shift+R")),

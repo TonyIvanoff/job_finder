@@ -70,3 +70,8 @@ description (used as the full description, so no detail fetch is needed).
 2. Others: **schema.org `JobPosting` JSON-LD** (also inside `@graph` and arrays): description, `baseSalary`
    (`minValue`/`maxValue`/`value`, `unitText` YEAR/HOUR/MONTH).
 3. Fallback: page text without `nav/header/footer/aside/form`, scripts and styles.
+4. **Apply link** (D63): APIs that name one (Remote OK `apply_url`, Himalayas `applicationLink`); on detail
+   pages LinkedIn's hidden offsite `applyUrl`, else the first link with a short text containing an apply /
+   send-CV phrase (EN "apply", LT "kandidatuoti", "siųsti CV", "pateikti CV", RU "откликнуться"), skipping
+   `#` anchors and sign-up / login / auto-apply links. Resolved against the page URL, http(s) only, ≤2 000
+   chars, query kept. Stored in `jobs.apply_url` (a newer link replaces it).

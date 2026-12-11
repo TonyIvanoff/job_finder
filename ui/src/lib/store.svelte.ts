@@ -2,11 +2,12 @@
 // loads data through `api`, follows scan events and polling (spec §11.3:
 // every 1.5 s while scanning, 10 s otherwise) and holds the language.
 
-import { api, errorCode, events, type Unlisten } from './api';
+import { api, errorCode, events, type JobStatus, type Unlisten } from './api';
 import type { AppInfo } from './bindings/AppInfo';
 import type { Finished } from './bindings/Finished';
 import type { HistoryItem } from './bindings/HistoryItem';
 import type { PortalView } from './bindings/PortalView';
+import type { ResultItem } from './bindings/ResultItem';
 import type { Results } from './bindings/Results';
 import type { ScanEvent } from './bindings/ScanEvent';
 import type { SummaryView } from './bindings/SummaryView';
@@ -22,9 +23,18 @@ export const POLL_SCANNING_MS = 1500;
 export const POLL_IDLE_MS = 10_000;
 
 /** The tabs (spec §11.4). */
-export const TABS = ['results', 'history', 'scans', 'sources', 'profile', 'settings'] as const;
+export const TABS = ['results', 'history', 'favourites', 'archive', 'scans', 'sources', 'profile', 'settings'] as const;
 /** A tab id. */
 export type Tab = (typeof TABS)[number];
+/** The history-shaped lists (Full history, Favourites, Archive). */
+export type ListKind = 'history' | 'favourites' | 'archive';
+
+/** How each history-shaped list is loaded. */
+const LOADERS: Record<ListKind, () => Promise<HistoryItem[]>> = {
+  history: () => api.history(),
+  favourites: () => api.favourites(),
+  archive: () => api.archive(),
+};
 
 /** Everything the window shows. */
 class AppStore {
@@ -33,6 +43,10 @@ class AppStore {
   summary = $state<SummaryView | null>(null);
   results = $state<Results | null>(null);
   history = $state<HistoryItem[] | null>(null);
+  /** Favourite jobs (loaded on first visit). */
+  favourites = $state<HistoryItem[] | null>(null);
+  /** Archived jobs (loaded on first visit). */
+  archive = $state<HistoryItem[] | null>(null);
   /** Editable settings (spec §8), as `get_settings` returns them. */
   settings = $state<Record<string, unknown> | null>(null);
   /** The stored CV's state: none, uploaded (not applied) or applied. */
@@ -93,15 +107,78 @@ class AppStore {
     }
   }
 
-  /** Reload summary, results and (if loaded) history. */
+  /** Reload summary, results and the lists already loaded. */
   async refresh(): Promise<void> {
     try {
       const [summary, results] = await Promise.all([api.summary(), api.results()]);
       this.summary = summary;
       this.results = results;
-      if (this.history !== null) this.history = await api.history();
+      for (const kind of ['history', 'favourites', 'archive'] as const) {
+        if (this[kind] !== null) this[kind] = await LOADERS[kind]();
+      }
     } catch (e) {
       this.fail(e);
+    }
+  }
+
+  /** Every loaded copy of a job (Results and the three lists). */
+  private copies(jobId: string): ResultItem[] {
+    const lists = [this.history, this.favourites, this.archive].flatMap((l) => (l ?? []).map((h) => h.item));
+    return [...(this.results?.items ?? []), ...lists].filter((i) => i.job_id === jobId);
+  }
+
+  /** Mark or unmark a job as favourite; cards update in place. A favourite leaves the archive. */
+  async toggleFavourite(item: ResultItem): Promise<void> {
+    const on = !item.favourite;
+    try {
+      await api.setFavourite(item.job_id, on);
+    } catch (e) {
+      this.fail(e);
+      return;
+    }
+    const wasArchived = item.archived_at !== '';
+    for (const c of this.copies(item.job_id)) {
+      c.favourite = on;
+      if (on) c.archived_at = '';
+    }
+    await this.reloadAfterMark(['favourites', ...(on && wasArchived ? (['history', 'archive'] as const) : [])]);
+  }
+
+  /** Set a status, or clear it when it is already set; cards update in place. */
+  async toggleStatus(item: ResultItem, status: JobStatus): Promise<void> {
+    const next = item.status === status ? null : status;
+    try {
+      await api.setStatus(item.job_id, next);
+    } catch (e) {
+      this.fail(e);
+      return;
+    }
+    for (const c of this.copies(item.job_id)) c.status = next ?? '';
+    await this.reloadAfterMark([]);
+  }
+
+  /** After a mark: new counts, and the given lists again if they are loaded. */
+  private async reloadAfterMark(kinds: ListKind[]): Promise<void> {
+    try {
+      this.summary = await api.summary();
+      for (const kind of kinds) {
+        if (this[kind] !== null) this[kind] = await LOADERS[kind]();
+      }
+    } catch (e) {
+      this.fail(e);
+    }
+  }
+
+  /** Delete the archived jobs for good; returns how many (null on failure). */
+  async clearArchive(): Promise<number | null> {
+    try {
+      const n = await api.clearArchive();
+      this.archive = [];
+      await this.refresh();
+      return n;
+    } catch (e) {
+      this.fail(e);
+      return null;
     }
   }
 
@@ -146,8 +223,13 @@ class AppStore {
 
   /** Load the full history (on first visit of the tab). */
   async loadHistory(): Promise<void> {
+    await this.loadList('history');
+  }
+
+  /** Load one of the history-shaped lists (on first visit of its tab). */
+  async loadList(kind: ListKind): Promise<void> {
     try {
-      this.history = await api.history();
+      this[kind] = await LOADERS[kind]();
     } catch (e) {
       this.fail(e);
     }
@@ -233,6 +315,8 @@ class AppStore {
     const views: Record<string, Tab> = {
       view_results: 'results',
       view_history: 'history',
+      view_favourites: 'favourites',
+      view_archive: 'archive',
       view_scans: 'scans',
       view_sources: 'sources',
       view_settings: 'settings',

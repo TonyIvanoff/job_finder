@@ -62,6 +62,7 @@ fn queries_stay_under_200_ms_at_50k_jobs_and_500_runs() {
                 details: "Vilnius · Hybrid",
                 description: (i % 2 == 0).then_some(desc.as_str()),
                 salary_json: (i % 3 == 0).then_some(r#"{"min":3000,"max":4500}"#),
+                apply_url: (i % 4 == 0).then_some("https://www.cvbankas.lt/kandidatuoti-1"),
             })
             .collect();
         let results: Vec<ResultRow<'_>> = picked
@@ -129,6 +130,24 @@ fn queries_stay_under_200_ms_at_50k_jobs_and_500_runs() {
     check("history", d);
     println!("history rows: {}", h.len());
     assert!(h.len() > 10_000, "history covers most jobs");
+    // Favourites and the archive (D63): every 50th job a favourite, then
+    // everything else archived.
+    for id in ids.iter().step_by(50) {
+        store.set_favourite(id, true).unwrap();
+    }
+    let (d, f) = timed("favourites", || store.favourites().unwrap());
+    check("favourites", d);
+    assert!(!f.is_empty());
+    let t = Instant::now();
+    let n = store.archive_old("9999", "2027-01-01T00:00:00").unwrap();
+    println!("{:<18} {:>7.1} ms", "archive_old", t.elapsed().as_secs_f64() * 1000.0);
+    check("archive_old", t.elapsed());
+    assert!(n > 10_000);
+    let (d, ar) = timed("archive", || store.archive().unwrap());
+    check("archive", d);
+    assert_eq!(ar.len(), n);
+    let (d, _) = timed("summary (marks)", || store.summary().unwrap());
+    check("summary (marks)", d);
     // Read once per scan, before collecting (not on screen); reported, same target.
     let (d, k) = timed("known_jobs", || store.known_jobs().unwrap());
     check("known_jobs", d);

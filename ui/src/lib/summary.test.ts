@@ -20,6 +20,10 @@ function summary(): SummaryView {
     jobs_total: 900,
     matched_total: 40,
     runs_total: 2,
+    favourites: 4,
+    applied: 2,
+    rejected: 1,
+    archived: 7,
     sources: [],
     chart: [],
     zero_sources: [],
@@ -36,11 +40,11 @@ describe('summary helpers', () => {
 
   it('latest run and cards', () => {
     expect(latestRun(summary())?.id).toBe(1);
-    expect(cards(summary()).map((c) => c.value)).toEqual([12, 3, 400, 40, 900, 2]);
+    expect(cards(summary()).map((c) => c.value)).toEqual([12, 3, 400, 40, 900, 2, 4, 2, 1]);
     expect(cards(null).every((c) => c.value === null)).toBe(true);
     const s = summary();
     s.latest_run = null;
-    expect(cards(s).map((c) => c.value)).toEqual([null, null, null, 40, 900, 2]);
+    expect(cards(s).map((c) => c.value)).toEqual([null, null, null, 40, 900, 2, 4, 2, 1]);
   });
 
   it('chart geometry: newest 20, scaled, new ≤ shown', () => {

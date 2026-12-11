@@ -102,7 +102,8 @@ pub fn parse_api(json: &str) -> Result<Vec<Job>, String> {
                 .details(&details.join(" · "))
                 .geo(&geo)
                 .description(&html_to_text(&field(item, "description")))
-                .salary(salary),
+                .salary(salary)
+                .apply_url(&field(item, "applicationLink")),
         );
     }
     Ok(out)
@@ -154,6 +155,13 @@ mod tests {
         let sal = first.salary.as_ref().unwrap();
         assert_eq!((sal.lo, sal.period), (10, SalaryPeriod::Hour));
         assert!(first.description.is_some());
+        assert!(
+            first
+                .apply_url
+                .as_deref()
+                .unwrap()
+                .starts_with(&format!("{url}?utm_source=api"))
+        );
         insta::assert_json_snapshot!("himalayas_api", jobs);
     }
 

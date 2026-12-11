@@ -31,6 +31,8 @@ pub struct JobRow<'a> {
     pub description: Option<&'a str>,
     /// Raw salary from the source, as JSON, if any.
     pub salary_json: Option<&'a str>,
+    /// Apply link, if the source named one (a newer one replaces the stored).
+    pub apply_url: Option<&'a str>,
 }
 
 /// The first `max` characters of `s`.
@@ -45,7 +47,8 @@ impl Store {
     /// `salary_json` and `fetched_at` are kept when already set, otherwise
     /// filled from this collection. Listing fields (title, company, …) keep
     /// their first-seen values. `fetched_at = now` marks a
-    /// job collected with a description.
+    /// job collected with a description. A new apply link replaces the
+    /// stored one; none keeps it.
     pub fn upsert_jobs(&mut self, jobs: &[JobRow<'_>], now: &str) -> Result<(), StoreError> {
         let tx = self.conn.transaction()?;
         upsert_jobs_on(&tx, jobs, now)?;
@@ -60,10 +63,11 @@ pub(crate) fn upsert_jobs_on(conn: &Connection, jobs: &[JobRow<'_>], now: &str) 
     {
         let mut stmt = conn.prepare(
             "INSERT INTO jobs(id, site, url, title, company, details, first_seen, last_seen,
-                                  description, salary_json, fetched_at)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7, ?8, ?9, ?10)
+                                  description, salary_json, fetched_at, apply_url)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7, ?8, ?9, ?10, ?11)
                  ON CONFLICT(id) DO UPDATE SET
                      last_seen = excluded.last_seen,
+                     apply_url = COALESCE(excluded.apply_url, jobs.apply_url),
                      description = COALESCE(jobs.description, excluded.description),
                      salary_json = COALESCE(jobs.salary_json, excluded.salary_json),
                      fetched_at = COALESCE(jobs.fetched_at, excluded.fetched_at)",
@@ -82,6 +86,7 @@ pub(crate) fn upsert_jobs_on(conn: &Connection, jobs: &[JobRow<'_>], now: &str) 
                 description,
                 j.salary_json,
                 fetched_at,
+                j.apply_url.filter(|u| !u.is_empty()),
             ])?;
         }
     }
@@ -201,6 +206,34 @@ mod tests {
         assert_eq!(b.description.as_deref(), Some("Text for 2"));
         assert_eq!(b.fetched_at.as_deref(), Some("2026-12-02T10:00:00"));
         assert_eq!(b.first_seen, "2026-12-01T10:00:00");
+    }
+
+    /// The apply link: stored, replaced by a newer one, kept when a later
+    /// collection has none.
+    #[test]
+    fn upsert_apply_url() {
+        let (_dir, mut store) = store();
+        let read = |s: &Store| -> Option<String> {
+            s.conn
+                .query_row("SELECT apply_url FROM jobs WHERE id = 'x:1'", [], |r| r.get(0))
+                .unwrap()
+        };
+        store.upsert_jobs(&[listing("x:1")], "t1").unwrap();
+        assert_eq!(read(&store), None);
+        let with = JobRow {
+            apply_url: Some("https://a.lt/apply"),
+            ..listing("x:1")
+        };
+        store.upsert_jobs(&[with], "t2").unwrap();
+        assert_eq!(read(&store).as_deref(), Some("https://a.lt/apply"));
+        store.upsert_jobs(&[listing("x:1")], "t3").unwrap();
+        assert_eq!(read(&store).as_deref(), Some("https://a.lt/apply"));
+        let newer = JobRow {
+            apply_url: Some("https://a.lt/apply2"),
+            ..listing("x:1")
+        };
+        store.upsert_jobs(&[newer], "t4").unwrap();
+        assert_eq!(read(&store).as_deref(), Some("https://a.lt/apply2"));
     }
 
     /// Fields are cut to their limits by characters; an empty description

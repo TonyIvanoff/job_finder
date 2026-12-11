@@ -2,7 +2,9 @@
 import { cleanup, fireEvent, render } from '@testing-library/svelte';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { setBackend, type Backend } from '../lib/api';
+import type { HistoryItem } from '../lib/bindings/HistoryItem';
 import type { ResultItem } from '../lib/bindings/ResultItem';
+import type { SummaryView } from '../lib/bindings/SummaryView';
 import { app } from '../lib/store.svelte';
 import HistoryTab from './HistoryTab.svelte';
 import JobCard from './JobCard.svelte';
@@ -19,6 +21,10 @@ function item(over: Partial<ResultItem> = {}): ResultItem {
     title: 'Rust Developer',
     company: 'Acme',
     url: 'https://example.com/j1',
+    apply_url: 'https://example.com/apply/j1',
+    favourite: false,
+    status: '',
+    archived_at: '',
     site: 'cvbankas',
     details: '',
     score: 0.734,
@@ -45,6 +51,37 @@ function item(over: Partial<ResultItem> = {}): ResultItem {
   };
 }
 
+/** An empty summary with the given counts. */
+function summaryView(over: Partial<SummaryView> = {}): SummaryView {
+  return {
+    runs: [],
+    latest_run: null,
+    jobs_total: 0,
+    matched_total: 0,
+    runs_total: 0,
+    favourites: 0,
+    applied: 0,
+    rejected: 0,
+    archived: 0,
+    sources: [],
+    chart: [],
+    zero_sources: [],
+    ...over,
+  };
+}
+
+/** A history row for `item`. */
+function historyItem(it: ResultItem): HistoryItem {
+  return {
+    item: it,
+    times_matched: 2,
+    in_latest: false,
+    first_seen: it.first_seen,
+    first_run: 1,
+    first_run_started: '2026-08-01T08:00:00',
+  };
+}
+
 /** Calls made to the backend. */
 const calls: { cmd: string; args?: Record<string, unknown> }[] = [];
 
@@ -63,6 +100,11 @@ beforeAll(() => {
       if (cmd === 'schedule_get') return { enabled: false, time: null } as T;
       if (cmd === 'save_settings') return { values: {} } as T;
       if (cmd === 'set_ui_scale') return null as T;
+      if (cmd === 'set_favourite' || cmd === 'set_status') return null as T;
+      if (cmd === 'get_summary') return summaryView() as T;
+      if (cmd === 'get_favourites' || cmd === 'get_archive' || cmd === 'get_history') return [] as T;
+      if (cmd === 'get_results') return { run_id: null, items: [] } as T;
+      if (cmd === 'clear_archive') return 2 as T;
       throw { code: 'NOT_MOCKED', detail: cmd };
     },
     listen: async () => () => {},
@@ -78,6 +120,9 @@ afterEach(() => {
   app.results = null;
   app.summary = null;
   app.settings = null;
+  app.favourites = null;
+  app.archive = null;
+  app.history = null;
 });
 
 describe('JobCard', () => {
@@ -109,6 +154,78 @@ describe('JobCard', () => {
     const r = render(JobCard, { props: { item: item() } });
     await fireEvent.click(r.getByRole('button', { name: 'Rust Developer' }));
     expect(calls).toContainEqual({ cmd: 'open_target', args: { kind: 'url', url: 'https://example.com/j1' } });
+  });
+});
+
+describe('JobCard marks and Apply (D63)', () => {
+  it('favourite, applied / rejected toggle and update the card in place', async () => {
+    app.results = { run_id: 1, items: [item()] };
+    const r = render(JobCard, { props: { item: app.results.items[0] } });
+    await fireEvent.click(r.getByRole('button', { name: 'Add to favourites' }));
+    expect(calls).toContainEqual({ cmd: 'set_favourite', args: { jobId: 'j1', on: true } });
+    expect(r.getByRole('button', { name: 'Remove from favourites' }).textContent).toBe('★');
+
+    const applied = r.getByRole('button', { name: /Applied/ });
+    const rejected = r.getByRole('button', { name: /Rejected/ });
+    expect(applied.getAttribute('aria-pressed')).toBe('false');
+    await fireEvent.click(applied);
+    expect(calls).toContainEqual({ cmd: 'set_status', args: { jobId: 'j1', status: 'applied' } });
+    expect(applied.getAttribute('aria-pressed')).toBe('true');
+    await fireEvent.click(rejected);
+    expect(applied.getAttribute('aria-pressed')).toBe('false');
+    expect(rejected.getAttribute('aria-pressed')).toBe('true');
+    await fireEvent.click(rejected);
+    expect(calls).toContainEqual({ cmd: 'set_status', args: { jobId: 'j1', status: null } });
+    expect(rejected.getAttribute('aria-pressed')).toBe('false');
+    expect(
+      calls.some((c) => c.cmd === 'get_summary'),
+      'counts reload',
+    ).toBe(true);
+  });
+
+  it('Apply opens the apply link, else the ad', async () => {
+    const r = render(JobCard, { props: { item: item() } });
+    const apply = r.getByRole('button', { name: /^Apply/ });
+    expect(apply.getAttribute('title')).toBe('Open the application page');
+    await fireEvent.click(apply);
+    expect(calls).toContainEqual({ cmd: 'open_target', args: { kind: 'url', url: 'https://example.com/apply/j1' } });
+    r.unmount();
+    const plain = render(JobCard, { props: { item: item({ apply_url: 'https://example.com/j1' }) } });
+    const ad = plain.getByRole('button', { name: /^Apply/ });
+    expect(ad.getAttribute('title')).toMatch(/no separate application link/);
+    await fireEvent.click(ad);
+    expect(calls.filter((c) => c.cmd === 'open_target').pop()?.args?.url).toBe('https://example.com/j1');
+  });
+});
+
+describe('Favourites and Archive tabs (D63)', () => {
+  it('favourites: empty text, then the marked ads', () => {
+    app.favourites = [];
+    const r = render(HistoryTab, { props: { kind: 'favourites' } });
+    expect(r.getByText(/No favourites yet/)).toBeTruthy();
+    r.unmount();
+    app.favourites = [historyItem(item({ favourite: true }))];
+    const f = render(HistoryTab, { props: { kind: 'favourites' } });
+    expect(f.getAllByRole('article')).toHaveLength(1);
+    expect(f.getByRole('button', { name: 'Remove from favourites' })).toBeTruthy();
+  });
+
+  it('archive: hint, archived date, clear only after confirming', async () => {
+    app.archive = [
+      historyItem(item({ archived_at: '2026-11-01T08:00:00' })),
+      historyItem(item({ job_id: 'j2', title: 'PM', archived_at: '2026-11-01T08:00:00' })),
+    ];
+    const r = render(HistoryTab, { props: { kind: 'archive' } });
+    expect(r.getByText(/more than 90 days ago/)).toBeTruthy();
+    expect(r.container.textContent).toContain('archived 2026-11-01 08:00');
+    await fireEvent.click(r.getByRole('button', { name: 'Clear archive' }));
+    expect(r.getByRole('alert').textContent).toContain('Delete 2 archived job ads permanently?');
+    await fireEvent.click(r.getByRole('button', { name: 'Cancel' }));
+    expect(calls.some((c) => c.cmd === 'clear_archive')).toBe(false);
+    await fireEvent.click(r.getByRole('button', { name: 'Clear archive' }));
+    await fireEvent.click(r.getByRole('button', { name: 'Delete permanently' }));
+    expect(calls.some((c) => c.cmd === 'clear_archive')).toBe(true);
+    await r.findByText('The archive is empty.');
   });
 });
 
@@ -167,6 +284,10 @@ describe('SourcesTab', () => {
       jobs_total: 0,
       matched_total: 0,
       runs_total: 1,
+      favourites: 0,
+      applied: 0,
+      rejected: 0,
+      archived: 0,
       sources: [
         { source: 'wwr', found: 0, requests: 1, state: { kind: 'ok' }, queued: 0, last_error: null },
         { source: 'custom_abc', found: 4, requests: 1, state: { kind: 'robots' }, queued: 0, last_error: null },

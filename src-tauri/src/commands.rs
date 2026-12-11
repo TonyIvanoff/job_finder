@@ -262,6 +262,14 @@ pub struct ResultItem {
     pub first_seen: String,
     /// Last seen (any scan).
     pub last_seen: String,
+    /// Where to apply: the ad's apply / send-CV link, else the ad itself.
+    pub apply_url: String,
+    /// The user's favourite.
+    pub favourite: bool,
+    /// The user's status: `applied` / `rejected`; empty = none.
+    pub status: String,
+    /// When it was archived; empty = not archived.
+    pub archived_at: String,
     /// Fit breakdown and tags.
     pub analysis: AnalysisView,
 }
@@ -306,14 +314,23 @@ pub struct Results {
     pub items: Vec<ResultItem>,
 }
 
-/// The shown rows as list items, best score first (ties: title).
-/// A stored result as a list item.
+/// A stored result as a list item. The apply link falls back to the ad's
+/// URL when the source named none.
 pub fn item_of(r: ResultWithJob) -> ResultItem {
+    let apply_url = if r.job.apply_url.is_empty() {
+        r.job.url.clone()
+    } else {
+        r.job.apply_url
+    };
     ResultItem {
         job_id: r.result.job_id,
         title: r.job.title,
         company: r.job.company,
         url: r.job.url,
+        apply_url,
+        favourite: r.job.favourite,
+        status: r.job.status,
+        archived_at: r.job.archived_at,
         site: r.job.site,
         details: r.job.details,
         score: r.result.score,
@@ -386,6 +403,14 @@ mod tests {
                 details: String::new(),
                 first_seen: String::new(),
                 last_seen: String::new(),
+                apply_url: if id == "2" {
+                    "https://a.lt/apply/2".into()
+                } else {
+                    String::new()
+                },
+                favourite: id == "2",
+                status: String::new(),
+                archived_at: String::new(),
             },
         }
     }
@@ -402,6 +427,9 @@ mod tests {
             items.iter().map(|i| i.job_id.as_str()).collect::<Vec<_>>(),
             ["2", "1", "4"]
         );
+        assert_eq!(items[0].apply_url, "https://a.lt/apply/2");
+        assert!(items[0].favourite);
+        assert_eq!(items[1].apply_url, "https://a.lt/1", "falls back to the ad");
     }
 
     #[test]

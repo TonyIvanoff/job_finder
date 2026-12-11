@@ -67,7 +67,8 @@ pub fn parse_feed(json: &str) -> Result<Vec<Job>, String> {
                 .details(&details.join(" · "))
                 .geo(&location)
                 .description(&html_to_text(&field(item, "description")))
-                .salary(salary),
+                .salary(salary)
+                .apply_url(&field(item, "apply_url")),
         );
     }
     Ok(out)
@@ -110,6 +111,8 @@ mod tests {
         assert_eq!(first.title, "Senior Security Engineer AI and Cloud");
         assert_eq!(first.company, "SimSpace Corporation");
         assert!(first.url.starts_with("https://remoteok.com/remote-jobs/"));
+        let apply = first.apply_url.as_deref().unwrap();
+        assert!(apply.starts_with("https://remoteok.com/remote-jobs/"), "{apply}");
         let sal = first.salary.as_ref().unwrap();
         assert_eq!((sal.lo, sal.hi, sal.period), (110_000, 170_000, SalaryPeriod::Year));
         assert_eq!(sal.currency.as_deref(), Some("USD"));
@@ -137,6 +140,7 @@ mod tests {
         assert_eq!(jobs[0].geo, "Europe");
         assert_eq!(jobs[0].details, "Europe · pm, exec");
         assert_eq!(jobs[0].description, None);
+        assert_eq!(jobs[0].apply_url, None, "no apply_url field");
         assert!(parse_feed("{}").is_err());
         assert!(parse_feed("not json").unwrap_err().starts_with("invalid JSON"));
     }

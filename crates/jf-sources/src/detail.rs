@@ -6,9 +6,12 @@
 //! a `JobPosting` in microdata (`itemprop="description"`, as cvbankas uses);
 //! else the page text without navigation, header, footer, aside, forms,
 //! scripts and styles (taken from `<main>` when the page has one). Descriptions are cut to 12 000 characters.
+//!
+//! The page's apply link is read too: LinkedIn's hidden offsite `applyUrl`,
+//! else the first short link whose text is an apply / send-CV phrase.
 
 use crate::html::{element_text, html_to_text};
-use crate::job::{Job, MAX_DESCRIPTION, cut};
+use crate::job::{Job, MAX_DESCRIPTION, apply_link, cut};
 use crate::sites::linkedin;
 use jf_core::salary::{RawSalary, from_api, parse_salary};
 use scraper::{ElementRef, Html, Selector};
@@ -23,6 +26,36 @@ const MAIN_SKIP: &[&str] = &["nav", "aside", "form"];
 /// How deep the JSON-LD search for a `JobPosting` goes.
 const MAX_DEPTH: usize = 8;
 
+/// Lowercase phrases in a link text that mark an apply / send-CV link
+/// (EN, LT, RU).
+const APPLY_WORDS: &[&str] = &[
+    "apply",
+    "kandidatuoti",
+    "kandidatavim",
+    "siųsti cv",
+    "siusti cv",
+    "pateikti cv",
+    "aplikuoti",
+    "откликнуться",
+    "отправить резюме",
+    "отправить cv",
+];
+
+/// Lowercase words in a link text or target that mean it is not the
+/// application itself (sign-up walls, AI auto-apply upsells).
+const APPLY_SKIP: &[&str] = &[
+    "auto-apply",
+    "auto apply",
+    "register",
+    "signup",
+    "sign-up",
+    "login",
+    "sign-in",
+];
+
+/// Longest link text taken as an apply button, in characters.
+const MAX_APPLY_TEXT: usize = 40;
+
 /// What a detail page adds to a job.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Detail {
@@ -30,6 +63,8 @@ pub struct Detail {
     pub description: String,
     /// Salary, if the page states one in a structured way.
     pub salary: Option<RawSalary>,
+    /// Where to apply / send a CV, if the page links to it.
+    pub apply_url: Option<String>,
 }
 
 /// Whether a job still needs its detail page (its source gave no description).
@@ -53,16 +88,48 @@ fn is_linkedin(site: &str) -> bool {
     site == linkedin::KEY || site == linkedin::KEY_EU
 }
 
-/// Parse a detail page of a job from `site`. `None` if no text was found.
-pub fn parse_detail(site: &str, html: &str) -> Option<Detail> {
+/// Parse a detail page of a job from `site`, fetched from `page_url`
+/// (relative apply links resolve against it). `None` if no text was found.
+pub fn parse_detail(site: &str, page_url: &str, html: &str) -> Option<Detail> {
     let doc = Html::parse_document(html);
     let found = (if is_linkedin(site) { from_linkedin(&doc) } else { None })
         .or_else(|| from_json_ld(&doc))
         .or_else(|| from_microdata(&doc))
         .or_else(|| fallback(&doc))?;
+    let apply_url = (if is_linkedin(site) {
+        linkedin_apply_url(html)
+    } else {
+        None
+    })
+    .or_else(|| apply_anchor(&doc, page_url));
     Some(Detail {
         description: cut(&found.description, MAX_DESCRIPTION).to_string(),
         salary: found.salary,
+        apply_url,
+    })
+}
+
+/// LinkedIn's offsite apply link: `<code id="applyUrl"><!--"https://…"--></code>`.
+fn linkedin_apply_url(html: &str) -> Option<String> {
+    let re = regex::Regex::new(r#"id="applyUrl"[^>]*>\s*<!--\s*"([^"]+)"\s*-->"#).ok()?;
+    let raw = re.captures(html)?.get(1)?.as_str().replace("&amp;", "&");
+    apply_link(None, &raw)
+}
+
+/// The first link whose short text is an apply phrase ([`APPLY_WORDS`]) and
+/// that is not an in-page anchor or a sign-up wall ([`APPLY_SKIP`]).
+fn apply_anchor(doc: &Html, page_url: &str) -> Option<String> {
+    let sel = Selector::parse("a[href]").ok()?;
+    doc.select(&sel).find_map(|a| {
+        let text = a.text().collect::<Vec<_>>().join(" ");
+        let text = text.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase();
+        let href = a.value().attr("href")?.trim();
+        let target = href.to_lowercase();
+        let wanted = text.chars().count() <= MAX_APPLY_TEXT
+            && APPLY_WORDS.iter().any(|w| text.contains(w))
+            && !href.starts_with('#')
+            && !APPLY_SKIP.iter().any(|w| text.contains(w) || target.contains(w));
+        if wanted { apply_link(Some(page_url), href) } else { None }
     })
 }
 
@@ -73,7 +140,11 @@ fn first<'a>(doc: &'a Html, sel: &str) -> Option<ElementRef<'a>> {
 
 /// A detail with text, or `None` for blank text.
 fn detail(description: String, salary: Option<RawSalary>) -> Option<Detail> {
-    (!description.trim().is_empty()).then_some(Detail { description, salary })
+    (!description.trim().is_empty()).then_some(Detail {
+        description,
+        salary,
+        apply_url: None,
+    })
 }
 
 /// The LinkedIn guest job page: description markup, then "Seniority level:
@@ -222,7 +293,7 @@ mod tests {
 
     #[test]
     fn linkedin_page() {
-        let d = parse_detail(linkedin::KEY, &fixture("linkedin")).unwrap();
+        let d = parse_detail(linkedin::KEY, "https://x.lt/j/1", &fixture("linkedin")).unwrap();
         assert!(
             d.description.starts_with("Location: Kaunas, Lithuania (Hybrid)"),
             "{}",
@@ -239,33 +310,73 @@ mod tests {
         // @graph (cvmarket), entity-escaped script (cvonline), raw newlines (wwr),
         // several scripts (jobicy, remoteok).
         for site in ["cvmarket", "cvonline", "wwr", "jobicy", "remoteok"] {
-            let d = parse_detail(site, &fixture(site)).unwrap();
+            let d = parse_detail(site, "https://x.lt/j/1", &fixture(site)).unwrap();
             assert!(d.description.len() > 300, "{site}: {}", d.description);
             assert!(
                 !d.description.contains("<p>") && !d.description.contains("&lt;"),
                 "{site}"
             );
         }
-        let jobicy = parse_detail("jobicy", &fixture("jobicy")).unwrap();
+        let jobicy = parse_detail("jobicy", "https://x.lt/j/1", &fixture("jobicy")).unwrap();
         let sal = jobicy.salary.unwrap();
         assert_eq!(sal.currency.as_deref(), Some("GBP"));
         assert_eq!(sal.period, SalaryPeriod::Year);
-        let remoteok = parse_detail("remoteok", &fixture("remoteok")).unwrap();
+        let remoteok = parse_detail("remoteok", "https://x.lt/j/1", &fixture("remoteok")).unwrap();
         assert!(remoteok.description.starts_with("The weaponization of AI"));
         assert_eq!(remoteok.salary.unwrap().lo, 110_000);
-        let wwr = parse_detail("wwr", &fixture("wwr")).unwrap();
+        let wwr = parse_detail("wwr", "https://x.lt/j/1", &fixture("wwr")).unwrap();
         insta::assert_snapshot!("wwr_detail", wwr.description);
     }
 
     #[test]
     fn microdata_and_fallback_pages() {
-        let cvbankas = parse_detail("cvbankas", &fixture("cvbankas")).unwrap();
+        let cvbankas = parse_detail("cvbankas", "https://x.lt/j/1", &fixture("cvbankas")).unwrap();
         assert!(cvbankas.description.len() > 200);
         insta::assert_snapshot!("cvbankas_detail", cvbankas.description);
-        let cvlt = parse_detail("cvlt", &fixture("cvlt")).unwrap();
+        let cvlt = parse_detail("cvlt", "https://x.lt/j/1", &fixture("cvlt")).unwrap();
         assert!(cvlt.description.starts_with("Mėsininkas"), "{}", cvlt.description);
         insta::assert_snapshot!("cvlt_detail", cvlt.description);
         assert!(cvlt.description.chars().count() <= MAX_DESCRIPTION);
+    }
+
+    /// Apply links from the captured pages: absolute (cvbankas), relative
+    /// (cv.lt, cvmarket, Remote OK), a sign-up wall skipped (WWR), an in-page
+    /// anchor skipped (Jobicy); LinkedIn's hidden offsite link.
+    #[test]
+    fn apply_links() {
+        let at = |site: &str, url: &str| parse_detail(site, url, &fixture(site)).unwrap().apply_url;
+        assert_eq!(
+            at("cvbankas", "https://www.cvbankas.lt/x/1-14198416").as_deref(),
+            Some("https://www.cvbankas.lt/kandidatuoti-neuzsiregistravus-14198416")
+        );
+        let cvlt = at("cvlt", "https://www.cv.lt/x-428808960").unwrap();
+        assert!(
+            cvlt.starts_with("https://www.cv.lt/jobs/428808960/apply-2-ats?redirect="),
+            "{cvlt}"
+        );
+        let cvmarket = at("cvmarket", "https://www.cvmarket.lt/x/2312329").unwrap();
+        assert!(
+            cvmarket.starts_with("https://www.cvmarket.lt/application-split?job_id="),
+            "{cvmarket}"
+        );
+        assert_eq!(
+            at("remoteok", "https://remoteok.com/remote-jobs/x-1138681").as_deref(),
+            Some("https://remoteok.com/l/1138681")
+        );
+        assert_eq!(at("wwr", "https://weworkremotely.com/remote-jobs/x"), None);
+        let jobicy = at("jobicy", "https://jobicy.com/jobs/1").unwrap();
+        assert!(jobicy.starts_with("https://jobicy.com/jobs/"), "{jobicy}");
+
+        let li = r#"<html><body><code id="applyUrl" style="display: none"><!--"https://ats.example.com/apply?id=1&amp;s=li"--></code>
+            <div class="show-more-less-html__markup">Lead a team.</div></body></html>"#;
+        let d = parse_detail(linkedin::KEY, "https://www.linkedin.com/jobs/view/1/", li).unwrap();
+        assert_eq!(d.apply_url.as_deref(), Some("https://ats.example.com/apply?id=1&s=li"));
+        let plain = r##"<main><p>Job text</p><a href="#form">Apply</a><a href="javascript:go()">Apply now</a>
+            <a href="/about">Apply your skills at a great company that values your growth and career</a></main>"##;
+        assert_eq!(
+            parse_detail("cvlt", "https://www.cv.lt/x-1", plain).unwrap().apply_url,
+            None
+        );
     }
 
     #[test]
@@ -292,10 +403,19 @@ mod tests {
     fn fallback_skips_chrome_and_urls() {
         let html = r#"<html><body><nav>Menu</nav><header>Logo</header><main><h1>PM</h1><p>Lead a team.</p>
             <form>Search</form></main><aside>Ads</aside><footer>©</footer><script>x()</script></body></html>"#;
-        assert_eq!(parse_detail("cvlt", html).unwrap().description, "PM\n\nLead a team.");
+        assert_eq!(
+            parse_detail("cvlt", "https://x.lt/j/1", html).unwrap().description,
+            "PM\n\nLead a team."
+        );
         let no_main = "<body><header>Logo</header><div>Job text</div><footer>©</footer></body>";
-        assert_eq!(parse_detail("cvlt", no_main).unwrap().description, "Job text");
-        assert_eq!(parse_detail("cvlt", "<html><body><nav>Menu</nav></body></html>"), None);
+        assert_eq!(
+            parse_detail("cvlt", "https://x.lt/j/1", no_main).unwrap().description,
+            "Job text"
+        );
+        assert_eq!(
+            parse_detail("cvlt", "https://x.lt/j/1", "<html><body><nav>Menu</nav></body></html>"),
+            None
+        );
         let li = Job::new(
             linkedin::KEY,
             "4496665425",

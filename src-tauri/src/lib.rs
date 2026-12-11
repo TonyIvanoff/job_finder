@@ -13,6 +13,7 @@
 
 pub mod actions;
 pub mod api_cv;
+pub mod api_marks;
 pub mod api_portals;
 pub mod api_runs;
 pub mod api_settings;
@@ -198,6 +199,11 @@ fn run_gui(scheduled: bool) {
             api_runs::schedule_set,
             api_runs::export_view,
             api_runs::reset_all,
+            api_marks::set_favourite,
+            api_marks::set_status,
+            api_marks::get_favourites,
+            api_marks::get_archive,
+            api_marks::clear_archive,
         ])
         .build(tauri::generate_context!());
     let app = match app {

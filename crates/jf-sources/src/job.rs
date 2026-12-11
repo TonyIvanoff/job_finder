@@ -18,6 +18,8 @@ pub const MAX_DETAILS: usize = 400;
 pub const MAX_DESCRIPTION: usize = 12_000;
 /// Longest location text, in characters.
 pub const MAX_GEO: usize = 200;
+/// Longest apply link, in characters (longer ones are dropped).
+pub const MAX_APPLY_URL: usize = 2_000;
 
 /// One job as a source found it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Default)]
@@ -40,6 +42,8 @@ pub struct Job {
     pub description: Option<String>,
     /// Salary when the listing states one.
     pub salary: Option<RawSalary>,
+    /// Where to apply / send a CV, when the source names a link (http/https).
+    pub apply_url: Option<String>,
 }
 
 impl Job {
@@ -91,6 +95,13 @@ impl Job {
     /// Set the salary.
     pub fn salary(mut self, s: Option<RawSalary>) -> Self {
         self.salary = s;
+        self
+    }
+
+    /// Set the apply link from an absolute URL (kept only if http/https and
+    /// not too long; see [`apply_link`]).
+    pub fn apply_url(mut self, s: &str) -> Self {
+        self.apply_url = apply_link(None, s);
         self
     }
 
@@ -149,6 +160,27 @@ pub fn canonical_url(url: &str) -> String {
         }
         Err(_) => url.trim().to_string(),
     }
+}
+
+/// An apply link: `href` resolved against `base` (when given), kept only if
+/// it is an http(s) URL of at most [`MAX_APPLY_URL`] characters. The query
+/// is kept (application forms use it); the fragment is dropped.
+pub fn apply_link(base: Option<&str>, href: &str) -> Option<String> {
+    let href = href.trim();
+    if href.is_empty() {
+        return None;
+    }
+    let parsed = match base.and_then(|b| url::Url::parse(b).ok()) {
+        Some(b) => b.join(href).ok()?,
+        None => url::Url::parse(href).ok()?,
+    };
+    let mut u = parsed;
+    if !matches!(u.scheme(), "http" | "https") || u.host_str().is_none() {
+        return None;
+    }
+    u.set_fragment(None);
+    let s = u.to_string();
+    (s.chars().count() <= MAX_APPLY_URL).then_some(s)
 }
 
 /// Jobs by id, keeping the variant with the most text (spec §3.3), in
@@ -229,6 +261,29 @@ mod tests {
             "https://remoteok.com/remote-jobs/x-1"
         );
         assert_eq!(canonical_url("not a url "), "not a url");
+    }
+
+    #[test]
+    fn apply_links() {
+        let base = Some("https://www.cv.lt/x-428808960");
+        assert_eq!(
+            apply_link(base, "/jobs/428808960/apply-2-ats?redirect=aHR0#top").as_deref(),
+            Some("https://www.cv.lt/jobs/428808960/apply-2-ats?redirect=aHR0")
+        );
+        assert_eq!(
+            apply_link(None, " https://remoteOK.com/l/1 ").as_deref(),
+            Some("https://remoteok.com/l/1")
+        );
+        assert_eq!(apply_link(base, "javascript:void(0)"), None);
+        assert_eq!(apply_link(base, "mailto:hr@x.lt"), None);
+        assert_eq!(apply_link(None, "/relative"), None);
+        assert_eq!(apply_link(base, "  "), None);
+        let long = format!("https://x.lt/{}", "a".repeat(MAX_APPLY_URL));
+        assert_eq!(apply_link(None, &long), None);
+        let j = Job::new("remoteok", "1", "https://remoteok.com/j/1", "PM").apply_url("ftp://x");
+        assert_eq!(j.apply_url, None);
+        let j = j.apply_url("https://remoteok.com/l/1");
+        assert_eq!(j.apply_url.as_deref(), Some("https://remoteok.com/l/1"));
     }
 
     #[test]

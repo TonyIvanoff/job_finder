@@ -18,7 +18,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvmarket:2312273",
@@ -35,7 +36,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvmarket:2312225",
@@ -52,7 +54,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvmarket:2312223",
@@ -69,7 +72,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvmarket:2312222",
@@ -86,7 +90,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvmarket:2311979",
@@ -103,7 +108,8 @@ expression: jobs
       "net": false,
       "period": "hour",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvmarket:2311792",
@@ -120,7 +126,8 @@ expression: jobs
       "net": false,
       "period": "hour",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvmarket:2311786",
@@ -137,7 +144,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvmarket:2311766",
@@ -154,7 +162,8 @@ expression: jobs
       "net": false,
       "period": "hour",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvmarket:2311756",
@@ -171,7 +180,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvmarket:2311710",
@@ -182,7 +192,8 @@ expression: jobs
     "details": "prieš 4 d. · Vilnius",
     "geo": "",
     "description": null,
-    "salary": null
+    "salary": null,
+    "apply_url": null
   },
   {
     "id": "cvmarket:2311495",
@@ -199,7 +210,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvmarket:2311492",
@@ -216,7 +228,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvmarket:2311491",
@@ -233,7 +246,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvmarket:2311147",
@@ -250,7 +264,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvmarket:2311066",
@@ -267,7 +282,8 @@ expression: jobs
       "net": false,
       "period": "hour",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvmarket:2306720",
@@ -284,7 +300,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvmarket:2310627",
@@ -301,7 +318,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvmarket:2310315",
@@ -318,7 +336,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvmarket:2310259",
@@ -335,7 +354,8 @@ expression: jobs
       "net": false,
       "period": "hour",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvmarket:2310177",
@@ -352,7 +372,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvmarket:2310123",
@@ -369,7 +390,8 @@ expression: jobs
       "net": false,
       "period": "hour",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvmarket:2309970",
@@ -386,7 +408,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvmarket:2309747",
@@ -403,7 +426,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvmarket:2309674",
@@ -414,6 +438,7 @@ expression: jobs
     "details": "prieš 1 sav. · Vilnius",
     "geo": "",
     "description": null,
-    "salary": null
+    "salary": null,
+    "apply_url": null
   }
 ]

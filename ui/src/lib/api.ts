@@ -18,6 +18,9 @@ import type { ScheduleView } from './bindings/ScheduleView';
 import type { Settings } from './bindings/Settings';
 import type { SummaryView } from './bindings/SummaryView';
 
+/** The user's status for a job ad (stored English key). */
+export type JobStatus = 'applied' | 'rejected';
+
 /** Stop listening. */
 export type Unlisten = () => void;
 
@@ -91,6 +94,11 @@ export const api = {
   scanState: () => call<ScanState>('get_scan_state'),
   results: (runId: number | null = null) => call<Results>('get_results', { runId }),
   history: () => call<HistoryItem[]>('get_history'),
+  favourites: () => call<HistoryItem[]>('get_favourites'),
+  archive: () => call<HistoryItem[]>('get_archive'),
+  clearArchive: () => call<number>('clear_archive'),
+  setFavourite: (jobId: string, on: boolean) => call<void>('set_favourite', { jobId, on }),
+  setStatus: (jobId: string, status: JobStatus | null) => call<void>('set_status', { jobId, status }),
   settings: () => call<Settings>('get_settings'),
   saveSettings: (patch: Record<string, unknown>) => call<Settings>('save_settings', { patch }),
   parseQueries: (text: string, max: number) => call<QueryPreview>('parse_queries', { text, max }),

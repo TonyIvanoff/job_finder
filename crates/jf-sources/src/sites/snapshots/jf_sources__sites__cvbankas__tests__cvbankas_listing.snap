@@ -18,7 +18,8 @@ expression: jobs
       "net": true,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14197510",
@@ -35,7 +36,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14195676",
@@ -52,7 +54,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-13784457",
@@ -69,7 +72,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14040256",
@@ -86,7 +90,8 @@ expression: jobs
       "net": true,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14104515",
@@ -97,7 +102,8 @@ expression: jobs
     "details": "Vilniuje · prieš 5 d.",
     "geo": "",
     "description": null,
-    "salary": null
+    "salary": null,
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14117026",
@@ -114,7 +120,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-13799155",
@@ -131,7 +138,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14117730",
@@ -148,7 +156,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-13759373",
@@ -165,7 +174,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14044522",
@@ -182,7 +192,8 @@ expression: jobs
       "net": true,
       "period": "hour",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14103367",
@@ -193,7 +204,8 @@ expression: jobs
     "details": "Vilniuje · prieš 11 d.",
     "geo": "",
     "description": null,
-    "salary": null
+    "salary": null,
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-13098224",
@@ -210,7 +222,8 @@ expression: jobs
       "net": true,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-13906284",
@@ -227,7 +240,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-13745739",
@@ -244,7 +258,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14115838",
@@ -261,7 +276,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14088825",
@@ -278,7 +294,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-13659081",
@@ -295,7 +312,8 @@ expression: jobs
       "net": true,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14019758",
@@ -312,7 +330,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14089529",
@@ -329,7 +348,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-12479435",
@@ -346,7 +366,8 @@ expression: jobs
       "net": true,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-13953580",
@@ -363,7 +384,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14096121",
@@ -380,7 +402,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14198376",
@@ -397,7 +420,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14198290",
@@ -408,7 +432,8 @@ expression: jobs
     "details": "Vilniuje · prieš 8 val.",
     "geo": "",
     "description": null,
-    "salary": null
+    "salary": null,
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14198256",
@@ -425,7 +450,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14198190",
@@ -442,7 +468,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14198166",
@@ -453,7 +480,8 @@ expression: jobs
     "details": "Vilniuje · prieš 9 val.",
     "geo": "",
     "description": null,
-    "salary": null
+    "salary": null,
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14112944",
@@ -470,7 +498,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14196342",
@@ -487,7 +516,8 @@ expression: jobs
       "net": true,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14197906",
@@ -504,7 +534,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14197830",
@@ -521,7 +552,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14197792",
@@ -538,7 +570,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14197736",
@@ -555,7 +588,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14161984",
@@ -572,7 +606,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-11599230",
@@ -589,7 +624,8 @@ expression: jobs
       "net": true,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14160838",
@@ -600,7 +636,8 @@ expression: jobs
     "details": "Vilniuje · prieš 2 d.",
     "geo": "",
     "description": null,
-    "salary": null
+    "salary": null,
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14197544",
@@ -617,7 +654,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14107577",
@@ -628,7 +666,8 @@ expression: jobs
     "details": "Vilniuje · Liko 2 dienos",
     "geo": "",
     "description": null,
-    "salary": null
+    "salary": null,
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14197642",
@@ -645,7 +684,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14197306",
@@ -662,7 +702,8 @@ expression: jobs
       "net": true,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14197316",
@@ -679,7 +720,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14197266",
@@ -690,7 +732,8 @@ expression: jobs
     "details": "Vilniuje · prieš 3 d.",
     "geo": "",
     "description": null,
-    "salary": null
+    "salary": null,
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14197250",
@@ -707,7 +750,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14034764",
@@ -724,7 +768,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-13899294",
@@ -741,7 +786,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14197094",
@@ -758,7 +804,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14197018",
@@ -775,7 +822,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14197004",
@@ -792,7 +840,8 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   },
   {
     "id": "cvbankas:1-14087982",
@@ -809,6 +858,7 @@ expression: jobs
       "net": false,
       "period": "month",
       "currency": null
-    }
+    },
+    "apply_url": null
   }
 ]

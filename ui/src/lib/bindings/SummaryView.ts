@@ -27,6 +27,22 @@ matched_total: number,
  */
 runs_total: number, 
 /**
+ * Jobs marked favourite.
+ */
+favourites: number, 
+/**
+ * Jobs marked applied.
+ */
+applied: number, 
+/**
+ * Jobs marked rejected.
+ */
+rejected: number, 
+/**
+ * Jobs in the archive.
+ */
+archived: number, 
+/**
  * Per-source status of the newest completed run.
  */
 sources: Array<Record<string, unknown>>, 

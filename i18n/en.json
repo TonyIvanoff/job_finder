@@ -63,7 +63,9 @@
     "TOO_MANY_PORTALS": "At most 30 own portals.",
     "UNCLOSED_QUOTE": "A quote is not closed.",
     "UNSUPPORTED_FORMAT": "Unsupported file type. Use PDF, DOCX, RTF, ODT, TXT or MD.",
-    "unknown": "Something went wrong ({code})."
+    "unknown": "Something went wrong ({code}).",
+    "BAD_STATUS": "Unknown status.",
+    "DB_NO_JOB": "That job ad doesn't exist any more."
   },
   "notifications": {
     "scan_done": "{shown} matching jobs, {new} new"
@@ -99,7 +101,9 @@
     "open_data_folder": "Open data folder",
     "open_report": "Open HTML report",
     "open_config": "Open config.json",
-    "show": "Show window"
+    "show": "Show window",
+    "favourites": "Favourites",
+    "archive": "Archive"
   },
   "reset": {
     "confirm_word": "DELETE",
@@ -223,7 +227,9 @@
     "scans": "Scans",
     "sources": "Sources",
     "profile": "Profile / CV",
-    "settings": "Settings"
+    "settings": "Settings",
+    "favourites": "Favourites",
+    "archive": "Archive"
   },
   "header": {
     "last_scan": "Last scan: {date}",
@@ -236,7 +242,10 @@
     "collected": "Jobs collected",
     "matched_total": "Matches all time",
     "jobs_total": "Jobs in database",
-    "runs_total": "Scans total"
+    "runs_total": "Scans total",
+    "favourites": "Favourites",
+    "applied": "Applied",
+    "rejected": "Rejected"
   },
   "chart": {
     "title": "Last 20 scans",
@@ -262,7 +271,16 @@
     "red_flag": {
       "sales": "sales role",
       "developer role (coding)": "developer role (coding)"
-    }
+    },
+    "favourite_add": "Add to favourites",
+    "favourite_remove": "Remove from favourites",
+    "status_label": "Your status",
+    "applied": "Applied",
+    "rejected": "Rejected",
+    "apply": "Apply",
+    "apply_hint": "Open the application page",
+    "apply_hint_ad": "Open the ad (no separate application link found)",
+    "archived": "archived {date}"
   },
   "history": {
     "loading": "Loading…",
@@ -401,5 +419,17 @@
     "missing": "missing:",
     "warning": "warning:",
     "own_skill": "your skill:"
+  },
+  "favourites": {
+    "empty": "No favourites yet. Mark a job ad with ☆ to keep it here."
+  },
+  "archive": {
+    "hint": "Job ads first seen more than 90 days ago move here automatically. Favourites are never archived.",
+    "empty": "The archive is empty.",
+    "clear": "Clear archive",
+    "confirm": "Delete {n} archived job ads permanently? This cannot be undone.",
+    "confirm_yes": "Delete permanently",
+    "cancel": "Cancel",
+    "cleared": "Deleted {n} archived job ads."
   }
 }

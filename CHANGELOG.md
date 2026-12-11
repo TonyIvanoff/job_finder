@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); the project 
 
 ## [Unreleased]
 
+### Added
+
+- **Favourites**: mark any job ad with ☆ to keep it in the new **Favourites** tab (⌘7 / Ctrl+7).
+- **Applied** / **Rejected** buttons on every job ad, for your own record; the counts show in the stats cards
+  next to favourites.
+- **Apply ↗** button on every job ad: opens the ad's own application / "send CV" page when the site names
+  one, otherwise the ad itself.
+- **Archive**: job ads first seen more than 90 days ago move from Full history to the new **Archive** tab
+  (⌘8 / Ctrl+8) automatically; favourites are never archived. **Clear archive** deletes them for good after
+  you confirm.
+
 ### Changed
 
 - **Results** now shows only the job ads that are new in the latest scan. When there are none, it says so

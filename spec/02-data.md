@@ -32,7 +32,8 @@ Per-user app-data folder named `JobFinder`:
 
 **`jobs`** (one row per job, ever seen)
 `id TEXT PK` (`<site>:<num>`), `site`, `url`, `title`, `company`, `details`, `first_seen`, `last_seen`,
-`description` (cached full text, ≤12 000 chars), `salary_json` (raw salary tuple), `fetched_at`.
+`description` (cached full text, ≤12 000 chars), `salary_json` (raw salary tuple), `fetched_at`,
+`apply_url` (v3: the ad's apply / send-CV link, §3.4).
 
 **`runs`** (scan history)
 `id INTEGER PK AUTOINCREMENT`, `started`, `finished`, `regions` (e.g. `lt,eu` or `rescore`),
@@ -43,6 +44,13 @@ Per-user app-data folder named `JobFinder`:
 `drop_reason`, `region`, `geo`, `analysis` (JSON: `matched`, `missing`, `flags`, `custom`, `role`, `skills`,
 `lang`, `sen`). PK `(run_id, job_id)`, index on `job_id`.
 
+**`marks`** (v3, the user's own marks; one row per marked job)
+`job_id TEXT PK`, `favourite` (0/1), `status` (`applied` | `rejected` | NULL), `status_at`, `archived_at`.
+A row with nothing set is deleted.
+
 - On app start, runs still `running` are marked `interrupted`.
+- **Archive** (D63): after each scan and on app start, jobs of the Full history first seen more than 90 days
+  ago get `archived_at` (favourites never; marking an archived job favourite un-archives it). "Clear archive"
+  deletes the archived jobs with their results and marks.
 - Dates are ISO-8601 local time with seconds.
 - On upsert of a job: update `last_seen`; keep the existing `description`/`salary_json`/`fetched_at` if already set.

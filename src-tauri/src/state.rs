@@ -29,12 +29,14 @@ pub struct AppState {
 
 impl AppState {
     /// Open the database in `data_dir`. Runs left `running` by a process that
-    /// died are marked `interrupted`, but only when no other process holds
-    /// the scan lock (plan Architecture).
+    /// died are marked `interrupted` and old ads are archived, but only when
+    /// no other process holds the scan lock (plan Architecture).
     pub fn open(data_dir: &Path) -> anyhow::Result<Self> {
         let mut store = Store::open(&data_dir.join(DB_FILE))?;
         if !jf_engine::lock::ScanLock::is_held(&data_dir.join(SCAN_LOCK_FILE)) {
             store.mark_interrupted()?;
+            // Old ads move to the archive (D63); not fatal.
+            let _ = store.archive_due(chrono::Local::now().naive_local());
         }
         Ok(Self {
             data_dir: data_dir.to_path_buf(),

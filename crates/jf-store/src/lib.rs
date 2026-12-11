@@ -5,6 +5,7 @@
 //! repositories for jobs, runs and results.
 
 pub mod jobs;
+pub mod marks;
 pub mod queries;
 pub mod results;
 pub mod runs;
@@ -73,9 +74,23 @@ const SCHEMA_V2: &str = "
 CREATE INDEX ix_results_shown ON results(job_id, run_id) WHERE shown = 1;
 ";
 
+/// Schema v3 (D63): the job's apply link, and the user's own marks per job
+/// — favourite, status (`applied` / `rejected`, with its time) and when it
+/// was archived (spec §2.3).
+const SCHEMA_V3: &str = "
+ALTER TABLE jobs ADD COLUMN apply_url TEXT;
+CREATE TABLE marks(
+    job_id TEXT PRIMARY KEY,
+    favourite INTEGER NOT NULL DEFAULT 0,
+    status TEXT,
+    status_at TEXT,
+    archived_at TEXT
+);
+";
+
 /// Schema migrations, in order: entry `i` upgrades `user_version` `i` → `i + 1`.
 /// Changes are **additive only** (new tables/columns with defaults; CLAUDE.md).
-const MIGRATIONS: &[&str] = &[SCHEMA_V1, SCHEMA_V2];
+const MIGRATIONS: &[&str] = &[SCHEMA_V1, SCHEMA_V2, SCHEMA_V3];
 
 /// Errors from the store.
 #[derive(Debug, thiserror::Error)]
@@ -95,6 +110,9 @@ pub enum StoreError {
     /// No run has this id.
     #[error("no run with id {0}")]
     NoSuchRun(i64),
+    /// No job has this id.
+    #[error("no job with id {0}")]
+    NoSuchJob(String),
 }
 
 impl StoreError {
@@ -104,6 +122,7 @@ impl StoreError {
             Self::Sqlite(_) => "DB_ERROR",
             Self::SchemaTooNew { .. } => "DB_TOO_NEW",
             Self::NoSuchRun(_) => "DB_NO_RUN",
+            Self::NoSuchJob(_) => "DB_NO_JOB",
         }
     }
 }
@@ -275,13 +294,13 @@ mod tests {
             .collect()
     }
 
-    /// Spec §2.3 / plan acceptance: schema v1 matches column for column, with
+    /// Spec §2.3 / plan acceptance: schema v1–v3 matches column for column, with
     /// the results PK and the job_id index.
     #[test]
     fn schema_v1_matches_spec() {
         let dir = tempfile::tempdir().unwrap();
         let store = Store::open(&dir.path().join("jobs.db")).unwrap();
-        assert_eq!(store.user_version().unwrap(), 2);
+        assert_eq!(store.user_version().unwrap(), 3);
 
         let t = |pairs: &[(&str, &str)]| -> Vec<(String, String)> {
             pairs.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect()
@@ -300,6 +319,17 @@ mod tests {
                 ("description", "TEXT"),
                 ("salary_json", "TEXT"),
                 ("fetched_at", "TEXT"),
+                ("apply_url", "TEXT"),
+            ])
+        );
+        assert_eq!(
+            columns(&store, "marks"),
+            t(&[
+                ("job_id", "TEXT"),
+                ("favourite", "INTEGER"),
+                ("status", "TEXT"),
+                ("status_at", "TEXT"),
+                ("archived_at", "TEXT"),
             ])
         );
         assert_eq!(

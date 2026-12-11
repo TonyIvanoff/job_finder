@@ -19,6 +19,10 @@ function job(n: number, over: Partial<ResultItem> = {}): ResultItem {
     title: `Sample role ${n}`,
     company: `Company ${n}`,
     url: `https://example.com/jobs/${n}`,
+    apply_url: n % 2 ? `https://example.com/apply/${n}` : `https://example.com/jobs/${n}`,
+    favourite: false,
+    status: '',
+    archived_at: '',
     site: n % 2 ? 'cvbankas' : 'jobicy',
     details: '',
     score: Math.max(0, 0.9 - n * 0.07),
@@ -88,6 +92,33 @@ export function mockBackend(opts: MockOptions = {}): Backend {
     custom_sources: [],
   };
   let items: ResultItem[] = opts.empty ? [] : Array.from({ length: 6 }, (_, i) => job(i));
+  /** Old job ads already in the archive. */
+  let archived: ResultItem[] = opts.empty
+    ? []
+    : [6, 7].map((n) =>
+        job(n, { is_new: false, first_seen: '2026-08-01T08:00:00Z', archived_at: '2026-11-01T08:00:00Z' }),
+      );
+  /** Every job, active and archived. */
+  const allJobs = (): ResultItem[] => [...items, ...archived];
+  /** Jobs as history rows. */
+  const historyRows = (list: ResultItem[]) =>
+    list.map((item, i) => ({
+      item,
+      times_matched: i + 1,
+      in_latest: i !== 5 && item.archived_at === '',
+      first_seen: item.first_seen,
+      // New jobs were first shown by the latest scan; the rest by an earlier one (not in `runs`).
+      first_run: item.is_new ? 1 : 0,
+      first_run_started: item.is_new ? '2026-12-08T08:00:00Z' : '2026-12-01T08:00:00Z',
+    }));
+  /** Change one job wherever it is. */
+  const patch = (jobId: unknown, change: Partial<ResultItem>): void => {
+    const found = allJobs().some((j) => j.job_id === jobId);
+    if (!found) fail('DB_NO_JOB');
+    const upd = (j: ResultItem): ResultItem => (j.job_id === jobId ? { ...j, ...change } : j);
+    items = items.map(upd);
+    archived = archived.map(upd);
+  };
   const runs: RunView[] = opts.empty
     ? []
     : [
@@ -114,6 +145,10 @@ export function mockBackend(opts: MockOptions = {}): Backend {
       jobs_total: items.length * 40,
       matched_total: items.length + 4,
       runs_total: runs.length,
+      favourites: allJobs().filter((j) => j.favourite).length,
+      applied: allJobs().filter((j) => j.status === 'applied').length,
+      rejected: allJobs().filter((j) => j.status === 'rejected').length,
+      archived: archived.length,
       sources: done.length
         ? [
             { source: 'cvbankas', found: 120, requests: 6, state: { kind: 'ok' }, queued: 0, last_error: null },
@@ -189,15 +224,30 @@ export function mockBackend(opts: MockOptions = {}): Backend {
         return { run_id: done.length ? done[done.length - 1].id : null, items };
       }
       case 'get_history':
-        return items.map((item, i) => ({
-          item,
-          times_matched: i + 1,
-          in_latest: i !== 5,
-          first_seen: item.first_seen,
-          // New jobs were first shown by the latest scan; the rest by an earlier one (not in `runs`).
-          first_run: item.is_new ? 1 : 0,
-          first_run_started: item.is_new ? '2026-12-08T08:00:00Z' : '2026-12-01T08:00:00Z',
-        }));
+        return historyRows(items);
+      case 'get_favourites':
+        return historyRows(allJobs().filter((j) => j.favourite));
+      case 'get_archive':
+        return historyRows(archived);
+      case 'set_favourite': {
+        const back = archived.find((j) => j.job_id === a.jobId && a.on);
+        patch(a.jobId, { favourite: Boolean(a.on), ...(a.on ? { archived_at: '' } : {}) });
+        if (back) {
+          archived = archived.filter((j) => j.job_id !== a.jobId);
+          items = [...items, { ...back, favourite: true, archived_at: '' }];
+        }
+        return null;
+      }
+      case 'set_status':
+        if (a.status !== null && a.status !== 'applied' && a.status !== 'rejected') fail('BAD_STATUS');
+        patch(a.jobId, { status: (a.status as string | null) ?? '' });
+        return null;
+      case 'clear_archive': {
+        if (scanning) fail('SCAN_RUNNING');
+        const n = archived.length;
+        archived = [];
+        return n;
+      }
       case 'get_settings':
         return { values: settings };
       case 'save_settings': {
@@ -339,6 +389,7 @@ export function mockBackend(opts: MockOptions = {}): Backend {
         )
           fail('NOT_CONFIRMED');
         items = [];
+        archived = [];
         runs.length = 0;
         portals = [];
         cv = null;

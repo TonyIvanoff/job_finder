@@ -70,6 +70,22 @@ first_seen: string,
  */
 last_seen: string, 
 /**
+ * Where to apply: the ad's apply / send-CV link, else the ad itself.
+ */
+apply_url: string, 
+/**
+ * The user's favourite.
+ */
+favourite: boolean, 
+/**
+ * The user's status: `applied` / `rejected`; empty = none.
+ */
+status: string, 
+/**
+ * When it was archived; empty = not archived.
+ */
+archived_at: string, 
+/**
  * Fit breakdown and tags.
  */
 analysis: AnalysisView, };

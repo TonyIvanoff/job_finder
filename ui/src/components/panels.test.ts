@@ -39,6 +39,10 @@ describe('Header', () => {
       jobs_total: 0,
       matched_total: 0,
       runs_total: 1,
+      favourites: 0,
+      applied: 0,
+      rejected: 0,
+      archived: 0,
       sources: [],
       chart: [],
       zero_sources: [],
@@ -74,10 +78,10 @@ describe('Chart', () => {
 });
 
 describe('Stats', () => {
-  it('six cards, dashes before the first scan', () => {
+  it('nine cards, dashes before the first scan', () => {
     const r = render(Stats);
-    expect(r.getAllByRole('listitem').length).toBe(6);
-    expect(r.getAllByText('—').length).toBe(6);
+    expect(r.getAllByRole('listitem').length).toBe(9);
+    expect(r.getAllByText('—').length).toBe(9);
   });
 });
 

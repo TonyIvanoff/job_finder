@@ -12,7 +12,8 @@ expression: eu
     "details": "Kaunas, Kaunas, Lithuania · 2026-12-01",
     "geo": "Kaunas, Kaunas, Lithuania",
     "description": null,
-    "salary": null
+    "salary": null,
+    "apply_url": null
   },
   {
     "id": "linkedin_eu:4498125633",
@@ -23,7 +24,8 @@ expression: eu
     "details": "Kaunas, Kaunas, Lithuania · 2026-12-03",
     "geo": "Kaunas, Kaunas, Lithuania",
     "description": null,
-    "salary": null
+    "salary": null,
+    "apply_url": null
   },
   {
     "id": "linkedin_eu:4481361323",
@@ -34,7 +36,8 @@ expression: eu
     "details": "Dublin, County Dublin, Ireland · 2026-12-04",
     "geo": "Dublin, County Dublin, Ireland",
     "description": null,
-    "salary": null
+    "salary": null,
+    "apply_url": null
   },
   {
     "id": "linkedin_eu:4490385359",
@@ -45,7 +48,8 @@ expression: eu
     "details": "Kaunas, Kaunas, Lithuania · 2026-12-04",
     "geo": "Kaunas, Kaunas, Lithuania",
     "description": null,
-    "salary": null
+    "salary": null,
+    "apply_url": null
   },
   {
     "id": "linkedin_eu:4496935644",
@@ -56,7 +60,8 @@ expression: eu
     "details": "Laon, Hauts-de-France, France · 2026-12-02",
     "geo": "Laon, Hauts-de-France, France",
     "description": null,
-    "salary": null
+    "salary": null,
+    "apply_url": null
   },
   {
     "id": "linkedin_eu:4497612170",
@@ -67,7 +72,8 @@ expression: eu
     "details": "Vilnius, Vilniaus, Lithuania · 2026-12-02",
     "geo": "Vilnius, Vilniaus, Lithuania",
     "description": null,
-    "salary": null
+    "salary": null,
+    "apply_url": null
   },
   {
     "id": "linkedin_eu:4495478215",
@@ -78,7 +84,8 @@ expression: eu
     "details": "Montluçon, Auvergne-Rhône-Alpes, France · 2026-12-03",
     "geo": "Montluçon, Auvergne-Rhône-Alpes, France",
     "description": null,
-    "salary": null
+    "salary": null,
+    "apply_url": null
   },
   {
     "id": "linkedin_eu:4495401032",
@@ -89,7 +96,8 @@ expression: eu
     "details": "Vilnius, Vilniaus, Lithuania · 2026-12-02",
     "geo": "Vilnius, Vilniaus, Lithuania",
     "description": null,
-    "salary": null
+    "salary": null,
+    "apply_url": null
   },
   {
     "id": "linkedin_eu:4494824817",
@@ -100,7 +108,8 @@ expression: eu
     "details": "Dijon, Bourgogne-Franche-Comté, France · 2026-12-01",
     "geo": "Dijon, Bourgogne-Franche-Comté, France",
     "description": null,
-    "salary": null
+    "salary": null,
+    "apply_url": null
   },
   {
     "id": "linkedin_eu:4490387571",
@@ -111,6 +120,7 @@ expression: eu
     "details": "Kaunas, Kaunas, Lithuania · 2026-12-04",
     "geo": "Kaunas, Kaunas, Lithuania",
     "description": null,
-    "salary": null
+    "salary": null,
+    "apply_url": null
   }
 ]

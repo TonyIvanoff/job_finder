@@ -80,6 +80,18 @@ pub struct SummaryView {
     /// Completed scans.
     #[ts(type = "number")]
     pub runs_total: i64,
+    /// Jobs marked favourite.
+    #[ts(type = "number")]
+    pub favourites: i64,
+    /// Jobs marked applied.
+    #[ts(type = "number")]
+    pub applied: i64,
+    /// Jobs marked rejected.
+    #[ts(type = "number")]
+    pub rejected: i64,
+    /// Jobs in the archive.
+    #[ts(type = "number")]
+    pub archived: i64,
     /// Per-source status of the newest completed run.
     #[ts(type = "Array<Record<string, unknown>>")]
     pub sources: Value,
@@ -150,6 +162,10 @@ pub fn get_summary(state: State<'_, AppState>) -> Result<SummaryView, CmdError> 
         jobs_total: s.totals.jobs_total,
         matched_total: s.totals.matched_total,
         runs_total: s.totals.runs_total,
+        favourites: s.totals.favourites,
+        applied: s.totals.applied,
+        rejected: s.totals.rejected,
+        archived: s.totals.archived,
         sources: parse(s.latest_sources_json.as_deref()).unwrap_or(Value::Array(Vec::new())),
         chart: chart
             .into_iter()
@@ -184,15 +200,9 @@ pub struct HistoryItem {
     pub first_run_started: String,
 }
 
-/// Every job ever shown, grouped by the scan that first showed it (newest
-/// first), best score first within a scan.
-#[tauri::command]
-pub fn get_history(state: State<'_, AppState>) -> Result<Vec<HistoryItem>, CmdError> {
-    let store = state.store.lock().unwrap_or_else(PoisonError::into_inner);
-    Ok(store
-        .history()
-        .map_err(db)?
-        .into_iter()
+/// History-shaped store rows as list items.
+pub fn history_items(rows: Vec<jf_store::queries::HistoryRow>) -> Vec<HistoryItem> {
+    rows.into_iter()
         .map(|h| HistoryItem {
             first_seen: h.latest.job.first_seen.clone(),
             item: item_of(h.latest),
@@ -201,7 +211,15 @@ pub fn get_history(state: State<'_, AppState>) -> Result<Vec<HistoryItem>, CmdEr
             first_run: h.first_run,
             first_run_started: h.first_run_started,
         })
-        .collect())
+        .collect()
+}
+
+/// Every job ever shown and not archived, grouped by the scan that first
+/// showed it (newest first), best score first within a scan.
+#[tauri::command]
+pub fn get_history(state: State<'_, AppState>) -> Result<Vec<HistoryItem>, CmdError> {
+    let store = state.store.lock().unwrap_or_else(PoisonError::into_inner);
+    Ok(history_items(store.history().map_err(db)?))
 }
 
 /// Re-score the last scan with the current settings, in the background

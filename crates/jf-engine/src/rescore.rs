@@ -66,6 +66,8 @@ fn job_of(r: &RunJob) -> Job {
             .salary_json
             .as_deref()
             .and_then(|s| serde_json::from_str::<RawSalary>(s).ok()),
+        // Not needed for scoring; a rescore stores no jobs.
+        apply_url: None,
     }
 }
 

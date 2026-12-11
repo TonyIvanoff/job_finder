@@ -71,6 +71,14 @@ pub struct JobListing {
     pub first_seen: String,
     /// Last time seen.
     pub last_seen: String,
+    /// Apply link; empty = none known (the UI then opens `url`).
+    pub apply_url: String,
+    /// The user's favourite.
+    pub favourite: bool,
+    /// The user's status: `applied` / `rejected`; empty = none.
+    pub status: String,
+    /// When the job was archived; empty = not archived.
+    pub archived_at: String,
 }
 
 /// A result joined with its job.
@@ -82,10 +90,18 @@ pub struct ResultWithJob {
     pub job: JobListing,
 }
 
-/// Result + job columns, in the order [`result_with_job`] reads them.
+/// Result + job + marks columns, in the order [`result_with_job`] reads
+/// them. The query joins `jobs j` and `LEFT JOIN marks m` ([`MARKS_JOIN`]).
 pub(crate) const RESULT_JOB_COLS: &str = "r.run_id, r.job_id, r.score, r.fit, r.sal_lo, r.sal_hi,
     r.sal_net, r.shown, r.is_new, r.drop_reason, r.region, r.geo, r.analysis,
-    j.title, j.company, j.url, j.site, j.details, j.first_seen, j.last_seen";
+    j.title, j.company, j.url, j.site, j.details, j.first_seen, j.last_seen,
+    j.apply_url, m.favourite, m.status, m.archived_at";
+
+/// Number of [`RESULT_JOB_COLS`] columns; extra columns follow from here.
+const RESULT_JOB_LEN: usize = 24;
+
+/// The marks join used with [`RESULT_JOB_COLS`].
+const MARKS_JOIN: &str = "LEFT JOIN marks m ON m.job_id = r.job_id";
 
 /// Read a [`RESULT_JOB_COLS`] row. NULL text columns read as empty strings.
 pub(crate) fn result_with_job(r: &Row<'_>) -> rusqlite::Result<ResultWithJob> {
@@ -114,6 +130,10 @@ pub(crate) fn result_with_job(r: &Row<'_>) -> rusqlite::Result<ResultWithJob> {
             details: text(17)?,
             first_seen: text(18)?,
             last_seen: text(19)?,
+            apply_url: text(20)?,
+            favourite: r.get::<_, Option<bool>>(21)?.unwrap_or(false),
+            status: text(22)?,
+            archived_at: text(23)?,
         },
     })
 }
@@ -147,6 +167,14 @@ pub struct Totals {
     pub matched_total: i64,
     /// Completed (`done`) scans.
     pub runs_total: i64,
+    /// Jobs marked favourite.
+    pub favourites: i64,
+    /// Jobs marked applied.
+    pub applied: i64,
+    /// Jobs marked rejected.
+    pub rejected: i64,
+    /// Jobs in the archive.
+    pub archived: i64,
 }
 
 /// The data behind the header, stats cards and Scans/Sources tabs (app state
@@ -191,6 +219,28 @@ pub struct HistoryRow {
     pub first_run_started: String,
 }
 
+/// Which jobs a history-shaped list holds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum HistoryKind {
+    /// Not archived (Full history).
+    Active,
+    /// Archived.
+    Archived,
+    /// Favourites (never archived).
+    Favourites,
+}
+
+impl HistoryKind {
+    /// The SQL condition on the marks row `m`.
+    fn condition(self) -> &'static str {
+        match self {
+            Self::Active => "m.archived_at IS NULL",
+            Self::Archived => "m.archived_at IS NOT NULL",
+            Self::Favourites => "m.favourite = 1",
+        }
+    }
+}
+
 /// A job's cached detail-page data, reused instead of re-fetching.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CachedDetail {
@@ -230,10 +280,25 @@ pub struct RunJob {
 }
 
 impl Store {
-    /// Every job ever shown, each with its latest shown result, grouped by
-    /// the run that first showed it: newest run first, best score first
-    /// within a run.
+    /// Every job ever shown and not archived, each with its latest shown
+    /// result, grouped by the run that first showed it: newest run first,
+    /// best score first within a run.
     pub fn history(&self) -> Result<Vec<HistoryRow>, StoreError> {
+        self.history_of(HistoryKind::Active)
+    }
+
+    /// The archived jobs, in the [`Store::history`] shape and order.
+    pub fn archive(&self) -> Result<Vec<HistoryRow>, StoreError> {
+        self.history_of(HistoryKind::Archived)
+    }
+
+    /// The favourite jobs, in the [`Store::history`] shape and order.
+    pub fn favourites(&self) -> Result<Vec<HistoryRow>, StoreError> {
+        self.history_of(HistoryKind::Favourites)
+    }
+
+    /// The history-shaped list of `kind`.
+    fn history_of(&self, kind: HistoryKind) -> Result<Vec<HistoryRow>, StoreError> {
         let latest = self.latest_done_run()?.unwrap_or(0);
         let mut stmt = self.conn.prepare(&format!(
             "WITH s AS (SELECT job_id, max(run_id) AS last_run, min(run_id) AS first_run,
@@ -244,16 +309,19 @@ impl Store {
                     s.first_run, f.started
              FROM s JOIN results r ON r.run_id = s.last_run AND r.job_id = s.job_id
                     JOIN jobs j ON j.id = r.job_id
+                    {MARKS_JOIN}
                     LEFT JOIN runs f ON f.id = s.first_run
-             ORDER BY s.first_run DESC, r.score DESC"
+             WHERE {}
+             ORDER BY s.first_run DESC, r.score DESC",
+            kind.condition()
         ))?;
         let rows = stmt.query_map([latest], |r| {
             Ok(HistoryRow {
                 latest: result_with_job(r)?,
-                times_matched: r.get(20)?,
-                in_latest: r.get(21)?,
-                first_run: r.get(22)?,
-                first_run_started: r.get::<_, Option<String>>(23)?.unwrap_or_default(),
+                times_matched: r.get(RESULT_JOB_LEN)?,
+                in_latest: r.get(RESULT_JOB_LEN + 1)?,
+                first_run: r.get(RESULT_JOB_LEN + 2)?,
+                first_run_started: r.get::<_, Option<String>>(RESULT_JOB_LEN + 3)?.unwrap_or_default(),
             })
         })?;
         Ok(rows.collect::<Result<_, _>>()?)
@@ -333,13 +401,21 @@ impl Store {
         let totals = self.conn.query_row(
             "SELECT (SELECT count(*) FROM jobs),
                     (SELECT count(DISTINCT job_id) FROM results WHERE shown = 1),
-                    (SELECT count(*) FROM runs WHERE status = 'done')",
+                    (SELECT count(*) FROM runs WHERE status = 'done'),
+                    (SELECT count(*) FROM marks WHERE favourite = 1),
+                    (SELECT count(*) FROM marks WHERE status = 'applied'),
+                    (SELECT count(*) FROM marks WHERE status = 'rejected'),
+                    (SELECT count(*) FROM marks WHERE archived_at IS NOT NULL)",
             [],
             |r| {
                 Ok(Totals {
                     jobs_total: r.get(0)?,
                     matched_total: r.get(1)?,
                     runs_total: r.get(2)?,
+                    favourites: r.get(3)?,
+                    applied: r.get(4)?,
+                    rejected: r.get(5)?,
+                    archived: r.get(6)?,
                 })
             },
         )?;
@@ -399,7 +475,7 @@ impl Store {
     /// The shown results of a run with their jobs, new first, then best score.
     pub fn run_results(&self, run_id: i64) -> Result<Vec<ResultWithJob>, StoreError> {
         let mut stmt = self.conn.prepare(&format!(
-            "SELECT {RESULT_JOB_COLS} FROM results r JOIN jobs j ON j.id = r.job_id
+            "SELECT {RESULT_JOB_COLS} FROM results r JOIN jobs j ON j.id = r.job_id {MARKS_JOIN}
              WHERE r.run_id = ?1 AND r.shown = 1
              ORDER BY r.is_new DESC, r.score DESC"
         ))?;
@@ -411,7 +487,7 @@ impl Store {
     /// report, spec §10).
     pub fn run_all_results(&self, run_id: i64) -> Result<Vec<ResultWithJob>, StoreError> {
         let mut stmt = self.conn.prepare(&format!(
-            "SELECT {RESULT_JOB_COLS} FROM results r JOIN jobs j ON j.id = r.job_id
+            "SELECT {RESULT_JOB_COLS} FROM results r JOIN jobs j ON j.id = r.job_id {MARKS_JOIN}
              WHERE r.run_id = ?1 ORDER BY r.score DESC, r.rowid"
         ))?;
         let rows = stmt.query_map(params![run_id], result_with_job)?;
@@ -575,7 +651,8 @@ pub(crate) mod tests {
             Totals {
                 jobs_total: 3,
                 matched_total: 2,
-                runs_total: 2
+                runs_total: 2,
+                ..Totals::default()
             }
         );
 

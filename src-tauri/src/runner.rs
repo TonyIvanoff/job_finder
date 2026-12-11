@@ -111,7 +111,8 @@ pub async fn scan_job(
     run_scan(cfg, env, &emit).await.map_err(|e| CmdError::new(e.code(), e))
 }
 
-/// Run a scan and write its reports (a report failure is only a log line).
+/// Run a scan, write its reports and archive old ads (a failure of either
+/// is only a log line).
 pub async fn scan_and_report(
     cfg: &Config,
     data_dir: &Path,
@@ -119,9 +120,15 @@ pub async fn scan_and_report(
     clock: Arc<dyn Clock>,
     sink: Sink,
 ) -> Result<ScanOutcome, CmdError> {
+    let now = clock.wall().with_timezone(&chrono::Local).naive_local();
     let out = scan_job(cfg, data_dir, store, clock, Arc::clone(&sink)).await?;
     if let Err(e) = write_run_reports(data_dir, store, out.run_id, cfg) {
         sink(ScanEvent::Log(format!("⚠ report: {}", e.code())));
+    }
+    match crate::api_marks::archive_due(store, now) {
+        Ok(0) => {}
+        Ok(n) => sink(ScanEvent::Log(format!("🗄 archived {n} old job ads"))),
+        Err(e) => sink(ScanEvent::Log(format!("⚠ archive: {}", e.code))),
     }
     Ok(out)
 }

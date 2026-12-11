@@ -166,6 +166,17 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   WKWebView and the slider jumped.) The page follows the slider live; the value is saved on pointerup / keyup
   (WebKit fires `change` on every drag step). Reset reloads settings → 100 %. Predefined Edit items (Undo…Select
   All) get i18n labels via `SystemItem::key`; the native menu bar does not scale (OS-drawn).
+- D63 Favourites, status, archive, Apply (user request): schema v3 = `jobs.apply_url` + table `marks(job_id PK,
+  favourite, status applied|rejected, status_at, archived_at)`; empty rows deleted. Apply link from APIs
+  (Remote OK, Himalayas) and detail pages (LinkedIn `applyUrl`, else first short apply/send-CV link text,
+  sign-up/auto-apply skipped; `parse_detail` takes the page URL); jobs whose detail page is cached get one only
+  from an API. Apply button falls back to the ad URL (`ResultItem.apply_url` never empty). Archive = Full-history
+  jobs (shown at least once) first seen > 90 days ago (`ARCHIVE_AFTER_DAYS`), not favourites; run after each
+  scan (`runner::scan_and_report`, so CLI too) and at startup; favouriting un-archives. Clear archive deletes
+  jobs + results + marks (refused while scanning; a still-listed ad would come back as new). Tabs Favourites/
+  Archive reuse `HistoryTab` (`kind`), menu ⌘7/⌘8; marks update cards in place (no list reload, paging kept);
+  stats cards favourites/applied/rejected. No new files → reset already covers it (inside `jobs.db`). Perf at
+  50k: favourites 36 ms, archive_old 47 ms, archive list 196 ms (all 50k archived).
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -187,7 +198,8 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   `get_results{run_id?}`, `get_history`, `get_settings`/`save_settings{patch}`, `parse_queries{text,max}`,
   `set_ui_lang`, `cv_get`, `cv_upload_path`, `cv_upload_bytes`, `cv_apply{edits}`, `cv_restore`, `scan_start`,
   `rescore_start`, `schedule_get`/`schedule_set`, `portals_list`/`portal_test`/`portal_add`/`portal_toggle`/
-  `portal_delete`, `open_target{kind,url?}`, `export_view`, `reset_all{confirm_word}`.
+  `portal_delete`, `open_target{kind,url?}`, `export_view`, `reset_all{confirm_word}`, `set_favourite{job_id,on}`,
+  `set_status{job_id,status?}`, `get_favourites`, `get_archive`, `clear_archive`.
   Events: `scan://progress`, `scan://finished`, `ui://close-blocked`, `ui://menu-action`.
 
 ## Status
@@ -306,6 +318,8 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   UI 86.
 - User request (D61): Results = new job ads only; Full history grouped by scan, newest first. Rust 376, UI 89.
 - User request (D62): UI scale slider 85–125 % in a top bar (window zoom); Edit menu translated. Rust 377, UI 91.
+- User request (D63): favourites, applied/rejected status, archive of 90-day-old ads + clear, Apply button with
+  the ad's apply link; tabs Favourites/Archive, 3 stats cards. Rust 387, UI 96; app boots on schema v3.
 
 ## Open tasks
 
@@ -341,7 +355,7 @@ three languages. Covered by App.test.ts on the mock; real-data look still pendin
   observation run; security re-check per OS (Mac part done, D58); performance re-check per OS (`perf.rs`, D60); README + CHANGELOG 1.0.0.
 
 ### P13 After v1
-Updater (D9) · advanced settings (AHP matrix, weights, clamped rates, FX) · job states + notes · description
+Updater (D9) · advanced settings (AHP matrix, weights, clamped rates, FX) · job notes · description
 panel with highlights · "why hidden" view · region presets · settings import/export · OCR (D7) · offline
 embeddings (D10).
 

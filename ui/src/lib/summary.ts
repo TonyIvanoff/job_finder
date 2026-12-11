@@ -34,7 +34,7 @@ export interface Card {
   value: number | null;
 }
 
-/** The six cards, in spec order; `null` = no scan yet. */
+/** The cards, in spec order (the user's favourites / applied / rejected last); `null` = no data yet. */
 export function cards(s: SummaryView | null): Card[] {
   const stats = latestRun(s)?.stats ?? null;
   const stat = (k: string): number | null => (stats && typeof stats[k] === 'number' ? stats[k] : null);
@@ -45,6 +45,9 @@ export function cards(s: SummaryView | null): Card[] {
     { key: 'stats.matched_total', value: s ? s.matched_total : null },
     { key: 'stats.jobs_total', value: s ? s.jobs_total : null },
     { key: 'stats.runs_total', value: s ? s.runs_total : null },
+    { key: 'stats.favourites', value: s ? s.favourites : null },
+    { key: 'stats.applied', value: s ? s.applied : null },
+    { key: 'stats.rejected', value: s ? s.rejected : null },
   ];
 }
 

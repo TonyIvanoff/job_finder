@@ -1,5 +1,6 @@
 <script lang="ts">
-  // One job (spec §11.4 "Job card"). Every field is site data: text only.
+  // One job (spec §11.4 "Job card"). Every field is site data: text only. The action row holds the user's
+  // own marks (favourite, applied / rejected) and Apply (the ad's apply link, else the ad; D63).
   import { api } from '../lib/api';
   import type { ResultItem } from '../lib/bindings/ResultItem';
   import { salaryText } from '../lib/format';
@@ -24,6 +25,14 @@
   function open(): void {
     api.open('url', item.url).catch(app.fail);
   }
+
+  /** Open the application page (or the ad when the source named none). */
+  function apply(): void {
+    api.open('url', item.apply_url || item.url).catch(app.fail);
+  }
+
+  /** Whether the ad has its own application link. */
+  const ownApplyLink = $derived(item.apply_url !== '' && item.apply_url !== item.url);
 </script>
 
 <article class="card">
@@ -85,6 +94,38 @@
         <span class="muted">{app.t('results.salary_unknown')}</span>
       {/if}
     </p>
+    <div class="actions">
+      <button
+        type="button"
+        class="mark fav"
+        class:on={item.favourite}
+        aria-label={app.t(item.favourite ? 'card.favourite_remove' : 'card.favourite_add')}
+        title={app.t(item.favourite ? 'card.favourite_remove' : 'card.favourite_add')}
+        onclick={() => app.toggleFavourite(item)}><span aria-hidden="true">{item.favourite ? '★' : '☆'}</span></button
+      >
+      <span class="status" role="group" aria-label={app.t('card.status_label')}>
+        <button
+          type="button"
+          class="mark applied"
+          aria-pressed={item.status === 'applied'}
+          onclick={() => app.toggleStatus(item, 'applied')}
+          ><span aria-hidden="true">{item.status === 'applied' ? '✓ ' : ''}</span>{app.t('card.applied')}</button
+        >
+        <button
+          type="button"
+          class="mark rejected"
+          aria-pressed={item.status === 'rejected'}
+          onclick={() => app.toggleStatus(item, 'rejected')}
+          ><span aria-hidden="true">{item.status === 'rejected' ? '✗ ' : ''}</span>{app.t('card.rejected')}</button
+        >
+      </span>
+      <button
+        type="button"
+        class="primary apply"
+        title={app.t(ownApplyLink ? 'card.apply_hint' : 'card.apply_hint_ad')}
+        onclick={apply}>{app.t('card.apply')} <span aria-hidden="true">↗</span></button
+      >
+    </div>
   </div>
 </article>
 
@@ -171,5 +212,49 @@
   .tag.warn {
     background: var(--jf-warn-bg);
     border-color: transparent;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+  }
+  .status {
+    display: inline-flex;
+    gap: 0.4rem;
+  }
+  .mark {
+    background: var(--jf-surface);
+    border: 1px solid var(--jf-border);
+    border-radius: 6px;
+    padding: 0.2rem 0.65rem;
+    font-size: 0.85rem;
+  }
+  .fav {
+    font-size: 1rem;
+    line-height: 1.2;
+    padding: 0.1rem 0.5rem;
+  }
+  .fav.on {
+    background: var(--jf-warn-bg);
+    border-color: transparent;
+  }
+  .applied[aria-pressed='true'] {
+    background: var(--jf-good-bg);
+    color: var(--jf-good);
+    border-color: transparent;
+    font-weight: 600;
+  }
+  .rejected[aria-pressed='true'] {
+    background: var(--jf-danger-bg);
+    color: var(--jf-danger);
+    border-color: transparent;
+    font-weight: 600;
+  }
+  .apply {
+    padding: 0.25rem 0.8rem;
+    font-size: 0.85rem;
+    margin-left: auto;
   }
 </style>

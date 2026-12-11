@@ -342,7 +342,7 @@ async fn fetch_details(
             match client.get(&url).await {
                 Ok(resp) if resp.is_success() => {
                     log(format!("📄 {site} {}", job.title));
-                    if let Some(d) = parse_detail(site, &resp.body) {
+                    if let Some(d) = parse_detail(site, &url, &resp.body) {
                         out.details.push((i, d));
                     }
                 }
@@ -458,6 +458,9 @@ pub async fn run_scan(
                 if job.salary.is_none() {
                     job.salary = detail.salary;
                 }
+                if job.apply_url.is_none() {
+                    job.apply_url = detail.apply_url;
+                }
             }
             *queued.entry(site.site.clone()).or_default() += site.left;
             if let Some(st) = sources.iter_mut().find(|st| st.source == site.site) {
@@ -516,6 +519,7 @@ pub async fn run_scan(
             details: &j.details,
             description: j.description.as_deref(),
             salary_json: sal.as_deref(),
+            apply_url: j.apply_url.as_deref(),
         })
         .collect();
     let result_rows: Vec<ResultRow<'_>> = pool
@@ -916,6 +920,13 @@ mod tests {
         assert!(
             jobs.get("cvbankas:1-14198416")
                 .is_some_and(|d| d.description.len() > 200)
+        );
+        // The detail page's "Siųsti CV" link is stored as the apply link (D63).
+        let rows = store.lock().unwrap().run_all_results(out.run_id).unwrap();
+        let opened = rows.iter().find(|r| r.result.job_id == "cvbankas:1-14198416").unwrap();
+        assert_eq!(
+            opened.job.apply_url,
+            "https://www.cvbankas.lt/kandidatuoti-neuzsiregistravus-14198416"
         );
 
         // Next scan: the description comes from the cache, the next job is opened.

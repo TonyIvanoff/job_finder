@@ -44,7 +44,7 @@ pub const MAX_SOURCE_ID: usize = 12;
 /// The "Daily scan" row is the OS scheduler, not a config key. Everything
 /// listed under "Advanced (config file only)" is deliberately absent; the
 /// `profile.*` exception is `profile.custom_skills`, which the table lists.
-pub const SETTINGS_KEYS: [&str; 16] = [
+pub const SETTINGS_KEYS: [&str; 17] = [
     "ui_lang",
     "ui_scale",
     "regions",
@@ -58,6 +58,7 @@ pub const SETTINGS_KEYS: [&str; 16] = [
     "salary.max",
     "salary.include_unknown",
     "new_window_hours",
+    "max_age_days",
     "strict_eu_eligibility",
     "sites",
     "custom_sources",
@@ -171,6 +172,9 @@ fn check_keys(map: &Map<String, Value>, prefix: &str) -> Result<(), SettingsErro
     Ok(())
 }
 
+/// Longest "skip ads older than" limit, in days (spec §8).
+pub const MAX_AGE_DAYS_LIMIT: u32 = 365;
+
 /// Validate an effective config against the spec §8 value rules and the
 /// spec §3.2 portal limits.
 ///
@@ -214,6 +218,13 @@ pub fn validate_config(cfg: &Config) -> Result<(), SettingsError> {
     // §8: score and fit thresholds — numbers 0–1.
     check_interval("min_score", cfg.min_score, 0.0, 1.0)?;
     check_interval("min_fit", cfg.min_fit, 0.0, 1.0)?;
+    // §8: skip ads older than — 0 (no limit) to 365 days.
+    check_interval(
+        "max_age_days",
+        f64::from(cfg.max_age_days),
+        0.0,
+        f64::from(MAX_AGE_DAYS_LIMIT),
+    )?;
     // §8: salary — € gross per month, 0 = no limit, target ≥ min.
     check_interval("salary.min", cfg.salary.min, 0.0, f64::INFINITY)?;
     check_interval("salary.target", cfg.salary.target, 0.0, f64::INFINITY)?;
@@ -294,6 +305,7 @@ mod tests {
             "min_fit": 0.4,
             "salary": {"min": 1500, "target": 3000, "max": 0, "include_unknown": true},
             "new_window_hours": 24,
+            "max_age_days": 30,
             "strict_eu_eligibility": false,
             "sites": ["cvbankas", "jobicy"],
             "custom_sources": [],
@@ -473,6 +485,29 @@ mod tests {
                 key: "min_fit".to_string(),
                 min: 0.0,
                 max: 1.0
+            })
+        );
+    }
+
+    #[test]
+    fn max_age_is_0_to_365_days() {
+        for ok in [0, 30, 365] {
+            let cfg = Config {
+                max_age_days: ok,
+                ..Default::default()
+            };
+            assert!(validate_config(&cfg).is_ok(), "{ok}");
+        }
+        let cfg = Config {
+            max_age_days: 366,
+            ..Default::default()
+        };
+        assert_eq!(
+            validate_config(&cfg),
+            Err(SettingsError::OutOfRange {
+                key: "max_age_days".to_string(),
+                min: 0.0,
+                max: 365.0
             })
         );
     }

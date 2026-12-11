@@ -161,6 +161,10 @@
       {app.t('settings.new_window')}
       <input type="number" min="1" step="1" bind:value={form.newWindowHours} />
     </label>
+    <label>
+      {app.t('settings.max_age')}
+      <input type="number" min="0" max="365" step="1" bind:value={form.maxAgeDays} />
+    </label>
   </div>
   <p class="muted small">{app.t('settings.salary_hint')}</p>
   <label class="check"><input type="checkbox" bind:checked={form.strictEu} />{app.t('settings.strict_eu')}</label>

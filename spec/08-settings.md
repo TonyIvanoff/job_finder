@@ -13,6 +13,7 @@
 | Salary min / target / max | `salary.min/target/max` | 0 / 3000 / 0 | € gross per month, 0 = no limit; target forced ≥ min |
 | No salary stated | `salary.include_unknown` | show | show / hide |
 | "New" window | `new_window_hours` | 24 | |
+| Skip ads older than (days) | `max_age_days` | 30 | 0–365, 0 = no limit (§5) |
 | Strict remote eligibility | `strict_eu_eligibility` | on | checkbox |
 | Sources | `sites` | all 10 | checkbox per built-in source with LT/EU tag |
 | Own portals | `custom_sources` | `[]` | separate section (§3.2) |

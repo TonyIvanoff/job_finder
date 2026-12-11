@@ -6,6 +6,7 @@ expression: "(stats, &sources)"
   {
     "raw": 60,
     "after_exclude": 60,
+    "cut_age": 0,
     "analyzed_full": 11,
     "cut_geo": 9,
     "cut_salary": 0,

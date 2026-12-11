@@ -2,11 +2,14 @@
 //! canonicalisation, length limits, the slug title fallback and
 //! de-duplication.
 
+use chrono::NaiveDate;
 use jf_core::salary::RawSalary;
 use jf_core::text::slug_words;
 use md5::{Digest, Md5};
+use regex::Regex;
 use serde::Serialize;
 use std::collections::BTreeMap;
+use std::sync::LazyLock;
 
 /// Longest title, in characters (spec §3.3).
 pub const MAX_TITLE: usize = 200;
@@ -44,6 +47,10 @@ pub struct Job {
     pub salary: Option<RawSalary>,
     /// Where to apply / send a CV, when the source names a link (http/https).
     pub apply_url: Option<String>,
+    /// When the ad was posted, if the source gives a date (APIs, feeds,
+    /// LinkedIn, cvonline). Boards that only say "prieš 3 d." leave it empty;
+    /// see [`age_days`].
+    pub posted: Option<NaiveDate>,
 }
 
 impl Job {
@@ -105,6 +112,12 @@ impl Job {
         self
     }
 
+    /// Set the posting date.
+    pub fn posted(mut self, d: Option<NaiveDate>) -> Self {
+        self.posted = d;
+        self
+    }
+
     /// The salary as stored in `jobs.salary_json`.
     pub fn salary_json(&self) -> Option<String> {
         self.salary.as_ref().and_then(|s| serde_json::to_string(s).ok())
@@ -160,6 +173,47 @@ pub fn canonical_url(url: &str) -> String {
         }
         Err(_) => url.trim().to_string(),
     }
+}
+
+/// The date part (`YYYY-MM-DD`) at the start of an ISO / RFC 3339 timestamp.
+pub fn iso_date(s: &str) -> Option<NaiveDate> {
+    NaiveDate::parse_from_str(s.trim().get(..10)?, "%Y-%m-%d").ok()
+}
+
+/// "prieš 3 d." / "prieš 17 val." / "prieš 1 sav." / "prieš apie 2 mėnesius"
+/// (Lithuanian listing ages); group 1 = number, group 2 = unit.
+static AGO: LazyLock<Option<Regex>> =
+    LazyLock::new(|| Regex::new(r"(?i)\bprieš\s+(?:apie\s+)?(\d{1,3})\s*(min|val|d|dien|sav|mėn)").ok());
+
+/// A date `YYYY-MM-DD` standing alone in a text (LinkedIn / cvonline details).
+static ISO_DAY: LazyLock<Option<Regex>> =
+    LazyLock::new(|| Regex::new(r"(?:^|[\s·(])(\d{4}-\d{2}-\d{2})(?:$|[\s·)])").ok());
+
+/// The age in days a listing text states: a "prieš N …" phrase (minutes and
+/// hours = 0 days, weeks = 7, months = 30), else a lone ISO date compared
+/// with `today`. `None` if the text names no age.
+pub fn age_in_text(text: &str, today: NaiveDate) -> Option<i64> {
+    if let Some(c) = AGO.as_ref().and_then(|re| re.captures(text)) {
+        let n: i64 = c.get(1)?.as_str().parse().ok()?;
+        let unit = c.get(2)?.as_str().to_lowercase();
+        let days = match unit.as_str() {
+            "min" | "val" => 0,
+            "sav" => n * 7,
+            "mėn" => n * 30,
+            _ => n,
+        };
+        return Some(days);
+    }
+    let day = ISO_DAY.as_ref()?.captures(text)?.get(1)?.as_str();
+    iso_date(day).map(|d| (today - d).num_days())
+}
+
+/// A job's age in days on `today`: its posting date, else the age its
+/// listing details state. `None` when unknown (such jobs are kept).
+pub fn age_days(job: &Job, today: NaiveDate) -> Option<i64> {
+    job.posted
+        .map(|d| (today - d).num_days())
+        .or_else(|| age_in_text(&job.details, today))
 }
 
 /// An apply link: `href` resolved against `base` (when given), kept only if
@@ -261,6 +315,34 @@ mod tests {
             "https://remoteok.com/remote-jobs/x-1"
         );
         assert_eq!(canonical_url("not a url "), "not a url");
+    }
+
+    #[test]
+    fn ages() {
+        let today = NaiveDate::from_ymd_opt(2026, 12, 11).unwrap();
+        let at = |s: &str| age_in_text(s, today);
+        assert_eq!(at("NAUJAS · prieš 17 val. · Vilnius"), Some(0));
+        assert_eq!(at("prieš 3 d. · Vilnius"), Some(3));
+        assert_eq!(at("Prieš 45 min"), Some(0));
+        assert_eq!(at("prieš 1 sav. · Kaunas"), Some(7));
+        assert_eq!(at("Paskelbta prieš apie 2 mėnesius"), Some(60));
+        assert_eq!(at("prieš 11 dienų"), Some(11));
+        assert_eq!(at("5000 €/mėn. prieš mokesčius"), None, "tax phrase is not an age");
+        assert_eq!(at("Vilnius · Hybrid · 2026-11-01"), Some(40));
+        assert_eq!(at("Kaunas, Lithuania (Hybrid) · 2026-12-04"), Some(7));
+        assert_eq!(at("ref 12026-11-011"), None);
+        assert_eq!(at(""), None);
+        assert_eq!(
+            iso_date("2026-12-06T16:00:27+00:00"),
+            NaiveDate::from_ymd_opt(2026, 12, 6)
+        );
+        assert_eq!(iso_date("12/06"), None);
+
+        let j = Job::new("x", "1", "https://x.lt/1", "PM").details("prieš 40 d.");
+        assert_eq!(age_days(&j, today), Some(40));
+        let dated = j.posted(NaiveDate::from_ymd_opt(2026, 12, 1));
+        assert_eq!(age_days(&dated, today), Some(10), "the date wins over the text");
+        assert_eq!(age_days(&Job::new("x", "2", "https://x.lt/2", "PM"), today), None);
     }
 
     #[test]

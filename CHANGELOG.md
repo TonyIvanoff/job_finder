@@ -13,6 +13,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); the project 
   next to favourites.
 - **Apply ↗** button on every job ad: opens the ad's own application / "send CV" page when the site names
   one, otherwise the ad itself.
+- **Skip ads older than N days** (Settings, default 30; 0 = no limit): old job ads are no longer opened,
+  analysed or saved, so scans spend no time on them. The Scans table shows how many were skipped.
 - **Archive**: job ads first seen more than 90 days ago move from Full history to the new **Archive** tab
   (⌘8 / Ctrl+8) automatically; favourites are never archived. **Clear archive** deletes them for good after
   you confirm.

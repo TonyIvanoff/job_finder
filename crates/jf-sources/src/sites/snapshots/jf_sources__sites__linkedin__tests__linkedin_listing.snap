@@ -13,7 +13,8 @@ expression: jobs
     "geo": "Kaunas, Kaunas, Lithuania",
     "description": null,
     "salary": null,
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-12-01"
   },
   {
     "id": "linkedin:4498125633",
@@ -25,7 +26,8 @@ expression: jobs
     "geo": "Kaunas, Kaunas, Lithuania",
     "description": null,
     "salary": null,
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-12-03"
   },
   {
     "id": "linkedin:4490385359",
@@ -37,7 +39,8 @@ expression: jobs
     "geo": "Kaunas, Kaunas, Lithuania",
     "description": null,
     "salary": null,
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-12-04"
   },
   {
     "id": "linkedin:4497612170",
@@ -49,7 +52,8 @@ expression: jobs
     "geo": "Vilnius, Vilniaus, Lithuania",
     "description": null,
     "salary": null,
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-12-02"
   },
   {
     "id": "linkedin:4495401032",
@@ -61,7 +65,8 @@ expression: jobs
     "geo": "Vilnius, Vilniaus, Lithuania",
     "description": null,
     "salary": null,
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-12-02"
   },
   {
     "id": "linkedin:4490387571",
@@ -73,7 +78,8 @@ expression: jobs
     "geo": "Kaunas, Kaunas, Lithuania",
     "description": null,
     "salary": null,
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-12-04"
   },
   {
     "id": "linkedin:4496766818",
@@ -85,7 +91,8 @@ expression: jobs
     "geo": "Vilnius, Vilniaus, Lithuania",
     "description": null,
     "salary": null,
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-12-01"
   },
   {
     "id": "linkedin:4498259479",
@@ -97,7 +104,8 @@ expression: jobs
     "geo": "Vilnius, Vilniaus, Lithuania",
     "description": null,
     "salary": null,
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-12-03"
   },
   {
     "id": "linkedin:4497843543",
@@ -109,7 +117,8 @@ expression: jobs
     "geo": "Vilnius, Vilniaus, Lithuania",
     "description": null,
     "salary": null,
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-12-02"
   },
   {
     "id": "linkedin:4496479265",
@@ -121,6 +130,7 @@ expression: jobs
     "geo": "Vilnius, Vilniaus, Lithuania",
     "description": null,
     "salary": null,
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-12-07"
   }
 ]

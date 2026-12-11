@@ -305,7 +305,8 @@
     "status": "Status",
     "status_done": "done",
     "status_running": "running",
-    "status_interrupted": "interrupted"
+    "status_interrupted": "interrupted",
+    "too_old": "Too old"
   },
   "sources": {
     "gentle": "Gentle mode: one request per site at a time with pauses of several seconds; sites that ask to slow down are paused and retried in a later scan.",
@@ -381,8 +382,10 @@
       "threshold": "Thresholds must be between 0 and 1.",
       "salary": "Salaries can't be negative.",
       "salary_max": "The maximum salary is below the minimum.",
-      "new_window": "The \"New\" window must be at least 1 hour."
-    }
+      "new_window": "The \"New\" window must be at least 1 hour.",
+      "max_age": "\"Skip ads older than\" must be a whole number from 0 to 365."
+    },
+    "max_age": "Skip ads older than, days (0 = no limit)"
   },
   "portals": {
     "title": "Own job portals",

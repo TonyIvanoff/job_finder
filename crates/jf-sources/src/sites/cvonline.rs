@@ -8,7 +8,7 @@
 //! `remoteWorkType` and `positionContent` — the full description text, so
 //! no detail page is needed. Job URL `https://www.cvonline.lt/lt/vacancy/{id}`.
 
-use crate::job::Job;
+use crate::job::{Job, iso_date};
 use crate::source::{BoxFuture, CollectCtx, Collected, Source, collect_paged};
 use jf_core::config::Region;
 use jf_core::salary::{RawSalary, SalaryPeriod, api_number};
@@ -109,7 +109,8 @@ pub fn parse_listing(html: &str) -> Vec<Job> {
                 .company(&field(v, "employerName"))
                 .details(&details.join(" · "))
                 .description(&field(v, "positionContent"))
-                .salary(salary(v)),
+                .salary(salary(v))
+                .posted(iso_date(date)),
         );
     }
     out

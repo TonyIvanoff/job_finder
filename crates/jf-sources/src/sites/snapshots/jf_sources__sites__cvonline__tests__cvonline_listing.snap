@@ -19,7 +19,8 @@ expression: jobs
       "period": "month",
       "currency": "EUR"
     },
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-11-26"
   },
   {
     "id": "cvonline:1678500",
@@ -37,7 +38,8 @@ expression: jobs
       "period": "month",
       "currency": "EUR"
     },
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-11-09"
   },
   {
     "id": "cvonline:1678760",
@@ -55,7 +57,8 @@ expression: jobs
       "period": "month",
       "currency": "EUR"
     },
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-11-09"
   },
   {
     "id": "cvonline:1672275",
@@ -73,7 +76,8 @@ expression: jobs
       "period": "month",
       "currency": "EUR"
     },
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-10-22"
   },
   {
     "id": "cvonline:1678193",
@@ -91,7 +95,8 @@ expression: jobs
       "period": "month",
       "currency": "EUR"
     },
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-11-06"
   },
   {
     "id": "cvonline:1682480",
@@ -109,7 +114,8 @@ expression: jobs
       "period": "month",
       "currency": "EUR"
     },
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-11-17"
   },
   {
     "id": "cvonline:1687574",
@@ -127,7 +133,8 @@ expression: jobs
       "period": "month",
       "currency": "EUR"
     },
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-12-02"
   },
   {
     "id": "cvonline:1684675",
@@ -145,7 +152,8 @@ expression: jobs
       "period": "month",
       "currency": "EUR"
     },
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-11-24"
   },
   {
     "id": "cvonline:1689121",
@@ -163,7 +171,8 @@ expression: jobs
       "period": "hour",
       "currency": "EUR"
     },
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-12-07"
   },
   {
     "id": "cvonline:1678516",
@@ -181,6 +190,7 @@ expression: jobs
       "period": "month",
       "currency": "EUR"
     },
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-11-09"
   }
 ]

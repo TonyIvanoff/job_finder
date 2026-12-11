@@ -297,6 +297,9 @@ pub struct Config {
     /// A job counts as "new" when first seen within this many hours
     /// (spec §6.6).
     pub new_window_hours: u32,
+    /// Skip job ads posted more than this many days ago: they are not opened,
+    /// analysed or stored (spec §5). 0 = no limit. Ads without a date are kept.
+    pub max_age_days: u32,
 
     // ---- Polite fetching (spec §4) ----
     /// Rate-limiter settings.
@@ -526,6 +529,7 @@ impl Default for Config {
             max_details: 40,
             max_details_per_site: BTreeMap::from([("linkedin".to_string(), 12), ("linkedin_eu".to_string(), 12)]),
             new_window_hours: 24,
+            max_age_days: 30,
             rate: RateConfig::default(),
             linkedin_combine_keywords: 4,
             stop_paging_when_no_new: true,
@@ -654,6 +658,7 @@ mod tests {
         assert_eq!(d.min_score, 0.5);
         assert_eq!(d.min_fit, 0.4);
         assert_eq!(d.new_window_hours, 24);
+        assert_eq!(d.max_age_days, 30);
         assert!(d.strict_eu_eligibility);
         assert_eq!(d.linkedin_location, "Lithuania");
         assert_eq!(d.linkedin_eu_location, "European Union");

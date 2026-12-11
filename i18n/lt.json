@@ -305,7 +305,8 @@
     "status": "Būsena",
     "status_done": "baigta",
     "status_running": "vyksta",
-    "status_interrupted": "nutraukta"
+    "status_interrupted": "nutraukta",
+    "too_old": "Per seni"
   },
   "sources": {
     "gentle": "Švelnus režimas: viena užklausa vienai svetainei vienu metu, su kelių sekundžių pertraukomis; prašančios sulėtinti svetainės praleidžiamos iki kitos paieškos.",
@@ -381,8 +382,10 @@
       "threshold": "Ribos turi būti nuo 0 iki 1.",
       "salary": "Atlyginimas negali būti neigiamas.",
       "salary_max": "Maksimalus atlyginimas mažesnis už minimalų.",
-      "new_window": "„Naujų“ laikotarpis turi būti bent 1 val."
-    }
+      "new_window": "„Naujų“ laikotarpis turi būti bent 1 val.",
+      "max_age": "„Praleisti senesnius nei“ turi būti sveikasis skaičius nuo 0 iki 365."
+    },
+    "max_age": "Praleisti senesnius nei, dienų (0 = be ribos)"
   },
   "portals": {
     "title": "Savi darbo portalai",

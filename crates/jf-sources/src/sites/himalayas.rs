@@ -103,7 +103,13 @@ pub fn parse_api(json: &str) -> Result<Vec<Job>, String> {
                 .geo(&geo)
                 .description(&html_to_text(&field(item, "description")))
                 .salary(salary)
-                .apply_url(&field(item, "applicationLink")),
+                .apply_url(&field(item, "applicationLink"))
+                .posted(
+                    item.get("pubDate")
+                        .and_then(Value::as_i64)
+                        .and_then(|s| chrono::DateTime::from_timestamp(s, 0))
+                        .map(|t| t.date_naive()),
+                ),
         );
     }
     Ok(out)

@@ -11,7 +11,7 @@
 //! `https://www.linkedin.com/jobs/view/{num}/`.
 
 use crate::card::select_text;
-use crate::job::Job;
+use crate::job::{Job, iso_date};
 use crate::source::{BoxFuture, CollectCtx, Collected, Source, collect_paged};
 use jf_core::config::Region;
 use jf_core::salary::parse_salary;
@@ -118,7 +118,8 @@ pub fn parse_listing(html: &str, key: &str) -> Vec<Job> {
                 .company(&select_text(card, ".base-search-card__subtitle"))
                 .details(&details.join(" · "))
                 .geo(&location)
-                .salary(parse_salary(&salary_text)),
+                .salary(parse_salary(&salary_text))
+                .posted(iso_date(&date)),
         );
     }
     out

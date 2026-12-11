@@ -16,6 +16,7 @@ export interface SettingsForm {
   salaryMax: number;
   includeUnknown: boolean;
   newWindowHours: number;
+  maxAgeDays: number;
   strictEu: boolean;
   sites: string[];
 }
@@ -44,6 +45,7 @@ export function formOf(values: Record<string, unknown>): SettingsForm {
     salaryMax: num(values['salary.max'], 0),
     includeUnknown: values['salary.include_unknown'] !== false,
     newWindowHours: num(values['new_window_hours'], 24),
+    maxAgeDays: num(values['max_age_days'], 30),
     strictEu: values['strict_eu_eligibility'] !== false,
     sites: values['sites'] === undefined ? SITES.map((s) => s.key) : strings(values['sites']),
   };
@@ -59,6 +61,7 @@ export function checkForm(f: SettingsForm): string[] {
   if (![f.salaryMin, f.salaryTarget, f.salaryMax].every(money)) out.push('salary');
   else if (f.salaryMax > 0 && f.salaryMin > f.salaryMax) out.push('salary_max');
   if (!Number.isInteger(f.newWindowHours) || f.newWindowHours < 1) out.push('new_window');
+  if (!Number.isInteger(f.maxAgeDays) || f.maxAgeDays < 0 || f.maxAgeDays > 365) out.push('max_age');
   return out;
 }
 
@@ -78,6 +81,7 @@ export function patchOf(f: SettingsForm): Record<string, unknown> {
       include_unknown: f.includeUnknown,
     },
     new_window_hours: f.newWindowHours,
+    max_age_days: f.maxAgeDays,
     strict_eu_eligibility: f.strictEu,
     sites: f.sites,
   };

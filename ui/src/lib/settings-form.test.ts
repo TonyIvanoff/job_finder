@@ -36,6 +36,9 @@ describe('settings form', () => {
     expect(checkForm({ ...f, salaryMin: 5000, salaryMax: 4000 })).toEqual(['salary_max']);
     expect(checkForm({ ...f, salaryMin: 5000, salaryMax: 0 })).toEqual([]);
     expect(checkForm({ ...f, newWindowHours: 0 })).toEqual(['new_window']);
+    expect(checkForm({ ...f, maxAgeDays: 366 })).toEqual(['max_age']);
+    expect(checkForm({ ...f, maxAgeDays: 0 })).toEqual([]);
+    expect(f.maxAgeDays).toBe(30);
   });
 
   it('patch: nested keys, comma list, target forced ≥ min', () => {

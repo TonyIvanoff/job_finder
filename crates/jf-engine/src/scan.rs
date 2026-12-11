@@ -15,7 +15,7 @@ use jf_net::clock::Clock;
 use jf_net::retry::{PoliteClient, PoliteError};
 use jf_net::robots::RobotsChecker;
 use jf_sources::detail::{detail_url, needs_detail, parse_detail};
-use jf_sources::job::Job;
+use jf_sources::job::{Job, age_days};
 use jf_sources::source::{CollectCtx, Source, SourceStatus};
 use jf_store::jobs::JobRow;
 use jf_store::results::ResultRow;
@@ -99,8 +99,12 @@ pub enum ScanEvent {
 pub struct RunStats {
     /// Jobs collected from all sources.
     pub raw: usize,
-    /// Left after the stop words.
+    /// Left after the stop words and the age limit.
     pub after_exclude: usize,
+    /// Skipped as posted more than `max_age_days` ago (not opened, analysed
+    /// or stored).
+    #[serde(default)]
+    pub cut_age: usize,
     /// Analysed with a full description.
     pub analyzed_full: usize,
     /// Hidden as not open to Lithuania.
@@ -236,6 +240,12 @@ pub fn english_keywords(keywords: &[String], twins: &BTreeMap<String, String>) -
 /// LinkedIn searches (D34).
 fn uses_english(src: &dyn Source) -> bool {
     src.region() == Region::Eu || src.key() == jf_sources::sites::linkedin::KEY
+}
+
+/// Whether a job was posted more than `max_days` days before `today`
+/// (`max_days` 0 = no limit; a job without a known age is kept).
+pub fn too_old(job: &Job, max_days: u32, today: chrono::NaiveDate) -> bool {
+    max_days > 0 && age_days(job, today).is_some_and(|d| d > i64::from(max_days))
 }
 
 /// Choose detail pages (spec §5 step 6, §4 caps): jobs without a
@@ -382,6 +392,7 @@ pub async fn run_scan(
     let now = stamp(started);
     let window_start = stamp(started - Duration::hours(i64::from(cfg.new_window_hours)));
     let regions: Vec<&str> = cfg.regions.iter().map(|r| region_str(*r)).collect();
+    let today = started.with_timezone(&Local).date_naive();
     let run_id = db(env.store, |s| s.create_run(&now, &regions.join(",")))?;
     on(ScanEvent::Started { run_id });
     let (seen, cached) = db(env.store, |s| Ok((s.known_jobs()?, s.cached_details()?)))?;
@@ -428,6 +439,10 @@ pub async fn run_scan(
             if excluded(&job, &cfg.exclude) || !ids.insert(job.id.clone()) {
                 continue;
             }
+            if too_old(&job, cfg.max_age_days, today) {
+                stats.cut_age += 1;
+                continue;
+            }
             // Reuse a cached description (spec §5 step 5).
             if job.description.is_none()
                 && let Some(d) = cached.get(&job.id)
@@ -445,6 +460,12 @@ pub async fn run_scan(
         sources.push(c.status);
     }
     stats.after_exclude = pool.len();
+    if stats.cut_age > 0 {
+        log(format!(
+            "⏭ skipped {} job ads older than {} days",
+            stats.cut_age, cfg.max_age_days
+        ));
+    }
 
     // ② Detail pages for the most promising jobs without a description.
     let (picked, mut queued) = pick_details(&pool, cfg);
@@ -932,6 +953,41 @@ mod tests {
         // Next scan: the description comes from the cache, the next job is opened.
         let (out2, _) = scan(&r, &store, &c).await;
         assert!(out2.unwrap().stats.analyzed_full >= 1);
+    }
+
+    #[test]
+    fn age_limit() {
+        let today = chrono::NaiveDate::from_ymd_opt(2026, 12, 11).unwrap();
+        let job = |details: &str| Job::new("cvbankas", "1-1", "https://x.lt/a/1-1", "PM").details(details);
+        assert!(too_old(&job("prieš 31 d. · Vilnius"), 30, today));
+        assert!(
+            !too_old(&job("prieš 30 d. · Vilnius"), 30, today),
+            "exactly the limit is kept"
+        );
+        assert!(!too_old(&job("Vilnius"), 30, today), "no age → kept");
+        assert!(!too_old(&job("prieš 2 mėn."), 0, today), "0 = no limit");
+        let dated = job("").posted(chrono::NaiveDate::from_ymd_opt(2026, 10, 1));
+        assert!(too_old(&dated, 30, today));
+    }
+
+    /// Old listings are dropped before detail pages: none opened, none stored.
+    #[tokio::test(start_paused = true)]
+    async fn old_ads_are_not_scanned() {
+        let r = rig();
+        let store = Mutex::new(Store::open(&r.dir.path().join("jobs.db")).unwrap());
+        let mut c = cfg();
+        c.max_age_days = 1; // the fixtures' ads are 0–17 days old (clock 2026-12-08)
+        let (out, events) = scan(&r, &store, &c).await;
+        let out = out.unwrap();
+        assert_eq!((out.stats.cut_age, out.stats.analyzed_full), (38, 0), "{:?}", out.stats);
+        assert_eq!(out.stats.raw, out.stats.after_exclude + out.stats.cut_age);
+        assert!(
+            events.iter().any(
+                |e| matches!(e, ScanEvent::Log(l) if l.starts_with("⏭ skipped") && l.ends_with("older than 1 days"))
+            )
+        );
+        let kept = store.lock().unwrap().known_jobs().unwrap().len();
+        assert_eq!(kept, out.stats.after_exclude, "skipped ads are not stored");
     }
 
     #[test]

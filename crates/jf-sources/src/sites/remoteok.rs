@@ -8,7 +8,7 @@
 //! the source; the job URL and the source list do both.
 
 use crate::html::{fix_mojibake, html_to_text};
-use crate::job::Job;
+use crate::job::{Job, iso_date};
 use crate::source::{BoxFuture, CollectCtx, Collected, Source, collect_once};
 use jf_core::config::Region;
 use jf_core::salary::from_api;
@@ -68,7 +68,8 @@ pub fn parse_feed(json: &str) -> Result<Vec<Job>, String> {
                 .geo(&location)
                 .description(&html_to_text(&field(item, "description")))
                 .salary(salary)
-                .apply_url(&field(item, "apply_url")),
+                .apply_url(&field(item, "apply_url"))
+                .posted(iso_date(&field(item, "date"))),
         );
     }
     Ok(out)

@@ -13,7 +13,8 @@ expression: eu
     "geo": "Kaunas, Kaunas, Lithuania",
     "description": null,
     "salary": null,
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-12-01"
   },
   {
     "id": "linkedin_eu:4498125633",
@@ -25,7 +26,8 @@ expression: eu
     "geo": "Kaunas, Kaunas, Lithuania",
     "description": null,
     "salary": null,
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-12-03"
   },
   {
     "id": "linkedin_eu:4481361323",
@@ -37,7 +39,8 @@ expression: eu
     "geo": "Dublin, County Dublin, Ireland",
     "description": null,
     "salary": null,
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-12-04"
   },
   {
     "id": "linkedin_eu:4490385359",
@@ -49,7 +52,8 @@ expression: eu
     "geo": "Kaunas, Kaunas, Lithuania",
     "description": null,
     "salary": null,
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-12-04"
   },
   {
     "id": "linkedin_eu:4496935644",
@@ -61,7 +65,8 @@ expression: eu
     "geo": "Laon, Hauts-de-France, France",
     "description": null,
     "salary": null,
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-12-02"
   },
   {
     "id": "linkedin_eu:4497612170",
@@ -73,7 +78,8 @@ expression: eu
     "geo": "Vilnius, Vilniaus, Lithuania",
     "description": null,
     "salary": null,
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-12-02"
   },
   {
     "id": "linkedin_eu:4495478215",
@@ -85,7 +91,8 @@ expression: eu
     "geo": "Montluçon, Auvergne-Rhône-Alpes, France",
     "description": null,
     "salary": null,
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-12-03"
   },
   {
     "id": "linkedin_eu:4495401032",
@@ -97,7 +104,8 @@ expression: eu
     "geo": "Vilnius, Vilniaus, Lithuania",
     "description": null,
     "salary": null,
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-12-02"
   },
   {
     "id": "linkedin_eu:4494824817",
@@ -109,7 +117,8 @@ expression: eu
     "geo": "Dijon, Bourgogne-Franche-Comté, France",
     "description": null,
     "salary": null,
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-12-01"
   },
   {
     "id": "linkedin_eu:4490387571",
@@ -121,6 +130,7 @@ expression: eu
     "geo": "Kaunas, Kaunas, Lithuania",
     "description": null,
     "salary": null,
-    "apply_url": null
+    "apply_url": null,
+    "posted": "2026-12-04"
   }
 ]

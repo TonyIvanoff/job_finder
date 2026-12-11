@@ -177,6 +177,11 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
   Archive reuse `HistoryTab` (`kind`), menu ⌘7/⌘8; marks update cards in place (no list reload, paging kept);
   stats cards favourites/applied/rejected. No new files → reset already covers it (inside `jobs.db`). Perf at
   50k: favourites 36 ms, archive_old 47 ms, archive list 196 ms (all 50k archived).
+- D64 Age limit (user request: scans took 20 min): `max_age_days` (default 30, 0–365, whitelisted, Settings
+  field). `Job.posted` from APIs/RSS/LinkedIn/cvonline; `age_in_text` reads "prieš N …" / lone ISO date
+  from details (LT boards). Dropped right after stop words (not opened/analysed/stored; `cut_age`, Scans column).
+  The user's 22-min scan was ~18 min LinkedIn 429 back-offs; LinkedIn already searches `f_TPR=r604800`
+  (past week), so the limit mainly saves LT/cvonline detail pages. No early paging stop (LT boards take ~1 min).
 - Open before release: final name/id, signing certs, license.
 
 ## Architecture
@@ -320,6 +325,7 @@ line to **Status**. A phase is done when its tasks are gone and its acceptance h
 - User request (D62): UI scale slider 85–125 % in a top bar (window zoom); Edit menu translated. Rust 377, UI 91.
 - User request (D63): favourites, applied/rejected status, archive of 90-day-old ads + clear, Apply button with
   the ad's apply link; tabs Favourites/Archive, 3 stats cards. Rust 387, UI 96; app boots on schema v3.
+- User request (D64): skip ads older than `max_age_days` (30) before detail pages; posting dates per source.
 
 ## Open tasks
 

@@ -39,6 +39,7 @@
           <th>{app.t('scans.end')}</th>
           <th>{app.t('scans.regions')}</th>
           <th class="num">{app.t('scans.collected')}</th>
+          <th class="num">{app.t('scans.too_old')}</th>
           <th class="num">{app.t('scans.analysed')}</th>
           <th class="num">{app.t('scans.salary')}</th>
           <th class="num">{app.t('scans.below')}</th>
@@ -55,6 +56,7 @@
             <td>{r.finished ? dateTimeText(r.finished) : ''}</td>
             <td>{regions(r.regions)}</td>
             <td class="num">{stat(r.stats, 'raw')}</td>
+            <td class="num">{stat(r.stats, 'cut_age')}</td>
             <td class="num">{stat(r.stats, 'analyzed_full')}</td>
             <td class="num">{stat(r.stats, 'cut_salary')}</td>
             <td class="num">{stat(r.stats, 'cut_score')}</td>

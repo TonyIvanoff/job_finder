@@ -76,6 +76,7 @@ export function mockBackend(opts: MockOptions = {}): Backend {
     'salary.max': 0,
     'salary.include_unknown': true,
     new_window_hours: 24,
+    max_age_days: 30,
     strict_eu_eligibility: true,
     sites: [
       'linkedin',

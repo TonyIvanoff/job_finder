@@ -6,7 +6,11 @@ Triggered by the **Scan** button, menu/tray, the daily schedule or the CLI. Only
    Profile/CV.
 2. Create a `runs` row (`running`), load cached descriptions and known job ids (`first_seen`), load cooldowns.
 3. **① Collect listings** from all enabled sources in selected regions (parallel per site, serial per host).
-4. **Apply stop words** (`exclude`) to title + company + details + URL.
+4. **Apply stop words** (`exclude`) to title + company + details + URL, and the **age limit** (D64): ads posted
+   more than `max_age_days` ago are dropped here — not opened, analysed or stored (`stats.cut_age`, log
+   `⏭ skipped N job ads older than D days`). Age = the source's posting date (APIs/RSS, LinkedIn `<time>`,
+   cvonline `publishDate`), else "prieš N val./d./sav./mėn." or a lone `YYYY-MM-DD` in the details; unknown
+   age → kept.
 5. **Reuse cached descriptions.**
 6. **② Open full descriptions** for jobs without one, chosen by a quick title score > 0, highest first, up to the
    caps in §4. Quick title score = 3 if a target role is in the title, +1 role word, +1 domain word, +1 per

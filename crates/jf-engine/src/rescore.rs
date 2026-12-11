@@ -68,6 +68,8 @@ fn job_of(r: &RunJob) -> Job {
             .and_then(|s| serde_json::from_str::<RawSalary>(s).ok()),
         // Not needed for scoring; a rescore stores no jobs.
         apply_url: None,
+        // A rescore re-scores what the scan kept; no new age cut.
+        posted: None,
     }
 }
 

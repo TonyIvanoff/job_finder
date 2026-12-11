@@ -9,7 +9,7 @@
 //! do both.
 
 use crate::html::html_to_text;
-use crate::job::Job;
+use crate::job::{Job, iso_date};
 use crate::source::{BoxFuture, CollectCtx, Collected, Source, collect_per_keyword};
 use jf_core::config::Region;
 use jf_core::salary::from_api;
@@ -77,7 +77,8 @@ pub fn parse_api(json: &str) -> Result<Vec<Job>, String> {
                 .details(&details.join(" · "))
                 .geo(&geo)
                 .description(&html_to_text(&field(item, "jobDescription")))
-                .salary(salary),
+                .salary(salary)
+                .posted(iso_date(&field(item, "pubDate"))),
         );
     }
     Ok(out)

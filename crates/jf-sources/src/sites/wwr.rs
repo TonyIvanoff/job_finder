@@ -18,7 +18,16 @@ use std::collections::HashMap;
 pub const KEY: &str = "wwr";
 
 /// Item fields kept.
-const FIELDS: &[&str] = &["title", "link", "guid", "region", "country", "type", "description"];
+const FIELDS: &[&str] = &[
+    "title",
+    "link",
+    "guid",
+    "region",
+    "country",
+    "type",
+    "description",
+    "pubDate",
+];
 
 /// The text of an entity reference (`amp`, `#39`, `#x2019`); unknown → kept as is.
 fn entity(name: &str) -> String {
@@ -122,7 +131,12 @@ pub fn parse_feed(xml: &str) -> Result<Vec<Job>, String> {
                 .company(company)
                 .details(&details)
                 .geo(&geo)
-                .description(&html_to_text(get("description"))),
+                .description(&html_to_text(get("description")))
+                .posted(
+                    chrono::DateTime::parse_from_rfc2822(get("pubDate"))
+                        .ok()
+                        .map(|t| t.date_naive()),
+                ),
         );
     }
     Ok(out)
